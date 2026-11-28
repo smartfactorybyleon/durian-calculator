@@ -32,6 +32,13 @@ body{font-family:'Microsoft YaHei','Segoe UI',Tahoma,sans-serif;background:var(-
 .rate-bar input{width:140px;padding:10px 14px;border:2px solid var(--accent);border-radius:var(--radius-sm);font-size:20px;font-weight:700;text-align:center;outline:none;transition:.2s}
 .rate-bar input:focus{box-shadow:0 0 0 3px rgba(255,111,0,.25)}
 .rate-bar .rate-info{font-size:13px;color:var(--text-light);flex:1}
+@media(max-width:900px){
+  .rate-bar{flex-wrap:wrap;gap:10px;padding:14px 16px}
+  .rate-bar label{flex:1 1 100%;font-size:15px;white-space:normal}
+  .rate-bar input{flex:1 1 100%;width:100%;max-width:none;font-size:26px;padding:14px}
+  .rate-bar .rate-info{flex:1 1 100%;font-size:12px}
+  .rate-bar>span{font-size:12px}
+}
 
 /* Grid */
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -80,6 +87,28 @@ tr.total-row td{border-bottom:none}
 .action-bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;justify-content:center}
 .action-bar .btn{padding:12px 28px;font-size:15px;border-radius:var(--radius)}
 
+/* Mobile tables: keep all columns, shrink type */
+@media(max-width:900px){
+  body{padding:10px}
+  .header{padding:18px 16px}
+  .header h1{font-size:20px}
+  .header h1 span{font-size:12px}
+  .card-title{font-size:14px;padding:12px 14px}
+  .card-body{padding:8px!important}
+  .grid-2{gap:12px}
+  table{font-size:11px}
+  th,td{padding:5px 4px;font-size:11px}
+  .t-input{width:62px!important;padding:4px 2px;font-size:12px}
+  .t-input.name{width:96px!important}
+  .t-input.actual-wt{width:58px!important}
+  .cost-display{font-size:12px;min-width:58px}
+  #gradeTable,#thFeeTable,#cnFeeTable{display:block;overflow-x:auto}
+  .action-bar .btn{padding:10px 16px;font-size:13px}
+}
+
+.lang-btn{padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--primary);border-radius:14px;font-size:12px;font-weight:700;cursor:pointer}
+.lang-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+
 /* Print */
 @media print{
   body{background:#fff;padding:0}
@@ -112,6 +141,13 @@ tr.total-row td{border-bottom:none}
 
     <a href="./longan.html" style="padding:8px 16px;border-radius:20px;background:#fff;color:#00695C;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #B2DFDB">🍈 龙眼行情</a>
   </div>
+
+<div id="langBar" style="display:flex;gap:6px;justify-content:flex-end;margin-bottom:10px">
+  <button data-lang="zh" class="lang-btn on">中文</button>
+  <button data-lang="th" class="lang-btn">ไทย</button>
+  <button data-lang="en" class="lang-btn">EN</button>
+  <button data-lang="vi" class="lang-btn">VI</button>
+</div>
 
 <!-- Exchange Rate Bar -->
 <div class="rate-bar">
@@ -560,6 +596,110 @@ renderFees('th');
 renderFees('cn');
 </script>
 
-<script src="./wizard.js?v=4"></script>
+<script>
+/* ============ 四语切换（只改显示文字，不碰计算） ============ */
+(function(){
+  var LANG_KEY = 'durian.lang';
+  var I18N = {
+    zh: { title:'榴莲成本核算器', sub:'Durian Cost Calculator',
+          rateLabel:'💱 汇率 / THB → CNY', rateInfo:'所有泰铢费用按此汇率折算为人民币',
+          gradeTitle:'📦 级别数据', feeTitle:'💰 费用明细',
+          thFees:'🇹🇭 泰国费用（泰铢 THB）', cnFees:'🇨🇳 中国费用（人民币 CNY）',
+          gradeName:'级别', qty:'件数', wt:'单件净重(KG)', price:'收果价(฿/KG)',
+          totalWt:'总净重(KG)', unitCost:'出厂单件成本(¥)', fruitPrice:'出厂净果价(¥/KG)',
+          actualWt:'国内实际净重(KG)', actualPrice:'实际净果价(¥/KG)',
+          sum:'合计', thSub:'泰国费用小计', cnSub:'中国费用小计', feeItem:'费用项目', unit:'单价', amount:'金额',
+          total:'费用总计', perKg:'每公斤摊销',
+          print:'🖨️ 打印', csv:'📊 导出 CSV', reset:'🔄 重置',
+          addGrade:'＋ 添加级别', addFee:'＋ 添加',
+          gAB:'榴莲AB果', gC:'榴莲C果', gD:'榴莲D果' },
+    th: { title:'เครื่องคำนวณต้นทุนทุเรียน', sub:'Durian Cost Calculator',
+          rateLabel:'💱 อัตราแลกเปลี่ยน / THB → CNY', rateInfo:'ค่าใช้จ่ายทั้งหมดในไทยจะแปลงเป็นหยวนตามอัตรานี้',
+          gradeTitle:'📦 ข้อมูลเกรด', feeTitle:'💰 รายละเอียดค่าใช้จ่าย',
+          thFees:'🇹🇭 ค่าใช้จ่ายในไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายในจีน (หยวน)',
+          gradeName:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้(฿/KG)',
+          totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาโรงงาน(¥/KG)',
+          actualWt:'น้ำหนักจริงในจีน(KG)', actualPrice:'ราคาจริง(¥/KG)',
+          sum:'รวม', thSub:'รวมค่าใช้จ่ายไทย', cnSub:'รวมค่าใช้จ่ายจีน', feeItem:'รายการ', unit:'ราคาต่อหน่วย', amount:'จำนวนเงิน',
+          total:'รวมค่าใช้จ่ายทั้งหมด', perKg:'ค่าใช้จ่ายต่อกก.',
+          print:'🖨️ พิมพ์', csv:'📊 ส่งออก CSV', reset:'🔄 รีเซ็ต',
+          addGrade:'＋ เพิ่มเกรด', addFee:'＋ เพิ่ม',
+          gAB:'ทุเรียนAB', gC:'ทุเรียนC', gD:'ทุเรียนD' },
+    en: { title:'Durian Cost Calculator', sub:'Durian Cost Calculator',
+          rateLabel:'💱 Exchange rate / THB → CNY', rateInfo:'All THB fees are converted to CNY at this rate',
+          gradeTitle:'📦 Grade data', feeTitle:'💰 Fee details',
+          thFees:'🇹🇭 Thailand fees (THB)', cnFees:'🇨🇳 China fees (CNY)',
+          gradeName:'Grade', qty:'Qty', wt:'Net weight/box (KG)', price:'Fruit price (฿/KG)',
+          totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Factory price (¥/KG)',
+          actualWt:'Net wt in China (KG)', actualPrice:'Actual price (¥/KG)',
+          sum:'Total', thSub:'Thailand subtotal', cnSub:'China subtotal', feeItem:'Item', unit:'Unit price', amount:'Amount',
+          total:'Grand total', perKg:'Fee per kg',
+          print:'🖨️ Print', csv:'📊 Export CSV', reset:'🔄 Reset',
+          addGrade:'＋ Add grade', addFee:'＋ Add',
+          gAB:'Durian AB', gC:'Durian C', gD:'Durian D' },
+    vi: { title:'Máy tính chi phí sầu riêng', sub:'Durian Cost Calculator',
+          rateLabel:'💱 Tỷ giá / THB → CNY', rateInfo:'Mọi chi phí THB được quy đổi sang CNY theo tỷ giá này',
+          gradeTitle:'📦 Dữ liệu loại hàng', feeTitle:'💰 Chi tiết chi phí',
+          thFees:'🇹🇭 Chi phí Thái Lan (THB)', cnFees:'🇨🇳 Chi phí Trung Quốc (CNY)',
+          gradeName:'Loại', qty:'Số lượng', wt:'Trọng lượng/kiện (KG)', price:'Giá thu mua (฿/KG)',
+          totalWt:'Tổng trọng lượng (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá xưởng (¥/KG)',
+          actualWt:'TL thực tế tại TQ (KG)', actualPrice:'Giá thực tế (¥/KG)',
+          sum:'Tổng', thSub:'Tạm tính Thái Lan', cnSub:'Tạm tính Trung Quốc', feeItem:'Hạng mục', unit:'Đơn giá', amount:'Số tiền',
+          total:'Tổng chi phí', perKg:'Chi phí mỗi kg',
+          print:'🖨️ In', csv:'📊 Xuất CSV', reset:'🔄 Đặt lại',
+          addGrade:'＋ Thêm loại', addFee:'＋ Thêm',
+          gAB:'Sầu riêng AB', gC:'Sầu riêng C', gD:'Sầu riêng D' }
+  };
+  // 只改这些显示位置（计算脚本读的 ID 一律不碰）
+  function setText(el, txt){ if (el && txt != null) el.textContent = txt; }
+  function apply(lang){
+    var t = I18N[lang] || I18N.zh;
+    var h1 = document.querySelector('.header h1');
+    if (h1) { h1.childNodes[0].nodeValue = '🍈 ' + t.title; var sp = h1.querySelector('span'); if (sp) sp.textContent = t.sub; }
+    var rl = document.querySelector('.rate-bar label'); setText(rl, t.rateLabel);
+    setText(document.querySelector('.rate-bar .rate-info'), t.rateInfo);
+    var titles = document.querySelectorAll('.card-title');
+    if (titles[0]) titles[0].textContent = t.gradeTitle;
+    if (titles[1]) titles[1].textContent = t.feeTitle;
+    var headers = document.querySelectorAll('#gradeTable thead th');
+    var g = [t.gradeName, t.qty, t.wt, t.price, t.totalWt, t.unitCost, t.fruitPrice, t.actualWt, t.actualPrice];
+    headers.forEach(function (th, i) { if (g[i]) th.childNodes[0].nodeValue = g[i] + ' '; });
+    var thFees = document.querySelectorAll('#thFeeTable thead th');
+    [t.feeItem, t.unit + '(฿)', t.amount + '(฿)', '¥'].forEach(function (x, i) { if (thFees[i]) thFees[i].childNodes[0].nodeValue = x + ' '; });
+    var cnFees = document.querySelectorAll('#cnFeeTable thead th');
+    [t.feeItem, t.amount + '(¥)'].forEach(function (x, i) { if (cnFees[i]) cnFees[i].childNodes[0].nodeValue = x + ' '; });
+    var buttons = document.querySelectorAll('.action-bar .btn');
+    setText(buttons[0], t.print); setText(buttons[1], t.csv); setText(buttons[2], t.reset);
+    document.documentElement.lang = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    document.querySelectorAll('#langBar .lang-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+    applyGradeNames(lang);
+    window.WIZ_LANG = lang;
+    try { window.dispatchEvent(new Event('langchange')); } catch (e) {}
+  }
+  // 默认级别名跟随语言（用户改写过的名字不覆盖）
+  var ORIG = { 'zh':['榴莲AB果','榴莲C果','榴莲D果'], 'th':['ทุเรียนAB','ทุเรียนC','ทุเรียนD'],
+               'en':['Durian AB','Durian C','Durian D'], 'vi':['Sầu riêng AB','Sầu riêng C','Sầu riêng D'] };
+  function applyGradeNames(lang){
+    if (typeof grades === 'undefined' || typeof renderGrades !== 'function') return;
+    var changed = false;
+    grades.forEach(function (g) {
+      for (var k in ORIG) {
+        if (ORIG[k].indexOf(g.name) >= 0) { g.name = ORIG[lang][k]; changed = true; break; }
+      }
+    });
+    if (changed) renderGrades();   // 复用页面原有渲染（只重画名称）
+  }
+  window.I18N = I18N; window.applyLang = apply;
+  document.querySelectorAll('#langBar .lang-btn').forEach(function (b) {
+    b.addEventListener('click', function () { apply(b.dataset.lang); });
+  });
+  var saved = 'zh';
+  try { saved = localStorage.getItem(LANG_KEY) || 'zh'; } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ apply(saved); });
+  else apply(saved);
+})();
+</script>
+<script src="./wizard.js?v=5"></script>
 </body>
 </html>
