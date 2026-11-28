@@ -117,6 +117,17 @@ tr.total-row td{border-bottom:none}
   .rate-bar input{flex:1 1 100%;width:100%;max-width:none;font-size:26px;padding:14px 10px;box-sizing:border-box}
   .rate-bar .rate-info,.rate-bar>span{flex:1 1 100%;font-size:10px}
   #gradeTable th:last-child,#gradeTable td:last-child{width:22px}
+  /* 后两列默认隐藏 */
+  #gradeTable:not(.show-extra) .col-extra{display:none}
+  #gradeTable.show-extra{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #gradeTable.show-extra table,#gradeTable.show-extra thead,#gradeTable.show-extra tbody,#gradeTable.show-extra tfoot{display:table;width:100%;table-layout:fixed}
+  #gradeTable.show-extra thead,#gradeTable.show-extra tbody,#gradeTable.show-extra tfoot{width:100%}
+  #gradeTable.show-extra .col-extra{display:table-cell}
+  #gradeTable.show-extra tr{display:table-row}
+  #gradeTable.show-extra th,#gradeTable.show-extra td{display:table-cell}
+  #gradeTable.show-extra{min-width:0}
+  #gradeTable.show-extra.desktop-extra{display:table;overflow:visible}
+  #extraToggle{flex:0 0 auto;font-size:11px}
 }
 /* Print */
 @media print{
@@ -171,7 +182,10 @@ tr.total-row td{border-bottom:none}
 
   <!-- LEFT: Grade Data -->
   <div class="card">
-    <div class="card-title" data-i18n="gradeTitle">📦 级别数据</div>
+    <div class="card-title" data-i18n="gradeTitle" style="justify-content:space-between">
+        <span>📦 <span id="gradeTitleText">级别数据</span></span>
+        <button id="extraToggle" class="btn btn-sm" style="background:#fff;color:var(--primary);border:1px solid var(--border)" aria-expanded="false">＋ 实际净重</button>
+      </div>
     <div class="card-body" style="padding:12px">
       <table id="gradeTable">
         <thead>
@@ -183,8 +197,8 @@ tr.total-row td{border-bottom:none}
             <th data-i18n="totalWt">总净重(KG)</th>
             <th data-i18n="unitCost">出厂单件成本(¥)</th>
             <th data-i18n="fruitPrice">出厂净果价(¥/KG)</th>
-            <th data-i18n="actualWt">国内实际净重(KG)</th>
-            <th data-i18n="actualPrice">实际净果价(¥/KG)</th>
+            <th data-i18n="actualWt" class="col-extra">国内实际净重(KG)</th>
+            <th data-i18n="actualPrice" class="col-extra">实际净果价(¥/KG)</th>
             <th class="no-print"></th>
           </tr>
         </thead>
@@ -797,6 +811,26 @@ renderFees('cn');
 
   window.applyLang = apply;
   window.translateName = translate;
+
+  // ---------- 级别表“实际净重”两列：默认隐藏，可展开 ----------
+  var EXTRA_TXT = { zh:'＋ 实际净重', th:'＋ น้ำหนักจริง', en:'＋ Actual wt', vi:'＋ TL thực tế' };
+  var EXTRA_TXT_ON = { zh:'－ 收起实际列', th:'－ ซ่อน', en:'－ Hide', vi:'－ Ẩn' };
+  var extraOpen = false;
+  function setExtra(open) {
+    extraOpen = open;
+    var t = document.getElementById('gradeTable');
+    var b = document.getElementById('extraToggle');
+    if (t) t.classList.toggle('show-extra', open);
+    if (b) {
+      var lg = document.documentElement.lang || 'zh';
+      b.textContent = open ? (EXTRA_TXT_ON[lg] || EXTRA_TXT_ON.zh) : (EXTRA_TXT[lg] || EXTRA_TXT.zh);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'extraToggle') setExtra(!extraOpen);
+  });
+  window.setExtraColumns = setExtra;
   // 表格被重画（增删行/重置）后重新套用语言
   var _rg = window.renderGrades, _rf = window.renderFees;
   window.renderFees = function (type) {
@@ -809,6 +843,6 @@ renderFees('cn');
   };
 })();
 </script>
-<script src="./wizard.js?v=10"></script>
+<script src="./wizard.js?v=11"></script>
 </body>
 </html>
