@@ -33,7 +33,7 @@
   };
 
   var CSS = [
-    '.wz-pop{position:fixed;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.30);width:300px;max-width:calc(100vw - 20px);padding:12px;font-size:14px;display:none}',
+    '.wz-pop{position:fixed;left:10px;top:10px;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.30);width:300px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:12px;font-size:14px;display:none}',
     '.wz-pop.on{display:block}',
     '.wz-arrow{position:absolute;width:16px;height:16px;background:#fff;box-shadow:-3px -3px 6px rgba(0,0,0,.06);transform:rotate(45deg)}',
     '.wz-arrow.left{left:-7px;top:22px}',
@@ -44,8 +44,9 @@
     '.wz-back:disabled{opacity:.3;cursor:default}',
     '.wz-t{font-size:15px;font-weight:700;color:#1B5E20;flex:1}',
     '.wz-sub{font-size:11px;color:#9E9E9E;margin-bottom:8px;padding-left:32px}',
-    '.wz-opts{display:flex;gap:6px;margin-bottom:8px}',
-    '.wz-opt{flex:1;padding:11px 4px;border:1.5px solid #C8E6C9;border-radius:10px;background:#F1F8E9;color:#2E7D32;font-size:17px;font-weight:700;cursor:pointer;text-align:center}',
+    '.wz-opts{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}',
+    '.wz-opts>button{min-width:0}',
+    '.wz-opt{flex:1 1 auto;min-width:64px;padding:11px 4px;border:1.5px solid #C8E6C9;border-radius:10px;background:#F1F8E9;color:#2E7D32;font-size:17px;font-weight:700;cursor:pointer;text-align:center}',
     '.wz-opt:active{background:#1B5E20;color:#fff}',
     '.wz-row{display:flex;gap:6px}',
     '.wz-in{flex:1;min-width:0;padding:9px;font-size:16px;font-weight:700;text-align:center;border:1.5px solid #C8E6C9;border-radius:9px;outline:none;background:#FAFFF5}',
@@ -181,7 +182,9 @@
     pop.querySelector('.wz-skip').textContent = u.skip;
     markFocus(input);
     pop.classList.add('on');
+    // 先显示再定位，确保拿到真实宽度
     place(input);
+    requestAnimationFrame(function () { place(input); });
   }
 
   function setValue(v, advance) {
