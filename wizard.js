@@ -1,206 +1,256 @@
 /* ============================================================
- * 手机填写模式 —— 轻量弹窗（Popup）
+ * 手机填写模式 —— 带箭头的巡游弹窗
  *
- * 交互：点表格里任意输入框 → 弹出一个小窗（底部/居中，不遮挡全表）
- *      小窗里有「常用值按钮」+「自定义输入」，确认后写回该输入框。
+ * 行为：
+ *   1. 页面打开后自动从第一个可填格子开始，弹窗贴近该格子，
+ *      有一个箭头指向正在填的位置（按左右空间自动决定箭头在左还是右）
+ *   2. 点选项 / 自定义确定 / 跳过 后，自动移动到下一个可填位置
+ *   3. 弹窗左上角「←」返回上一个刚填过的位置
  *
- * 铁律：本文件不含任何计算公式。
- *      写回目标始终是页面原有的那个输入框（触发它自己的 change），
- *      由页面原有 calc() 负责重算。
+ * 铁律：本文件不含任何计算公式。写回目标永远是页面原有的输入框，
+ *       触发它自己的 change，由页面原有 calc() 重算。
  * ============================================================ */
 (function () {
   'use strict';
 
+  // ---------- 每个字段的 3 个常用值 ----------
   var PRESET = {
-    rate: { title: '汇率', unit: 'THB → CNY', opts: ['4.20', '4.50', '4.70', '4.85', '5.00'] },
-    qty: { title: '件数', unit: '件', opts: ['10', '20', '50', '100', '200'] },
-    wt: { title: '单件净重', unit: 'KG / 件', opts: ['6', '8', '10', '12'] },
-    price: { title: '收果价', unit: '฿ / KG', opts: ['70', '80', '100', '120', '150'] },
-    actualWt: { title: '国内实际净重', unit: 'KG / 件', opts: ['8', '9', '9.5', '10'] },
-    // 泰国费用：按单价计
-    thUnit: { title: '费用单价', unit: '฿', opts: ['1', '2', '3', '5', '10'] },
-    // 金额类
-    thAmount: { title: '泰国费用金额', unit: '฿', opts: ['1000', '3000', '5000', '7000'] },
-    cnAmount: { title: '中国费用金额', unit: '¥', opts: ['100', '500', '1000', '2000'] }
+    rate:     { title: { zh:'汇率', th:'อัตราแลกเปลี่ยน', en:'Exchange rate', vi:'Tỷ giá' }, unit:'THB→CNY', opts:['4.20', '4.50', '4.85'] },
+    qty:      { title: { zh:'件数', th:'จำนวน', en:'Quantity', vi:'Số lượng' }, unit:'', opts:['10', '20', '50'] },
+    wt:       { title: { zh:'单件净重', th:'น้ำหนักสุทธิ', en:'Net weight / box', vi:'TL / kiện' }, unit:'KG', opts:['8', '10', '12'] },
+    price:    { title: { zh:'收果价', th:'ราคารับผลไม้', en:'Fruit price', vi:'Giá thu mua' }, unit:'฿/KG', opts:['70', '100', '120'] },
+    actualWt: { title: { zh:'国内实际净重', th:'น้ำหนักจริงในจีน', en:'Actual weight', vi:'TL thực tế' }, unit:'KG', opts:['8', '9', '9.5'] },
+    name:     { title: { zh:'级别名称', th:'ชื่อเกรด', en:'Grade name', vi:'Tên loại' }, unit:'', opts:['AB', 'C', 'D'], text: true },
+    thUnit:   { title: { zh:'费用单价', th:'ราคาต่อหน่วย', en:'Unit price', vi:'Đơn giá' }, unit:'฿', opts:['1', '2', '3'] },
+    thAmount: { title: { zh:'泰国费用金额', th:'จำนวนเงิน (ไทย)', en:'Thailand fee', vi:'Chi phí TL' }, unit:'฿', opts:['1000', '3000', '5000'] },
+    cnAmount: { title: { zh:'中国费用金额', th:'จำนวนเงิน (จีน)', en:'China fee', vi:'Chi phí TQ' }, unit:'¥', opts:['100', '500', '1000'] }
+  };
+  var UI = {
+    zh: { custom:'自定义', skip:'跳过', back:'返回上一步', ok:'确定', tip:'点「下一个」可跳过，只填你要的' },
+    th: { custom:'กำหนดเอง', skip:'ข้าม', back:'ย้อนกลับ', ok:'ตกลง', tip:'กดข้ามเพื่อเว้นช่องนี้' },
+    en: { custom:'Custom', skip:'Skip', back:'Back', ok:'OK', tip:'Skip any field you do not need' },
+    vi: { custom:'Tự nhập', skip:'Bỏ qua', back:'Quay lại', ok:'OK', tip:'Bỏ qua ô bạn không cần điền' }
   };
 
   var CSS = [
-    '.wz-mask{position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:2147482999;display:none}',
-    '.wz-mask.on{display:block}',
-    '.wz-pop{position:fixed;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.28);width:320px;max-width:calc(100vw - 20px);padding:12px;display:none}',
+    '.wz-pop{position:fixed;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.30);width:300px;max-width:calc(100vw - 20px);padding:12px;font-size:14px;display:none}',
     '.wz-pop.on{display:block}',
-    '.wz-pop h4{margin:0 0 2px;font-size:15px;color:#1B5E20}',
-    '.wz-pop .wz-sub{font-size:12px;color:#9E9E9E;margin-bottom:10px}',
-    '.wz-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}',
-    '.wz-opt{padding:8px 14px;border:1.5px solid #C8E6C9;border-radius:20px;background:#F1F8E9;color:#2E7D32;font-size:15px;font-weight:600;cursor:pointer}',
-    '.wz-opt.sel{background:#1B5E20;color:#fff;border-color:#1B5E20}',
-    '.wz-row{display:flex;gap:8px;align-items:center}',
-    '.wz-in{flex:1;padding:11px;font-size:18px;font-weight:700;text-align:center;border:1.5px solid #C8E6C9;border-radius:9px;outline:none;background:#FAFFF5}',
-    '.wz-in:focus{border-color:#1B5E20}',
-    '.wz-ok{padding:11px 16px;border:none;border-radius:9px;background:#1B5E20;color:#fff;font-size:15px;font-weight:700;cursor:pointer}',
-    '.wz-focus{outline:3px solid #FF6F00 !important;outline-offset:2px;background:#FFF8E1 !important}',
-    '.wz-tip{position:fixed;right:14px;bottom:76px;z-index:9996;background:#FF6F00;color:#fff;border-radius:20px;padding:8px 14px;font-size:12px;box-shadow:0 3px 10px rgba(0,0,0,.2)}'
+    '.wz-arrow{position:absolute;width:16px;height:16px;background:#fff;box-shadow:-3px -3px 6px rgba(0,0,0,.06);transform:rotate(45deg)}',
+    '.wz-arrow.left{left:-7px;top:22px}',
+    '.wz-arrow.right{right:-7px;top:22px}',
+    '.wz-arrow.top{bottom:-7px;left:22px}',
+    '.wz-hd{display:flex;align-items:center;gap:6px;margin-bottom:6px}',
+    '.wz-back{width:26px;height:26px;border-radius:50%;border:1px solid #C8E6C9;background:#F1F8E9;color:#1B5E20;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto}',
+    '.wz-back:disabled{opacity:.3;cursor:default}',
+    '.wz-t{font-size:15px;font-weight:700;color:#1B5E20;flex:1}',
+    '.wz-sub{font-size:11px;color:#9E9E9E;margin-bottom:8px;padding-left:32px}',
+    '.wz-opts{display:flex;gap:6px;margin-bottom:8px}',
+    '.wz-opt{flex:1;padding:11px 4px;border:1.5px solid #C8E6C9;border-radius:10px;background:#F1F8E9;color:#2E7D32;font-size:17px;font-weight:700;cursor:pointer;text-align:center}',
+    '.wz-opt:active{background:#1B5E20;color:#fff}',
+    '.wz-row{display:flex;gap:6px}',
+    '.wz-in{flex:1;min-width:0;padding:9px;font-size:16px;font-weight:700;text-align:center;border:1.5px solid #C8E6C9;border-radius:9px;outline:none;background:#FAFFF5}',
+    '.wz-ok{padding:9px 12px;border:none;border-radius:9px;background:#1B5E20;color:#fff;font-size:14px;font-weight:700;cursor:pointer}',
+    '.wz-skip{width:100%;margin-top:8px;padding:9px;border:1px dashed #C8E6C9;border-radius:9px;background:#fff;color:#757575;font-size:13px;cursor:pointer}',
+    '.wz-focus{outline:3px solid #FF6F00 !important;outline-offset:1px;background:#FFF8E1 !important;position:relative;z-index:2147482999}'
   ].join('\n');
 
-  var cur = null;  // { input, kind }
-  var pop, mask;
+  var pop, cur = null, history = [];
+
+  function lang() { return window.WIZ_LANG || 'zh'; }
+  function txt(o) { return o && (o[lang()] || o.zh); }
 
   function injectStyle() {
     if (document.getElementById('wz-style')) return;
-    var st = document.createElement('style');
-    st.id = 'wz-style'; st.textContent = CSS;
+    var st = document.createElement('style'); st.id = 'wz-style'; st.textContent = CSS;
     document.head.appendChild(st);
   }
 
-  // 根据 class / id 判断这一格属于哪类，用于取常用值
+  // ---- 判定格子类型 ----
   function kindOf(inp) {
     if (inp.id === 'exchangeRate') return 'rate';
+    if (inp.classList.contains('name')) return 'name';
     if (inp.classList.contains('qty')) return 'qty';
     if (inp.classList.contains('wt')) return 'wt';
     if (inp.classList.contains('price')) return 'price';
     if (inp.classList.contains('actual-wt')) return 'actualWt';
     var tr = inp.closest ? inp.closest('tr') : null;
-    if (tr && tr.parentElement && tr.parentElement.id === 'thFeeBody') {
-      // 泰国费用行：第一个输入框是按单价，第二个是金额
-      var inputs = tr.querySelectorAll('input');
-      return inputs[0] === inp ? 'thUnit' : 'thAmount';
+    if (tr && tr.parentElement) {
+      if (tr.parentElement.id === 'thFeeBody') {
+        var ins = tr.querySelectorAll('input');
+        return ins[0] === inp ? 'thUnit' : 'thAmount';
+      }
+      if (tr.parentElement.id === 'cnFeeBody') return 'cnAmount';
     }
-    if (tr && tr.parentElement && tr.parentElement.id === 'cnFeeBody') return 'cnAmount';
     return 'cnAmount';
   }
-
-  function labelOf(inp) {
-    // 找同行的级别名/费用名做标题
+  function rowLabel(inp) {
     var tr = inp.closest ? inp.closest('tr') : null;
     if (!tr) return '';
-    var nameInput = tr.querySelector('input.name') || tr.querySelector('input[style*="text-align:left"]');
-    return nameInput ? nameInput.value : '';
+    var nm = tr.querySelector('input.name') || tr.querySelector('input[style*="text-align:left"]');
+    var out = nm && nm.value ? nm.value : '';
+    var auto = tr.querySelector('input[readonly]');
+    return out;
   }
 
+  // ---- 收集可填格子（按页面阅读顺序） ----
+  function collect() {
+    var list = [];
+    var rate = document.getElementById('exchangeRate');
+    if (rate) list.push(rate);
+    Array.prototype.forEach.call(document.querySelectorAll('#gradeBody tr'), function (tr) {
+      // 只收集可编辑的：qty / wt / price / actual-wt / name
+      ['name', 'qty', 'wt', 'price', 'actual-wt'].forEach(function (c) {
+        var i = tr.querySelector('input.' + c);
+        if (i && !i.readOnly) list.push(i);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#thFeeBody tr, #cnFeeBody tr'), function (tr) {
+      Array.prototype.forEach.call(tr.querySelectorAll('input'), function (i) {
+        if (!i.readOnly) list.push(i);
+      });
+    });
+    return list;
+  }
+
+  // ---- DOM ----
   function ensureDom() {
     if (pop) return;
-    mask = document.createElement('div'); mask.className = 'wz-mask';
-    pop = document.createElement('div'); pop.className = 'wz-pop';
+    pop = document.createElement('div');
+    pop.className = 'wz-pop';
     pop.innerHTML = [
-      '<h4></h4>',
+      '<div class="wz-arrow left"></div>',
+      '<div class="wz-hd"><button class="wz-back" title="">←</button><div class="wz-t"></div></div>',
       '<div class="wz-sub"></div>',
       '<div class="wz-opts"></div>',
-      '<div class="wz-row">',
-      '  <input class="wz-in" type="number" step="0.01" inputmode="decimal" placeholder="自定义">',
-      '  <button class="wz-ok">确定</button>',
-      '</div>'
+      '<div class="wz-row"><input class="wz-in" type="text" inputmode="decimal"><button class="wz-ok"></button></div>',
+      '<button class="wz-skip"></button>'
     ].join('');
-    document.body.appendChild(mask);
     document.body.appendChild(pop);
-    mask.addEventListener('click', close);
+    pop.querySelector('.wz-back').addEventListener('click', goBack);
     pop.querySelector('.wz-ok').addEventListener('click', confirmValue);
+    pop.querySelector('.wz-skip').addEventListener('click', skip);
+    pop.querySelector('.wz-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmValue(); });
   }
 
-  // 把弹窗贴在输入框下方（空间不够就放上方）
+  function markFocus(input) {
+    if (cur && cur.input) cur.input.classList.remove('wz-focus');
+    if (input) {
+      input.classList.add('wz-focus');
+      try { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { input.scrollIntoView(); }
+    }
+  }
+
+  // 定位：箭头自动选择左右（右侧空间不足则放左边）
   function place(inp) {
     var r = inp.getBoundingClientRect();
-    var pw = 320, ph = 200;
-    var left = Math.min(Math.max(8, r.left), window.innerWidth - pw - 8);
-    var top = r.bottom + 8;
-    if (top + ph > window.innerHeight) top = Math.max(8, r.top - ph - 8);
+    var pw = 300, ph = 190;
+    var arrow = pop.querySelector('.wz-arrow');
+    var roomRight = window.innerWidth - r.right;
+    var left, arrowSide;
+    if (roomRight >= pw + 20 || r.left < pw + 20) { left = r.right + 12; arrowSide = 'left'; }
+    else { left = r.left - pw - 12; arrowSide = 'right'; }
+    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
+    var top = r.top + r.height / 2 - 34;
+    top = Math.max(8, Math.min(top, window.innerHeight - ph - 8));
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
+    arrow.className = 'wz-arrow ' + arrowSide;
+    arrow.style.top = Math.max(10, Math.min(r.top + r.height / 2 - top - 8, 140)) + 'px';
   }
 
-  function open(inp) {
+  function show(input) {
     ensureDom();
-    cur = { input: inp, kind: kindOf(inp) };
+    if (input.__wzDone === undefined) input.__wzDone = false;
+    cur = { input: input, kind: kindOf(input) };
     var p = PRESET[cur.kind] || PRESET.cnAmount;
-    pop.querySelector('h4').textContent = p.title + '（' + p.unit + '）';
-    pop.querySelector('.wz-sub').textContent = labelOf(inp) || '';
-    var box = pop.querySelector('.wz-opts');
-    box.innerHTML = '';
+    var u = UI[lang()] || UI.zh;
+    pop.querySelector('.wz-t').textContent = txt(p.title) + (p.unit ? '（' + p.unit + '）' : '');
+    pop.querySelector('.wz-sub').textContent = rowLabel(input) || u.tip;
+    pop.querySelector('.wz-back').disabled = history.length === 0;
+    var box = pop.querySelector('.wz-opts'); box.innerHTML = '';
     p.opts.forEach(function (v) {
       var b = document.createElement('button');
-      b.className = 'wz-opt' + (String(inp.value) === v ? ' sel' : '');
-      b.type = 'button'; b.textContent = v;
-      b.addEventListener('click', function () { setValue(v); });
+      b.className = 'wz-opt'; b.type = 'button'; b.textContent = v;
+      if (String(input.value) === v) b.style.borderColor = '#1B5E20';
+      b.addEventListener('click', function () { setValue(v, true); });
       box.appendChild(b);
     });
     var sin = pop.querySelector('.wz-in');
-    sin.value = inp.value && inp.value !== '0' ? inp.value : '';
-    mask.classList.add('on');
+    sin.value = (input.value && input.value !== '0') ? input.value : '';
+    pop.querySelector('.wz-ok').textContent = u.ok;
+    pop.querySelector('.wz-skip').textContent = u.skip;
+    markFocus(input);
     pop.classList.add('on');
-    place(inp);
-    setTimeout(function () {
-      try { sin.focus(); sin.select(); } catch (e) {}
-    }, 80);
+    place(input);
   }
 
-  function setValue(v) {
+  function setValue(v, advance) {
     if (!cur) return;
     var inp = cur.input;
     inp.value = v;
     inp.dispatchEvent(new Event('input', { bubbles: true }));
-    inp.dispatchEvent(new Event('change', { bubbles: true }));   // 交给页面原有逻辑重算
-    close();
+    inp.dispatchEvent(new Event('change', { bubbles: true }));   // 页面原有逻辑重算
+    if (advance !== false) next();
   }
-
   function confirmValue() {
     var v = pop.querySelector('.wz-in').value;
-    if (v === '') { close(); return; }
-    setValue(v);
+    if (v === '') { skip(); return; }
+    setValue(v, true);
+  }
+  function skip() { next(); }
+  function goBack() {
+    if (!history.length) return;
+    var prev = history.pop();
+    show(prev);
   }
 
-  function close() {
-    if (!pop) return;
-    pop.classList.remove('on');
-    mask.classList.remove('on');
-    if (cur && cur.input) cur.input.classList.remove('wz-focus');
-    cur = null;
+  function next() {
+    var list = collect();
+    var i = cur ? list.indexOf(cur.input) : -1;
+    history.push(cur ? cur.input : null);
+    var found = null;
+    for (var k = i + 1; k < list.length; k++) { found = list[k]; break; }
+    if (!found) {
+      // 走到末尾：收起弹窗，取消高亮
+      if (cur && cur.input) cur.input.classList.remove('wz-focus');
+      pop.classList.remove('on'); cur = null;
+      return;
+    }
+    show(found);
   }
 
-  // 让所有表格里的输入框点一下就弹窗
-  function bind() {
-    var inputs = document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input');
-    Array.prototype.forEach.call(inputs, function (inp) {
+  // ---- 点击任意格子也可直接弹出（含返回历史） ----
+  function bindClicks() {
+    Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate'), function (inp) {
       if (inp.__wzBound) return;
       inp.__wzBound = true;
-      inp.setAttribute('readonly', 'readonly');      // 先读后写，避免手机键盘抢焦点
-      inp.addEventListener('focus', function () {
-        close();
-        inp.classList.add('wz-focus');
-        open(inp);
-      });
-      inp.addEventListener('click', function () {
-        if (cur && cur.input === inp) return;
-        close();
-        inp.classList.add('wz-focus');
-        open(inp);
-      });
-      // 让 readonly 仍可聚焦
       inp.style.cursor = 'pointer';
+      inp.addEventListener('focus', function (e) {
+        if (cur && cur.input === inp) return;
+        if (cur) history.push(cur.input);
+        show(inp);
+      });
     });
-  }
-
-  function tip() {
-    var d = document.createElement('div');
-    d.className = 'wz-tip';
-    d.textContent = '点表格里的数字即可修改';
-    document.body.appendChild(d);
-    setTimeout(function () { d.style.transition = 'opacity .4s'; d.style.opacity = '0'; }, 4000);
-    setTimeout(function () { d.remove(); }, 4600);
   }
 
   function boot() {
     injectStyle();
-    bind();
-    // 诊断：初始状态就显示一个弹窗，确认渲染与层级正常
-    if (window.WIZ_DEBUG) setTimeout(function () {
-      var t = document.querySelector('#gradeBody input.qty') || document.querySelector('#exchangeRate');
-      if (t) open(t);
-    }, 1200);
-    tip();
-    // 表格增删行后会重建，重新绑定
-    setInterval(bind, 1500);
+    bindClicks();
+    setInterval(function () { bindClicks(); if (cur) place(cur.input); }, 1200);
+    // 页面打开即从第一个格子开始
+    setTimeout(function () {
+      var list = collect();
+      if (list.length) show(list[0]);
+    }, 900);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.wizard = { open: open, close: close, rebind: bind };
+  // 语言切换后重画当前弹窗
+  window.addEventListener('langchange', function () { if (cur) show(cur.input); });
+  window.wizard = {
+    open: function (i) { var l = collect(); if (l.length) show(l[i || 0]); },
+    close: function () { if (cur && cur.input) cur.input.classList.remove('wz-focus'); pop && pop.classList.remove('on'); cur = null; },
+    collect: collect
+  };
 })();
