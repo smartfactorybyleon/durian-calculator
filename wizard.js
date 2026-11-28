@@ -55,7 +55,7 @@
     '.wz-focus{outline:3px solid #FF6F00 !important;outline-offset:1px;background:#FFF8E1 !important;position:relative;z-index:2147482999}'
   ].join('\n');
 
-  var pop, cur = null, history = [];
+  var pop, cur = null, history = [], pendingFirst = null;
 
   function lang() { return window.WIZ_LANG || 'zh'; }
   function txt(o) { return o && (o[lang()] || o.zh); }
@@ -100,7 +100,7 @@
     if (rate) list.push(rate);
     Array.prototype.forEach.call(document.querySelectorAll('#gradeBody tr'), function (tr) {
       // 只收集可编辑的：qty / wt / price / actual-wt / name
-      ['name', 'qty', 'wt', 'price', 'actual-wt'].forEach(function (c) {
+      ['qty', 'wt', 'price', 'actual-wt'].forEach(function (c) {
         var i = tr.querySelector('input.' + c);
         if (i && !i.readOnly) list.push(i);
       });
@@ -231,6 +231,7 @@
       inp.addEventListener('focus', function (e) {
         if (cur && cur.input === inp) return;
         if (cur) history.push(cur.input);
+        if (pendingFirst === inp) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
         show(inp);
       });
     });
@@ -240,11 +241,15 @@
     injectStyle();
     bindClicks();
     setInterval(function () { bindClicks(); if (cur) place(cur.input); }, 1200);
-    // 页面打开即从第一个格子开始
+    // 打开时只高亮第一个可填格子并给出指引，不遮挡表格
     setTimeout(function () {
       var list = collect();
-      if (list.length) show(list[0]);
-    }, 900);
+      if (!list.length) return;
+      var first = list[0];
+      first.classList.add('wz-focus');
+      try { first.scrollIntoView({ block: 'center' }); } catch (e) {}
+      pendingFirst = first;
+    }, 600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
