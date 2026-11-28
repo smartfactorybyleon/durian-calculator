@@ -1,0 +1,30 @@
+name: fx-hourly
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch BOC + BOT rates
+        run: python3 tools/fetch_fx.py fx.json
+
+      - name: Commit if changed
+        run: |
+          git config user.name "fx-bot"
+          git config user.email "fx-bot@users.noreply.github.com"
+          if git diff --quiet fx.json; then
+            echo "no change"
+          else
+            git add fx.json
+            git commit -m "chore(fx): auto update $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
