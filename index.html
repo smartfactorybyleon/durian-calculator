@@ -68,9 +68,10 @@ tr.total-row td{border-bottom:none}
 .t-input.fee{width:120px}
 
 /* Cost display */
-.fee-name{display:block;padding:2px 3px;font-size:13px;font-weight:600;color:var(--text);line-height:1.25;word-break:break-word}
+.fee-name{display:block;white-space:normal;padding:2px 3px;font-size:13px;font-weight:600;color:var(--text);line-height:1.25;word-break:break-word}
 @media(max-width:900px){.fee-name{font-size:10px;padding:1px 2px}}
-.cost-display{font-size:18px;font-weight:700;color:var(--danger);text-align:center;min-width:100px}
+.cost-display{font-size:18px;font-weight:700;color:var(--danger);text-align:center;min-width:100px;white-space:nowrap}
+.grade-fruit-price,.grade-actual-fruit-price,.grade-weight{white-space:nowrap}
 
 /* Fee section */
 .fee-section{margin-bottom:16px}
@@ -119,6 +120,10 @@ tr.total-row td{border-bottom:none}
   #gradeTable th:last-child,#gradeTable td:last-child{width:22px}
   /* 后两列默认隐藏 */
   #gradeTable:not(.show-extra) .col-extra{display:none}
+  .cost-display{white-space:nowrap;font-size:10px}
+  .grade-fruit-price,.grade-actual-fruit-price,.grade-weight{white-space:nowrap;font-size:10px}
+  table th,table td{white-space:nowrap}
+  table th{white-space:normal}
   #gradeTable.show-extra{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #gradeTable.show-extra table,#gradeTable.show-extra thead,#gradeTable.show-extra tbody,#gradeTable.show-extra tfoot{display:table;width:100%;table-layout:fixed}
   #gradeTable.show-extra thead,#gradeTable.show-extra tbody,#gradeTable.show-extra tfoot{width:100%}
@@ -172,7 +177,7 @@ tr.total-row td{border-bottom:none}
 <!-- Exchange Rate Bar -->
 <div class="rate-bar">
   <label data-i18n="rateLabel">💱 汇率</label>
-  <input type="number" id="exchangeRate" value="0" step="0.01" min="0.01" oninput="calc()">
+  <input type="number" id="exchangeRate" value="5" step="0.01" min="0.01" oninput="calc()">
   <span style="font-size:13px;color:var(--text-light)">THB → CNY</span>
   <div class="rate-info" data-i18n="rateInfo">所有泰铢费用按此汇率折算为人民币</div>
 </div>
@@ -199,7 +204,6 @@ tr.total-row td{border-bottom:none}
             <th data-i18n="fruitPrice">出厂净果价(¥/KG)</th>
             <th data-i18n="actualWt" class="col-extra">国内实际净重(KG)</th>
             <th data-i18n="actualPrice" class="col-extra">实际净果价(¥/KG)</th>
-            <th class="no-print"></th>
           </tr>
         </thead>
         <tbody id="gradeBody"></tbody>
@@ -214,7 +218,6 @@ tr.total-row td{border-bottom:none}
             <td id="sumAvgFruitPrice" style="text-align:center">¥0</td>
             <td id="sumActualWeight" style="text-align:center">0</td>
             <td id="sumActualFruitPrice" style="text-align:center">¥0</td>
-            <td class="no-print"></td>
           </tr>
         </tfoot>
       </table>
@@ -341,9 +344,6 @@ function renderGrades() {
       <td class="grade-fruit-price" style="text-align:center;font-weight:600;font-size:13px;color:var(--accent)">¥0</td>
       <td><input class="t-input actual-wt" type="number" value="${g.actualWt || 0}" min="0" step="0.5" onchange="grades[${i}].actualWt=+this.value;calc()"></td>
       <td class="grade-actual-fruit-price" style="text-align:center;font-weight:600;font-size:13px;color:var(--primary)">¥0</td>
-      <td class="no-print" style="text-align:center">
-        <button class="btn btn-danger btn-sm" onclick="removeGrade(${i})" title="删除 / ลบ">✕</button>
-      </td>
     `;
     tbody.appendChild(tr);
   });
@@ -550,7 +550,7 @@ function resetAll() {
   grades = JSON.parse(JSON.stringify(DEFAULT_GRADES));
   thFees = JSON.parse(JSON.stringify(DEFAULT_TH_FEES));
   cnFees = JSON.parse(JSON.stringify(DEFAULT_CN_FEES));
-  document.getElementById('exchangeRate').value = 0;
+  document.getElementById('exchangeRate').value = 5;
   renderGrades();
   renderFees('th');
   renderFees('cn');
@@ -843,6 +843,6 @@ renderFees('cn');
   };
 })();
 </script>
-<script src="./wizard.js?v=11"></script>
+<script src="./wizard.js?v=12"></script>
 </body>
 </html>
