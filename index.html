@@ -181,8 +181,8 @@ tr.total-row td{border-bottom:none}
             <th data-i18n="wt">单件净重(KG)</th>
             <th data-i18n="price">收果价(฿/KG)</th>
             <th data-i18n="totalWt">总净重(KG)</th>
-            <th data-i18n="unitCost">出厂单件成本(¥)</th>
-            <th data-i18n="fruitPrice">出厂净果价(¥/KG)</th>
+            <th data-i18n="unitCost">单件成本(¥)</th>
+            <th data-i18n="fruitPrice">净果价(¥/KG)</th>
             <th data-i18n="actualWt" class="col-extra">国内实际净重(KG)</th>
             <th data-i18n="actualPrice" class="col-extra">实际净果价(¥/KG)</th>
           </tr>
@@ -612,7 +612,7 @@ renderFees('cn');
       gradeTitle:'📦 级别数据', feeTitle:'💰 费用明细',
       thFees:'🇹🇭 泰国费用（泰铢 THB）', cnFees:'🇨🇳 中国费用（人民币 CNY）',
       grade:'级别', qty:'件数', wt:'单件净重(KG)', price:'收果价(฿/KG)',
-      totalWt:'总净重(KG)', unitCost:'出厂单件成本(¥)', fruitPrice:'出厂净果价(¥/KG)',
+      totalWt:'总净重(KG)', unitCost:'单件成本(¥)', fruitPrice:'净果价(¥/KG)',
       actualWt:'国内实际净重(KG)', actualPrice:'实际净果价(¥/KG)',
       feeItem:'费用项目', unit:'单价(฿)', amountTHB:'金额(฿)', cny:'折合(¥)', amountCNY:'金额(¥)',
       sum:'合计', thSub:'泰国费用小计', cnSub:'中国费用小计',
@@ -630,7 +630,7 @@ renderFees('cn');
       gradeTitle:'📦 ข้อมูลเกรด', feeTitle:'💰 รายละเอียดค่าใช้จ่าย',
       thFees:'🇹🇭 ค่าใช้จ่ายในไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายในจีน (หยวน)',
       grade:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้(฿/KG)',
-      totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาโรงงาน(¥/KG)',
+      totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาสุทธิ/กก.(¥/KG)',
       actualWt:'น้ำหนักจริงในจีน(KG)', actualPrice:'ราคาจริง(¥/KG)',
       feeItem:'รายการ', unit:'ราคาต่อหน่วย(฿)', amountTHB:'จำนวนเงิน(฿)', cny:'แปลงเป็น(¥)', amountCNY:'จำนวนเงิน(¥)',
       sum:'รวม', thSub:'รวมค่าใช้จ่ายไทย', cnSub:'รวมค่าใช้จ่ายจีน',
@@ -648,7 +648,7 @@ renderFees('cn');
       gradeTitle:'📦 Grade data', feeTitle:'💰 Fee details',
       thFees:'🇹🇭 Thailand fees (THB)', cnFees:'🇨🇳 China fees (CNY)',
       grade:'Grade', qty:'Qty', wt:'Net wt/box (KG)', price:'Fruit price (฿/KG)',
-      totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Factory price (¥/KG)',
+      totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Net price (¥/KG)',
       actualWt:'Net wt in China (KG)', actualPrice:'Actual price (¥/KG)',
       feeItem:'Item', unit:'Unit price (฿)', amountTHB:'Amount (฿)', cny:'In CNY (¥)', amountCNY:'Amount (¥)',
       sum:'Total', thSub:'Thailand subtotal', cnSub:'China subtotal',
@@ -666,7 +666,7 @@ renderFees('cn');
       gradeTitle:'📦 Dữ liệu loại', feeTitle:'💰 Chi tiết chi phí',
       thFees:'🇹🇭 Chi phí Thái Lan (THB)', cnFees:'🇨🇳 Chi phí Trung Quốc (CNY)',
       grade:'Loại', qty:'Số lượng', wt:'TL/kiện (KG)', price:'Giá thu mua (฿/KG)',
-      totalWt:'Tổng TL (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá xưởng (¥/KG)',
+      totalWt:'Tổng TL (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá ròng (¥/KG)',
       actualWt:'TL thực tế tại TQ (KG)', actualPrice:'Giá thực tế (¥/KG)',
       feeItem:'Hạng mục', unit:'Đơn giá (฿)', amountTHB:'Số tiền (฿)', cny:'Quy đổi (¥)', amountCNY:'Số tiền (¥)',
       sum:'Tổng', thSub:'Tạm tính Thái Lan', cnSub:'Tạm tính Trung Quốc',
@@ -827,6 +827,6 @@ renderFees('cn');
   };
 })();
 </script>
-<script src="./wizard.js?v=14"></script>
+<script src="./wizard.js?v=15"></script>
 </body>
 </html>
