@@ -29,8 +29,17 @@ def bot():
     return {'buy': n(row.get('buying_sight')), 'transfer': n(row.get('buying_transfer')),
             'sell': n(row.get('selling')), 'date': row.get('period') or d.get('lastUpdated', '')}
 
-out = {'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'boc': None, 'bot': None}
-for name, fn in (('boc', boc), ('bot', bot)):
+def market():
+    """ECB 参考价（工作日更新，周末沿用上一交易日），作为泰国央行之外的实时参考"""
+    d = json.loads(get('https://api.frankfurter.dev/v2/rate/THB/CNY'))
+    rate = d.get('rate')
+    if not rate: return None
+    thb = round(1 / rate, 4)
+    return {'buy': thb, 'sell': thb, 'mid': thb, 'date': d.get('date', '')}
+
+out = {'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+       'boc': None, 'bot': None, 'market': None}
+for name, fn in (('boc', boc), ('bot', bot), ('market', market)):
     try:
         out[name] = fn()
     except Exception as e:

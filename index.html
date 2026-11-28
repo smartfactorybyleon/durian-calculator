@@ -230,7 +230,6 @@ tr.total-row td{border-bottom:none}
           <th data-i18n="fxSell">卖出</th>
           <th data-i18n="fxTransfer">汇款买入</th>
           <th data-i18n="fxMid">中间价</th>
-          <th></th>
         </tr></thead>
         <tbody></tbody>
       </table>
@@ -904,7 +903,8 @@ renderFees('cn');
   var ROWS = [
     { id:'boc', name:{zh:'🇨🇳 中国银行（泰铢牌价）', th:'🇨🇳 ธนาคารจีน', en:'🇨🇳 Bank of China', vi:'🇨🇳 Ngân hàng TQ'} },
     { id:'bot', name:{zh:'🇹🇭 泰国央行 · 商业银行报价', th:'🇹🇭 ธปท. · ราคาธนาคารพาณิชย์', en:'🇹🇭 Bank of Thailand (commercial banks)', vi:'🇹🇭 NHTW Thái (ngân hàng TM)'} },
-    { id:'ecb', name:{zh:'🇪🇺 欧洲央行 ECB 参考', th:'🇪🇺 ECB อ้างอิง', en:'🇪🇺 ECB reference', vi:'🇪🇺 ECB tham chiếu'} },
+    { id:'market', name:{zh:'🇹🇭 泰国市场最近价', th:'🇹🇭 ราคาตลาดล่าสุด (ไทย)', en:'🇹🇭 Thailand market (latest)', vi:'🇹🇭 Giá thị trường Thái (mới nhất)'}, note:{zh:'工作日更新', en:'business days'} },
+    { id:'ecb', name:{zh:'🇪🇺 ECB 参考', th:'🇪🇺 ECB อ้างอิง', en:'🇪🇺 ECB reference', vi:'🇪🇺 ECB tham chiếu'} },
     { id:'era', name:{zh:'🌐 exchangerate-api 综合', th:'🌐 exchangerate-api', en:'🌐 exchangerate-api', vi:'🌐 exchangerate-api'} }
   ];
   var TXT = {
@@ -980,11 +980,11 @@ renderFees('cn');
   }
   function byBot(){
     return fromFxJson('bot').then(function(v){
-      return { buy:v.buy, sell:v.sell, transfer:v.transfer, mid:v.transfer, t:v.date, src:'BOT' };
+      return { buy:v.buy, sell:v.sell, transfer:v.transfer, mid:v.transfer, t:'📅 ' + (v.date||''), src:'BOT' };
     }).catch(function(){
       return viaWorker().then(function(d){
         if (!d.bot) throw 0;
-        return { buy:d.bot.buy, sell:d.bot.sell, transfer:d.bot.transfer, mid:d.bot.transfer, t:d.bot.date, src:'BOT' };
+        return { buy:d.bot.buy, sell:d.bot.sell, transfer:d.bot.transfer, mid:d.bot.transfer, t:'📅 ' + (d.bot.date||''), src:'BOT' };
       });
     });
   }
@@ -1004,7 +1004,12 @@ renderFees('cn');
         return {buy:1/c, sell:1/c, mid:1/c, t:(d.time_last_update_utc||'').slice(0,16), src:'exchangerate-api'};
       });
   }
-  var FETCH = { boc: byBoc, bot: byBot, ecb: byEcb, era: byEra };
+  function byMarket(){
+    return fromFxJson('market').then(function(v){
+      return { buy:v.buy, sell:v.sell, mid:v.mid, t:v.date, src:'MARKET' };
+    });
+  }
+  var FETCH = { boc: byBoc, bot: byBot, market: byMarket, ecb: byEcb, era: byEra };
 
   function renderCell(v, isMid){
     if (!v) return '<td style="text-align:center;color:#BDBDBD">—</td>';
@@ -1065,15 +1070,6 @@ renderFees('cn');
       var fn = FETCH[rr.id];
       (fn ? fn() : Promise.reject()).then(function(res){
         fill(rr, res);
-        var tr = document.querySelector('#fxTable tr[data-row="' + rr.id + '"]'); if(!tr) return;
-        // 补时间格
-        if (!tr.querySelector('td[data-time]')) {
-          var useTd = tr.lastElementChild;
-          var td = document.createElement('td');
-          td.setAttribute('data-time','1'); td.style.textAlign='center'; td.style.color='#9E9E9E'; td.style.whiteSpace='nowrap';
-          td.textContent = res.t || '';
-          tr.insertBefore(td, useTd);
-        }
       }).catch(function(){ fill(rr, null); });
     });
   }
