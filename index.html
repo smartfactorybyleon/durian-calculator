@@ -89,28 +89,33 @@ tr.total-row td{border-bottom:none}
 .action-bar{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;justify-content:center}
 .action-bar .btn{padding:12px 28px;font-size:15px;border-radius:var(--radius)}
 
-/* Mobile tables: keep all columns, shrink type */
+/* Mobile: 打开即完整显示（迷你字号，不缩放、不横向滚） */
 @media(max-width:900px){
-  body{padding:10px}
-  .header{padding:18px 16px}
-  .header h1{font-size:20px}
-  .header h1 span{font-size:12px}
-  .card-title{font-size:14px;padding:12px 14px}
-  .card-body{padding:8px!important}
-  .grid-2{gap:12px}
-  table{font-size:11px}
-  th,td{padding:5px 4px;font-size:11px}
-  .t-input{width:62px!important;padding:4px 2px;font-size:12px}
-  .t-input.name{width:96px!important}
-  .t-input.actual-wt{width:58px!important}
-  .cost-display{font-size:12px;min-width:58px}
-  #gradeTable,#thFeeTable,#cnFeeTable{display:block;overflow-x:auto}
-  .action-bar .btn{padding:10px 16px;font-size:13px}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{padding:6px!important}
+  .header{padding:14px 12px;margin-bottom:10px}
+  .header h1{font-size:17px}
+  .header h1 span{font-size:11px!important}
+  .header div{font-size:11px!important}
+  .card-title{font-size:13px;padding:10px 12px}
+  .card-body{padding:6px!important}
+  .grid-2{gap:10px}
+  /* 表格：整表缩放以适应屏幕宽度 */
+  .table-wrap{width:100%;overflow:hidden}
+  #gradeTable,#thFeeTable,#cnFeeTable{width:100%;table-layout:fixed;border-collapse:collapse}
+  table th,table td{padding:3px 2px;font-size:9px;line-height:1.2;white-space:normal;word-break:break-word}
+  table th span{font-size:8px!important}
+  .t-input{width:100%!important;padding:3px 1px;font-size:10px!important;border-width:1px}
+  .cost-display{font-size:10px;min-width:0}
+  .btn-sm{padding:3px 6px;font-size:10px}
+  .action-bar .btn{padding:9px 14px;font-size:12px}
+  /* 汇率栏：文字一行、输入框拉满 */
+  .rate-bar{flex-wrap:wrap;gap:6px;padding:12px;border-radius:8px}
+  .rate-bar label{flex:1 1 100%;font-size:13px;white-space:normal}
+  .rate-bar input{flex:1 1 100%;width:100%;max-width:none;font-size:26px;padding:14px 10px;box-sizing:border-box}
+  .rate-bar .rate-info,.rate-bar>span{flex:1 1 100%;font-size:10px}
+  #gradeTable th:last-child,#gradeTable td:last-child{width:22px}
 }
-
-.lang-btn{padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--primary);border-radius:14px;font-size:12px;font-weight:700;cursor:pointer}
-.lang-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-
 /* Print */
 @media print{
   body{background:#fff;padding:0}
@@ -130,9 +135,9 @@ tr.total-row td{border-bottom:none}
 
 <!-- Header -->
 <div class="header">
-  <h1>🍈 榴莲成本核算器<span>เครื่องคำนวณต้นทุนทุเรียน Durian Cost Calculator</span></h1>
+  <h1><span data-i18n="appTitle">🍈 榴莲成本核算器</span><span data-i18n="appSub" style="font-size:15px;font-weight:400;opacity:.88;display:block;margin-top:2px">Durian Cost Calculator</span></h1>
   <div style="font-size:13px;opacity:.85;margin-top:6px">
-    调整五大变量 · 自动计算各级别成本 / ปรับพารามิเตอร์หลัก 5 รายการ · คำนวณต้นทุนต่อหน่วยอัตโนมัติ
+    <span data-i18n="appDesc">调整五大变量 · 自动计算各级别成本</span>
   </div>
 </div>
 
@@ -153,10 +158,10 @@ tr.total-row td{border-bottom:none}
 
 <!-- Exchange Rate Bar -->
 <div class="rate-bar">
-  <label>💱 汇率 / อัตราแลกเปลี่ยน</label>
+  <label data-i18n="rateLabel">💱 汇率</label>
   <input type="number" id="exchangeRate" value="0" step="0.01" min="0.01" oninput="calc()">
   <span style="font-size:13px;color:var(--text-light)">THB → CNY</span>
-  <div class="rate-info">所有泰铢费用按此汇率折算为人民币 / อัตราแลกเปลี่ยนสำหรับแปลงค่าธรรมเนียมทั้งหมดเป็นหยวน</div>
+  <div class="rate-info" data-i18n="rateInfo">所有泰铢费用按此汇率折算为人民币</div>
 </div>
 
 <!-- Main Grid -->
@@ -164,27 +169,27 @@ tr.total-row td{border-bottom:none}
 
   <!-- LEFT: Grade Data -->
   <div class="card">
-    <div class="card-title">📦 级别数据 / ข้อมูลตามระดับเกรด</div>
+    <div class="card-title" data-i18n="gradeTitle">📦 级别数据</div>
     <div class="card-body" style="padding:12px">
       <table id="gradeTable">
         <thead>
           <tr>
-            <th>级别 / เกรด</th>
-            <th>件数 / จำนวน</th>
-            <th>单件净重(KG)<br><span style="font-weight:400;font-size:11px">น้ำหนักสุทธิ/กล่อง</span></th>
-            <th>收果价(฿/KG)<br><span style="font-weight:400;font-size:11px">ราคารับผลไม้</span></th>
-            <th>总净重(KG)<br><span style="font-weight:400;font-size:11px">น้ำหนักรวม</span></th>
-            <th>出厂单件成本(¥)<br><span style="font-weight:400;font-size:11px">ต้นทุนโรงงาน/กล่อง</span></th>
-            <th>出厂净果价(¥/KG)<br><span style="font-weight:400;font-size:11px">ราคาโรงงาน/กก.</span></th>
-            <th>国内实际净重(KG)<br><span style="font-weight:400;font-size:11px">น้ำหนักจริงในจีน</span></th>
-            <th>实际净果价(¥/KG)<br><span style="font-weight:400;font-size:11px">ราคาจริง/กก.</span></th>
+            <th data-i18n="grade" class="col-grade">级别</th>
+            <th data-i18n="qty">件数</th>
+            <th data-i18n="wt">单件净重(KG)</th>
+            <th data-i18n="price">收果价(฿/KG)</th>
+            <th data-i18n="totalWt">总净重(KG)</th>
+            <th data-i18n="unitCost">出厂单件成本(¥)</th>
+            <th data-i18n="fruitPrice">出厂净果价(¥/KG)</th>
+            <th data-i18n="actualWt">国内实际净重(KG)</th>
+            <th data-i18n="actualPrice">实际净果价(¥/KG)</th>
             <th class="no-print"></th>
           </tr>
         </thead>
         <tbody id="gradeBody"></tbody>
         <tfoot>
           <tr class="summary">
-            <td>合计 / รวม</td>
+            <td data-i18n="sum">合计</td>
             <td id="sumQty" style="text-align:center">0</td>
             <td>—</td>
             <td>—</td>
@@ -205,22 +210,22 @@ tr.total-row td{border-bottom:none}
 
   <!-- RIGHT: Fee Details -->
   <div class="card">
-    <div class="card-title">💰 费用明细 / รายละเอียดค่าใช้จ่าย</div>
+    <div class="card-title" data-i18n="feeTitle">💰 费用明细</div>
     <div class="card-body" style="padding:12px">
 
       <!-- Thailand Fees -->
       <div class="fee-section">
         <div class="fee-section-header" onclick="toggleSection(this)">
-          <span class="arrow">▼</span> 🇹🇭 泰国费用 / ค่าใช้จ่ายในไทย（泰铢 THB）
+          <span class="arrow">▼</span> <span data-i18n="thFees">🇹🇭 泰国费用（泰铢 THB）</span>
         </div>
         <div class="fee-section-body">
           <table id="thFeeTable">
             <thead>
-              <tr><th>费用项目 / รายการ</th><th>单价(฿)<br><span style="font-weight:400;font-size:10px">อัตราค่าบริการ</span></th><th>金额(฿)</th><th>折合(¥)</th><th class="no-print"></th></tr>
+              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="unit">单价(฿)</th><th data-i18n="amountTHB">金额(฿)</th><th data-i18n="cny">折合(¥)</th><th class="no-print"></th></tr>
             </thead>
             <tbody id="thFeeBody"></tbody>
             <tfoot>
-              <tr class="summary"><td>泰国费用小计 / รวมค่าใช้จ่ายไทย</td><td></td><td id="thSumTHB" style="text-align:center">฿0</td><td id="thSumCNY" style="text-align:center">¥0</td><td class="no-print"></td></tr>
+              <tr class="summary"><td data-i18n="thSub">泰国费用小计</td><td></td><td id="thSumTHB" style="text-align:center">฿0</td><td id="thSumCNY" style="text-align:center">¥0</td><td class="no-print"></td></tr>
             </tfoot>
           </table>
           <div style="margin-top:8px;text-align:center" class="no-print">
@@ -232,16 +237,16 @@ tr.total-row td{border-bottom:none}
       <!-- China Fees -->
       <div class="fee-section" style="margin-top:16px">
         <div class="fee-section-header" onclick="toggleSection(this)">
-          <span class="arrow">▼</span> 🇨🇳 中国费用 / ค่าใช้จ่ายในจีน（人民币 CNY）
+          <span class="arrow">▼</span> <span data-i18n="cnFees">🇨🇳 中国费用（人民币 CNY）</span>
         </div>
         <div class="fee-section-body">
           <table id="cnFeeTable">
             <thead>
-              <tr><th>费用项目 / รายการ</th><th>金额(¥)</th><th class="no-print"></th></tr>
+              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="amountCNY">金额(¥)</th><th class="no-print"></th></tr>
             </thead>
             <tbody id="cnFeeBody"></tbody>
             <tfoot>
-              <tr class="summary"><td>中国费用小计 / รวมค่าใช้จ่ายจีน</td><td id="cnSumCNY" style="text-align:center">¥0</td><td class="no-print"></td></tr>
+              <tr class="summary"><td data-i18n="cnSub">中国费用小计</td><td id="cnSumCNY" style="text-align:center">¥0</td><td class="no-print"></td></tr>
             </tfoot>
           </table>
           <div style="margin-top:8px;text-align:center" class="no-print">
@@ -253,11 +258,11 @@ tr.total-row td{border-bottom:none}
       <!-- Grand Total -->
       <div style="background:var(--primary);color:#fff;padding:16px;border-radius:var(--radius);margin-top:16px;display:flex;justify-content:space-between;align-items:center">
         <div>
-          <div style="font-size:14px;opacity:.9">费用总计 / ค่าใช้จ่ายรวมทั้งหมด</div>
-          <div style="font-size:13px;opacity:.75" id="feeBreakdown">泰国 ¥0 + 中国 ¥0 = ¥0</div>
+          <div style="font-size:14px;opacity:.9" data-i18n="total">费用总计</div>
+          <div style="font-size:13px;opacity:.75" id="feeBreakdown" data-nofmt="1">泰国 ¥0 + 中国 ¥0 = ¥0</div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:13px;opacity:.8">每公斤摊销 / ค่าใช้จ่ายต่อกก.</div>
+          <div style="font-size:13px;opacity:.8" data-i18n="perKg">每公斤摊销</div>
           <div style="font-size:28px;font-weight:700" id="perKgFee">¥0.00</div>
         </div>
       </div>
@@ -341,7 +346,7 @@ function renderFees(type) {
       const unitPrice = f.unitPrice !== undefined ? f.unitPrice : 0;
       const calcType = f.calcType || 'manual';
       const showUnitPrice = calcType !== 'manual';
-      const isShrinkage = f.name.includes('失水');
+      const isShrinkage = f.name.includes('失水') || f.name.includes('ค่าน้ำหนักสูญเสีย') || f.name.includes('Weight loss') || f.name.includes('Hao hụt');
       const shrinkageTip = `失水 = 收果价总额฿ ÷ (1-0.05) × 0.05`;
       const nameCell = isShrinkage
         ? `<span style="display:flex;align-items:center;gap:4px">
@@ -359,7 +364,7 @@ function renderFees(type) {
     } else {
       const isAutoVat = cnFees[i] && cnFees[i].isAutoVat;
       const vatHelpTip = `增值税 = (收果价总额฿ + 泰国费用小计฿) ÷ 汇率 × 9%`;
-      const nameCell = f.name.includes('增值税') 
+      const nameCell = (f.name.includes('增值税') || f.name.includes('ภาษีมูลค่าเพิ่ม') || f.name.includes('VAT') || f.name.includes('Thuế')) 
         ? `<span style="display:flex;align-items:center;gap:4px">
             <input class="t-input" style="width:160px;text-align:left" value="${esc(f.name)}" onchange="${type}Fees[${i}].name=this.value">
             <span style="cursor:help;color:var(--accent);font-size:16px;font-weight:bold" title="${vatHelpTip}">!</span>
@@ -411,7 +416,7 @@ function calc() {
   const thTotalCNY = thTotalTHB / rate;
 
   // China fees: auto-calculate VAT
-  const vatIndex = cnFees.findIndex(f => f.name.includes('增值税'));
+  const vatIndex = cnFees.findIndex(f => f.name.includes('增值税') || f.name.includes('ภาษีมูลค่าเพิ่ม') || f.name.includes('VAT') || f.name.includes('Thuế'));
   if (vatIndex >= 0) {
     // 增值税 = (收果价总额泰铢 + 泰国费用小计泰铢) ÷ 汇率 × 0.09
     cnFees[vatIndex].amount = (fruitPriceTotalTHB + thTotalTHB) / rate * 0.09;
@@ -599,150 +604,190 @@ renderFees('cn');
 </script>
 
 <script>
-/* ============ 四语切换（只改显示文字，不碰计算） ============ */
+/* ============ 四语切换（全页单语显示，只改文字，不碰计算） ============ */
 (function(){
   var LANG_KEY = 'durian.lang';
-  var I18N = {
-    zh: { title:'榴莲成本核算器', sub:'Durian Cost Calculator',
-          rateLabel:'💱 汇率 / THB → CNY', rateInfo:'所有泰铢费用按此汇率折算为人民币',
-          gradeTitle:'📦 级别数据', feeTitle:'💰 费用明细',
-          thFees:'🇹🇭 泰国费用（泰铢 THB）', cnFees:'🇨🇳 中国费用（人民币 CNY）',
-          gradeName:'级别', qty:'件数', wt:'单件净重(KG)', price:'收果价(฿/KG)',
-          totalWt:'总净重(KG)', unitCost:'出厂单件成本(¥)', fruitPrice:'出厂净果价(¥/KG)',
-          actualWt:'国内实际净重(KG)', actualPrice:'实际净果价(¥/KG)',
-          sum:'合计', thSub:'泰国费用小计', cnSub:'中国费用小计', feeItem:'费用项目', unit:'单价', amount:'金额',
-          total:'费用总计', perKg:'每公斤摊销',
-          print:'🖨️ 打印', csv:'📊 导出 CSV', reset:'🔄 重置',
-          addGrade:'＋ 添加级别', addFee:'＋ 添加',
-          gAB:'榴莲AB果', gC:'榴莲C果', gD:'榴莲D果' },
-    th: { title:'เครื่องคำนวณต้นทุนทุเรียน', sub:'Durian Cost Calculator',
-          rateLabel:'💱 อัตราแลกเปลี่ยน / THB → CNY', rateInfo:'ค่าใช้จ่ายทั้งหมดในไทยจะแปลงเป็นหยวนตามอัตรานี้',
-          gradeTitle:'📦 ข้อมูลเกรด', feeTitle:'💰 รายละเอียดค่าใช้จ่าย',
-          thFees:'🇹🇭 ค่าใช้จ่ายในไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายในจีน (หยวน)',
-          gradeName:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้(฿/KG)',
-          totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาโรงงาน(¥/KG)',
-          actualWt:'น้ำหนักจริงในจีน(KG)', actualPrice:'ราคาจริง(¥/KG)',
-          sum:'รวม', thSub:'รวมค่าใช้จ่ายไทย', cnSub:'รวมค่าใช้จ่ายจีน', feeItem:'รายการ', unit:'ราคาต่อหน่วย', amount:'จำนวนเงิน',
-          total:'รวมค่าใช้จ่ายทั้งหมด', perKg:'ค่าใช้จ่ายต่อกก.',
-          print:'🖨️ พิมพ์', csv:'📊 ส่งออก CSV', reset:'🔄 รีเซ็ต',
-          addGrade:'＋ เพิ่มเกรด', addFee:'＋ เพิ่ม',
-          gAB:'ทุเรียนAB', gC:'ทุเรียนC', gD:'ทุเรียนD' },
-    en: { title:'Durian Cost Calculator', sub:'Durian Cost Calculator',
-          rateLabel:'💱 Exchange rate / THB → CNY', rateInfo:'All THB fees are converted to CNY at this rate',
-          gradeTitle:'📦 Grade data', feeTitle:'💰 Fee details',
-          thFees:'🇹🇭 Thailand fees (THB)', cnFees:'🇨🇳 China fees (CNY)',
-          gradeName:'Grade', qty:'Qty', wt:'Net weight/box (KG)', price:'Fruit price (฿/KG)',
-          totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Factory price (¥/KG)',
-          actualWt:'Net wt in China (KG)', actualPrice:'Actual price (¥/KG)',
-          sum:'Total', thSub:'Thailand subtotal', cnSub:'China subtotal', feeItem:'Item', unit:'Unit price', amount:'Amount',
-          total:'Grand total', perKg:'Fee per kg',
-          print:'🖨️ Print', csv:'📊 Export CSV', reset:'🔄 Reset',
-          addGrade:'＋ Add grade', addFee:'＋ Add',
-          gAB:'Durian AB', gC:'Durian C', gD:'Durian D' },
-    vi: { title:'Máy tính chi phí sầu riêng', sub:'Durian Cost Calculator',
-          rateLabel:'💱 Tỷ giá / THB → CNY', rateInfo:'Mọi chi phí THB được quy đổi sang CNY theo tỷ giá này',
-          gradeTitle:'📦 Dữ liệu loại hàng', feeTitle:'💰 Chi tiết chi phí',
-          thFees:'🇹🇭 Chi phí Thái Lan (THB)', cnFees:'🇨🇳 Chi phí Trung Quốc (CNY)',
-          gradeName:'Loại', qty:'Số lượng', wt:'Trọng lượng/kiện (KG)', price:'Giá thu mua (฿/KG)',
-          totalWt:'Tổng trọng lượng (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá xưởng (¥/KG)',
-          actualWt:'TL thực tế tại TQ (KG)', actualPrice:'Giá thực tế (¥/KG)',
-          sum:'Tổng', thSub:'Tạm tính Thái Lan', cnSub:'Tạm tính Trung Quốc', feeItem:'Hạng mục', unit:'Đơn giá', amount:'Số tiền',
-          total:'Tổng chi phí', perKg:'Chi phí mỗi kg',
-          print:'🖨️ In', csv:'📊 Xuất CSV', reset:'🔄 Đặt lại',
-          addGrade:'＋ Thêm loại', addFee:'＋ Thêm',
-          gAB:'Sầu riêng AB', gC:'Sầu riêng C', gD:'Sầu riêng D' }
+  var T = {
+    zh: {
+      appTitle:'🍈 榴莲成本核算器', appSub:'Durian Cost Calculator',
+      appDesc:'调整五大变量 · 自动计算各级别成本',
+      rateLabel:'💱 汇率', rateInfo:'所有泰铢费用按此汇率折算为人民币',
+      gradeTitle:'📦 级别数据', feeTitle:'💰 费用明细',
+      thFees:'🇹🇭 泰国费用（泰铢 THB）', cnFees:'🇨🇳 中国费用（人民币 CNY）',
+      grade:'级别', qty:'件数', wt:'单件净重(KG)', price:'收果价(฿/KG)',
+      totalWt:'总净重(KG)', unitCost:'出厂单件成本(¥)', fruitPrice:'出厂净果价(¥/KG)',
+      actualWt:'国内实际净重(KG)', actualPrice:'实际净果价(¥/KG)',
+      feeItem:'费用项目', unit:'单价(฿)', amountTHB:'金额(฿)', cny:'折合(¥)', amountCNY:'金额(¥)',
+      sum:'合计', thSub:'泰国费用小计', cnSub:'中国费用小计',
+      total:'费用总计', perKg:'每公斤摊销',
+      print:'🖨️ 打印', csv:'📊 导出 CSV', reset:'🔄 重置为默认',
+      addGrade:'＋ 添加级别', addFee:'＋ 添加',
+      navCost:'🧮 成本核算器', navMarket:'📈 出口行情', navDomestic:'🏬 国内行情', navLongan:'🍈 龙眼行情',
+      gAB:'榴莲AB果', gC:'榴莲C果', gD:'榴莲D果', gNew:'新级别', fNew:'新项目',
+      breakdown:'泰国 ¥{a} + 中国 ¥{b} = ¥{c}'
+    },
+    th: {
+      appTitle:'🍈 เครื่องคำนวณต้นทุนทุเรียน', appSub:'Durian Cost Calculator',
+      appDesc:'ปรับตัวแปรหลัก 5 ตัว · คำนวณต้นทุนแต่ละเกรดอัตโนมัติ',
+      rateLabel:'💱 อัตราแลกเปลี่ยน', rateInfo:'ค่าใช้จ่ายในไทยทั้งหมดแปลงเป็นหยวนตามอัตรานี้',
+      gradeTitle:'📦 ข้อมูลเกรด', feeTitle:'💰 รายละเอียดค่าใช้จ่าย',
+      thFees:'🇹🇭 ค่าใช้จ่ายในไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายในจีน (หยวน)',
+      grade:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้(฿/KG)',
+      totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาโรงงาน(¥/KG)',
+      actualWt:'น้ำหนักจริงในจีน(KG)', actualPrice:'ราคาจริง(¥/KG)',
+      feeItem:'รายการ', unit:'ราคาต่อหน่วย(฿)', amountTHB:'จำนวนเงิน(฿)', cny:'แปลงเป็น(¥)', amountCNY:'จำนวนเงิน(¥)',
+      sum:'รวม', thSub:'รวมค่าใช้จ่ายไทย', cnSub:'รวมค่าใช้จ่ายจีน',
+      total:'รวมค่าใช้จ่ายทั้งหมด', perKg:'ค่าใช้จ่ายต่อกก.',
+      print:'🖨️ พิมพ์', csv:'📊 ส่งออก CSV', reset:'🔄 รีเซ็ต',
+      addGrade:'＋ เพิ่มเกรด', addFee:'＋ เพิ่ม',
+      navCost:'🧮 คำนวณต้นทุน', navMarket:'📈 ส่งออก', navDomestic:'🏬 ในจีน', navLongan:'🍈 ลำไย',
+      gAB:'ทุเรียนAB', gC:'ทุเรียนC', gD:'ทุเรียนD', gNew:'เกรดใหม่', fNew:'รายการใหม่',
+      breakdown:'ไทย ¥{a} + จีน ¥{b} = ¥{c}'
+    },
+    en: {
+      appTitle:'🍈 Durian Cost Calculator', appSub:'Durian Cost Calculator',
+      appDesc:'Adjust five key variables · Auto-calculate cost per grade',
+      rateLabel:'💱 Exchange rate', rateInfo:'All THB fees are converted to CNY at this rate',
+      gradeTitle:'📦 Grade data', feeTitle:'💰 Fee details',
+      thFees:'🇹🇭 Thailand fees (THB)', cnFees:'🇨🇳 China fees (CNY)',
+      grade:'Grade', qty:'Qty', wt:'Net wt/box (KG)', price:'Fruit price (฿/KG)',
+      totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Factory price (¥/KG)',
+      actualWt:'Net wt in China (KG)', actualPrice:'Actual price (¥/KG)',
+      feeItem:'Item', unit:'Unit price (฿)', amountTHB:'Amount (฿)', cny:'In CNY (¥)', amountCNY:'Amount (¥)',
+      sum:'Total', thSub:'Thailand subtotal', cnSub:'China subtotal',
+      total:'Grand total', perKg:'Fee per kg',
+      print:'🖨️ Print', csv:'📊 Export CSV', reset:'🔄 Reset',
+      addGrade:'＋ Add grade', addFee:'＋ Add',
+      navCost:'🧮 Calculator', navMarket:'📈 Export', navDomestic:'🏬 In China', navLongan:'🍈 Longan',
+      gAB:'Durian AB', gC:'Durian C', gD:'Durian D', gNew:'New grade', fNew:'New item',
+      breakdown:'TH ¥{a} + CN ¥{b} = ¥{c}'
+    },
+    vi: {
+      appTitle:'🍈 Máy tính chi phí sầu riêng', appSub:'Durian Cost Calculator',
+      appDesc:'Điều chỉnh 5 biến chính · Tự động tính chi phí từng loại',
+      rateLabel:'💱 Tỷ giá', rateInfo:'Mọi chi phí THB được quy đổi sang CNY theo tỷ giá này',
+      gradeTitle:'📦 Dữ liệu loại', feeTitle:'💰 Chi tiết chi phí',
+      thFees:'🇹🇭 Chi phí Thái Lan (THB)', cnFees:'🇨🇳 Chi phí Trung Quốc (CNY)',
+      grade:'Loại', qty:'Số lượng', wt:'TL/kiện (KG)', price:'Giá thu mua (฿/KG)',
+      totalWt:'Tổng TL (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá xưởng (¥/KG)',
+      actualWt:'TL thực tế tại TQ (KG)', actualPrice:'Giá thực tế (¥/KG)',
+      feeItem:'Hạng mục', unit:'Đơn giá (฿)', amountTHB:'Số tiền (฿)', cny:'Quy đổi (¥)', amountCNY:'Số tiền (¥)',
+      sum:'Tổng', thSub:'Tạm tính Thái Lan', cnSub:'Tạm tính Trung Quốc',
+      total:'Tổng chi phí', perKg:'Chi phí mỗi kg',
+      print:'🖨️ In', csv:'📊 Xuất CSV', reset:'🔄 Đặt lại',
+      addGrade:'＋ Thêm loại', addFee:'＋ Thêm',
+      navCost:'🧮 Máy tính', navMarket:'📈 Xuất khẩu', navDomestic:'🏬 Tại TQ', navLongan:'🍈 Nhãn',
+      gAB:'Sầu riêng AB', gC:'Sầu riêng C', gD:'Sầu riêng D', gNew:'Loại mới', fNew:'Hạng mục mới',
+      breakdown:'Thái ¥{a} + Trung ¥{b} = ¥{c}'
+    }
   };
-  // 只改这些显示位置（计算脚本读的 ID 一律不碰）
-  function setText(el, txt){ if (el && txt != null) el.textContent = txt; }
-  function apply(lang){
-    var t = I18N[lang] || I18N.zh;
-    var h1 = document.querySelector('.header h1');
-    if (h1) { h1.childNodes[0].nodeValue = '🍈 ' + t.title; var sp = h1.querySelector('span'); if (sp) sp.textContent = t.sub; }
-    var rl = document.querySelector('.rate-bar label'); setText(rl, t.rateLabel);
-    setText(document.querySelector('.rate-bar .rate-info'), t.rateInfo);
-    var titles = document.querySelectorAll('.card-title');
-    if (titles[0]) titles[0].textContent = t.gradeTitle;
-    if (titles[1]) titles[1].textContent = t.feeTitle;
-    var headers = document.querySelectorAll('#gradeTable thead th');
-    var g = [t.gradeName, t.qty, t.wt, t.price, t.totalWt, t.unitCost, t.fruitPrice, t.actualWt, t.actualPrice];
-    headers.forEach(function (th, i) { if (g[i]) th.childNodes[0].nodeValue = g[i] + ' '; });
-    var thFees = document.querySelectorAll('#thFeeTable thead th');
-    [t.feeItem, t.unit + '(฿)', t.amount + '(฿)', '¥'].forEach(function (x, i) { if (thFees[i]) thFees[i].childNodes[0].nodeValue = x + ' '; });
-    var cnFees = document.querySelectorAll('#cnFeeTable thead th');
-    [t.feeItem, t.amount + '(¥)'].forEach(function (x, i) { if (cnFees[i]) cnFees[i].childNodes[0].nodeValue = x + ' '; });
-    var buttons = document.querySelectorAll('.action-bar .btn');
-    setText(buttons[0], t.print); setText(buttons[1], t.csv); setText(buttons[2], t.reset);
+
+  // 费用名的四语对照
+  var FEES = [
+    ['打包费','ค่าบรรจุหีบห่อ','Packing fee','Phí đóng gói'],
+    ['代办费','ค่าธรรมเนียมตัวแทน','Agency fee','Phí đại lý'],
+    ['农业部检测样果','ค่าตรวจสอบกรมเกษตร','DOA sample test','Kiểm mẫu Bộ NN'],
+    ['开果验肉','ค่าเปิดผลตรวจเนื้อ','Fruit opening test','Kiểm ruột quả'],
+    ['失水','ค่าน้ำหนักสูญเสีย','Weight loss','Hao hụt nước'],
+    ['纸箱费用','ค่ากล่องกระดาษ','Carton fee','Phí thùng giấy'],
+    ['DU税费','ค่าภาษีDU','DU tax','Thuế DU'],
+    ['检测费用','ค่าตรวจสอบ','Testing fee','Phí kiểm định'],
+    ['果标','ค่าป้ายผลไม้','Fruit label','Nhãn quả'],
+    ['泰国段运费','ค่าขนส่งไทย','Thailand transport','Vận chuyển Thái'],
+    ['清关费','ค่าศุลกากร','Customs clearance','Phí thông quan'],
+    ['中国段运费','ค่าขนส่งจีน','China transport','Vận chuyển Trung'],
+    ['增值税','ภาษีมูลค่าเพิ่ม','VAT','Thuế VAT'],
+    ['服务费（暂估）','ค่าบริการ(ประมาณการ)','Service fee (est.)','Phí dịch vụ (tạm)']
+  ];
+  var GRADES = [['榴莲AB果','ทุเรียนAB','Durian AB','Sầu riêng AB'],
+                ['榴莲C果','ทุเรียนC','Durian C','Sầu riêng C'],
+                ['榴莲D果','ทุเรียนD','Durian D','Sầu riêng D'],
+                ['新级别','เกรดใหม่','New grade','Loại mới']];
+  var LIDX = { zh:0, th:1, en:2, vi:3 };
+
+  // 名称反查：知道当前是哪种语言的默认名，就换成目标语言
+  function translate(val, lang) {
+    if (!val) return val;
+    var i = LIDX[lang];
+    for (var k = 0; k < FEES.length; k++) if (FEES[k].indexOf(val) >= 0) return FEES[k][i];
+    for (var g = 0; g < GRADES.length; g++) if (GRADES[g].indexOf(val) >= 0) return GRADES[g][i];
+    // 兼容旧版“中文 / 泰语”
+    if (val.indexOf(' / ') >= 0) {
+      var p0 = val.split(' / ')[0].trim(), p1 = (val.split(' / ')[1] || '').trim();
+      for (var k2 = 0; k2 < FEES.length; k2++) if (FEES[k2][0] === p0 || FEES[k2][1] === p1) return FEES[k2][i];
+      for (var g2 = 0; g2 < GRADES.length; g2++) if (GRADES[g2][0] === p0 || GRADES[g2][1] === p1) return GRADES[g2][i];
+      return p0;
+    }
+    return val;   // 用户自定义名保持原样
+  }
+  var curLang = 'zh';
+
+  function setStatic(lang) {
+    var t = T[lang] || T.zh;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (t[k] != null) el.textContent = t[k];
+    });
+    // 导航链接
+    var navs = document.querySelectorAll('a[href="./"], a[href="./market.html"], a[href="./domestic.html"], a[href="./longan.html"]');
+    navs.forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (h === './') a.textContent = t.navCost;
+      else if (h === './market.html') a.textContent = t.navMarket;
+      else if (h === './domestic.html') a.textContent = t.navDomestic;
+      else if (h === './longan.html') a.textContent = t.navLongan;
+    });
+    document.title = t.appTitle.replace(/^🍈\s*/, '');
     document.documentElement.lang = lang;
-    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     document.querySelectorAll('#langBar .lang-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
-    applyGradeNames(lang);
-    refreshNames(lang);
+  }
+
+  // 行内名称 + 合计行文字
+  function setRowTexts(lang) {
+    var t = T[lang] || T.zh;
+    // 名称输入框
+    var names = document.querySelectorAll('#gradeBody input.name, #thFeeBody input[style*="text-align:left"], #cnFeeBody input[style*="text-align:left"]');
+    names.forEach(function (inp) { inp.value = translate(inp.value, lang); });
+    // 数据模型同步（只改 name）
+    try {
+      if (typeof grades !== 'undefined') grades.forEach(function (g) { g.name = translate(g.name, lang); });
+      if (typeof thFees !== 'undefined') thFees.forEach(function (f) { f.name = translate(f.name, lang); });
+      if (typeof cnFees !== 'undefined') cnFees.forEach(function (f) { f.name = translate(f.name, lang); });
+    } catch (e) {}
+    // 汇总行文案（数字由页面 calc() 负责）
+    var s1 = document.querySelector('#thFeeTable tfoot td[data-i18n], #thFeeTable tfoot td');
+    var tfoots = document.querySelectorAll('.summary td:first-child');
+    // 费用明细合计已用 data-i18n；这里补数据驱动的 breakdown
+    var bd = document.getElementById('feeBreakdown');
+    if (bd) {
+      var txt = bd.textContent || '';
+      var nums = txt.match(/[\d,]+\.\d+/g) || [];
+      if (nums.length >= 3) bd.textContent = t.breakdown.replace('{a}', nums[0]).replace('{b}', nums[1]).replace('{c}', nums[2]);
+      else bd.textContent = t.breakdown.replace('{a}', '0.00').replace('{b}', '0.00').replace('{c}', '0.00');
+    }
+  }
+
+  function apply(lang) {
+    curLang = lang;
     window.WIZ_LANG = lang;
+    setStatic(lang);
+    setRowTexts(lang);
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     try { window.dispatchEvent(new Event('langchange')); } catch (e) {}
   }
-  // 默认级别名跟随语言（用户改写过的名字不覆盖）
-  var ORIG = { 'zh':['榴莲AB果','榴莲C果','榴莲D果'], 'th':['ทุเรียนAB','ทุเรียนC','ทุเรียนD'],
-               'en':['Durian AB','Durian C','Durian D'], 'vi':['Sầu riêng AB','Sầu riêng C','Sầu riêng D'] };
-  function applyGradeNames(lang){
-    if (typeof grades === 'undefined' || typeof renderGrades !== 'function') return;
-    var changed = false;
-    grades.forEach(function (g) {
-      for (var k in ORIG) {
-        if (ORIG[k].indexOf(g.name) >= 0) { g.name = ORIG[lang][k]; changed = true; break; }
-      }
-    });
-    if (changed) renderGrades();   // 复用页面原有渲染（只重画名称）
-  }
-  window.I18N = I18N; window.applyLang = apply;
-  // ---------- 名称翻译（级别名 + 全部费用名） ----------
-  var NAME4 = {"打包费 / ค่าบรรจุหีบห่อ": {"zh": "打包费", "th": "ค่าบรรจุหีบห่อ", "en": "Packing", "vi": "Chi phí đóng gói"}, "代办费 / ค่าธรรมเนียมตัวแทน": {"zh": "代办费", "th": "ค่าธรรมเนียมตัวแทน", "en": "Agency", "vi": "Phí đại lý"}, "农业部检测样果 / ค่าตรวจสอบกรมเกษตร": {"zh": "农业部检测样果", "th": "ค่าตรวจสอบกรมเกษตร", "en": "DOA sample test", "vi": "Kiểm mẫu Bộ NN"}, "开果验肉 / ค่าเปิดผลตรวจเนื้อ": {"zh": "开果验肉", "th": "ค่าเปิดผลตรวจเนื้อ", "en": "Fruit opening test", "vi": "Kiểm ruột quả"}, "失水 / ค่าน้ำหนักสูญเสีย": {"zh": "失水", "th": "ค่าน้ำหนักสูญเสีย", "en": "Weight loss", "vi": "Hao hụt nước"}, "纸箱费用 / ค่ากล่องกระดาษ": {"zh": "纸箱费用", "th": "ค่ากล่องกระดาษ", "en": "Carton", "vi": "Thùng giấy"}, "DU税费 / ค่าภาษีDU": {"zh": "DU税费", "th": "ค่าภาษีDU", "en": "DU fee", "vi": "Thuế DU"}, "检测费用 / ค่าตรวจสอบ": {"zh": "检测费用", "th": "ค่าตรวจสอบ", "en": "Testing fee", "vi": "Phí kiểm định"}, "果标 / ค่าป้ายผลไม้": {"zh": "果标", "th": "ค่าป้ายผลไม้", "en": "Fruit label", "vi": "Nhãn quả"}, "泰国段运费 / ค่าขนส่งไทย": {"zh": "泰国段运费", "th": "ค่าขนส่งไทย", "en": "TH transport", "vi": "Vận chuyển TL"}, "清关费 / ค่าศุลกากร": {"zh": "清关费", "th": "ค่าศุลกากร", "en": "Customs clearance", "vi": "Phí thông quan"}, "中国段运费 / ค่าขนส่งจีน": {"zh": "中国段运费", "th": "ค่าขนส่งจีน", "en": "CN transport", "vi": "Vận chuyển TQ"}, "增值税 / ภาษีมูลค่าเพิ่ม": {"zh": "增值税", "th": "ภาษีมูลค่าเพิ่ม", "en": "VAT", "vi": "Thuế VAT"}, "服务费（暂估）/ ค่าบริการ(ประมาณการ)": {"zh": "服务费（暂估）", "th": "ค่าบริการ(ประมาณการ)", "en": "Service fee (est.)", "vi": "Phí dịch vụ (tạm)"}};
-  // 某语言的默认名 → 反查表（判断是不是“未改过的默认名”）
-  var BY_LANG = {};
-  Object.keys(NAME4).forEach(function (orig) {
-    Object.keys(NAME4[orig]).forEach(function (lg) { (BY_LANG[lg] = BY_LANG[lg] || {})[NAME4[orig][lg]] = orig; });
-  });
-  function translateName(val, lang) {
-    if (!val) return val;
-    // 已经是某语言的默认名 → 换成目标语言
-    for (var l in BY_LANG) {
-      if (BY_LANG[l][val]) return NAME4[BY_LANG[l][val]][lang] || val;
-    }
-    // 兼容旧版“中文 / 泰语”双写
-    if (val.indexOf(' / ') >= 0) {
-      var parts = val.split(' / ');
-      for (var k in NAME4) {
-        if (NAME4[k].zh === parts[0].trim() || NAME4[k].th === (parts[1] || '').trim()) return NAME4[k][lang] || val;
-      }
-      return parts[0].trim();   // 用户自定义的双语名，取中文部分
-    }
-    return val;   // 用户自己输入的，保持原样
-  }
-  window.translateName = translateName;
 
-  // 语言切换后：把表格里显示的名称格重新填成目标语言
-  function refreshNames(lang) {
-    var inputs = document.querySelectorAll('#gradeBody input.name, #thFeeBody input[style*="text-align:left"], #cnFeeBody input[style*="text-align:left"]');
-    var data = (typeof thFees !== 'undefined') ? thFees.concat(cnFees) : [];
-    Array.prototype.forEach.call(inputs, function (inp) {
-      inp.value = translateName(inp.value, lang);
-    });
-    // 同步回数据模型（只改 name 字段，不触发计算）
-    try {
-      var ri = 0;
-      if (typeof grades !== 'undefined') grades.forEach(function (g) { g.name = translateName(g.name, lang); });
-      if (typeof thFees !== 'undefined') thFees.forEach(function (f) { f.name = translateName(f.name, lang); });
-      if (typeof cnFees !== 'undefined') cnFees.forEach(function (f) { f.name = translateName(f.name, lang); });
-    } catch (e) {}
-  }
   document.querySelectorAll('#langBar .lang-btn').forEach(function (b) {
     b.addEventListener('click', function () { apply(b.dataset.lang); });
   });
   var saved = 'zh';
   try { saved = localStorage.getItem(LANG_KEY) || 'zh'; } catch (e) {}
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ apply(saved); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { apply(saved); });
   else apply(saved);
+
+  window.applyLang = apply;
+  window.translateName = translate;
 })();
 </script>
-<script src="./wizard.js?v=7"></script>
+<script src="./wizard.js?v=8"></script>
 </body>
 </html>
