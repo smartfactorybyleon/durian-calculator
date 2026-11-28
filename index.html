@@ -931,6 +931,47 @@ renderFees('cn');
 })();
 </script>
 
-<script src="./wizard.js?v=18"></script>
+
+<!-- 页脚：访问统计与隐私说明 -->
+<div id="siteFooter" style="max-width:100%;margin:18px auto 6px;padding:14px 16px;border-top:1px solid #E0E0E0;font-size:11px;color:#9E9E9E;line-height:1.6;text-align:center">
+  <div><span data-i18n="visitLabel">本页已打开</span> <span id="visitCount">—</span> <span data-i18n="visitUnit">次</span></div>
+  <div style="margin-top:4px" data-i18n="privacyNote">仅统计访问次数，不收集你填写的任何数据；所有计算都在你的手机上完成。</div>
+</div>
+
+
+<script>
+/* ============ 访问计数（只上报“有人打开页面”，不接触任何填写内容） ============ */
+(function(){
+  var NS = 'durian-calc', KEY = 'main-2026';
+  var LABEL = {
+    zh: {label:'本页已打开', unit:'次', note:'仅统计访问次数，不收集你填写的任何数据；所有计算都在你的手机上完成。'},
+    th: {label:'เปิดหน้านี้แล้ว', unit:'ครั้ง', note:'นับเฉพาะจำนวนครั้งที่เปิด ไม่เก็บข้อมูลที่คุณกรอก การคำนวณทำในเครื่องคุณ'},
+    en: {label:'Page opened', unit:'times', note:'We only count page views. Nothing you type is collected; all math runs on your device.'},
+    vi: {label:'Đã mở trang', unit:'lần', note:'Chỉ đếm lượt mở trang, không thu thập dữ liệu bạn nhập; mọi phép tính chạy trên máy bạn.'}
+  };
+  function L(){ return window.WIZ_LANG || document.documentElement.lang || 'zh'; }
+  function show(n){
+    var el = document.getElementById('visitCount');
+    if (el) el.textContent = Number(n || 0).toLocaleString('zh-CN');
+  }
+  function paint(){
+    var d = LABEL[L()] || LABEL.zh;
+    var l = document.querySelector('[data-i18n="visitLabel"]'); if (l) l.textContent = d.label;
+    var u = document.querySelector('[data-i18n="visitUnit"]'); if (u) u.textContent = d.unit;
+    var n = document.querySelector('[data-i18n="privacyNote"]'); if (n) n.textContent = d.note;
+  }
+  // 同一标签页只计一次
+  var once = true;
+  try { once = !sessionStorage.getItem(NS + '.hit'); sessionStorage.setItem(NS + '.hit', '1'); } catch(e) {}
+  var url = 'https://abacus.jasoncameron.dev/' + (once ? 'hit' : 'get') + '/' + NS + '/' + KEY;
+  fetch(url, { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if (d && typeof d.value === 'number') show(d.value); })
+    .catch(function(){ /* 计数失败不影响任何功能 */ });
+  window.addEventListener('langchange', paint);
+  paint();
+})();
+</script>
+<script src="./wizard.js?v=20"></script>
 </body>
 </html>
