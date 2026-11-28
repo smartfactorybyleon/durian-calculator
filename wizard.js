@@ -42,8 +42,9 @@
     '.wz-hd{display:flex;align-items:center;gap:6px;margin-bottom:6px}',
     '.wz-back{width:26px;height:26px;border-radius:50%;border:1px solid #C8E6C9;background:#F1F8E9;color:#1B5E20;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto}',
     '.wz-back:disabled{opacity:.3;cursor:default}',
-    '.wz-t{font-size:15px;font-weight:700;color:#1B5E20;flex:1}',
-    '.wz-sub{font-size:11px;color:#9E9E9E;margin-bottom:8px;padding-left:32px}',
+    '.wz-t{font-size:14px;font-weight:700;color:#1B5E20;flex:1;line-height:1.25}',
+    '.wz-x{width:26px;height:26px;border-radius:50%;border:1px solid #EEEEEE;background:#FAFAFA;color:#757575;font-size:13px;line-height:1;cursor:pointer;flex:0 0 auto}',
+    '.wz-sub{font-size:11px;color:#9E9E9E;margin-bottom:8px;padding-left:2px}',
     '.wz-opts{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}',
     '.wz-opts>button{min-width:0}',
     '.wz-opt{flex:1 1 auto;min-width:64px;padding:11px 4px;border:1.5px solid #C8E6C9;border-radius:10px;background:#F1F8E9;color:#2E7D32;font-size:17px;font-weight:700;cursor:pointer;text-align:center}',
@@ -120,7 +121,7 @@
     pop.className = 'wz-pop';
     pop.innerHTML = [
       '<div class="wz-arrow left"></div>',
-      '<div class="wz-hd"><button class="wz-back" title="">←</button><div class="wz-t"></div></div>',
+      '<div class="wz-hd"><button class="wz-back" title="">←</button><div class="wz-t"></div><button class="wz-x" title="close">✕</button></div>',
       '<div class="wz-sub"></div>',
       '<div class="wz-opts"></div>',
       '<div class="wz-row"><input class="wz-in" type="text" inputmode="decimal"><button class="wz-ok"></button></div>',
@@ -128,6 +129,7 @@
     ].join('');
     document.body.appendChild(pop);
     pop.querySelector('.wz-back').addEventListener('click', goBack);
+    pop.querySelector('.wz-x').addEventListener('click', closeAll);
     pop.querySelector('.wz-ok').addEventListener('click', confirmValue);
     pop.querySelector('.wz-skip').addEventListener('click', skip);
     pop.querySelector('.wz-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmValue(); });
@@ -165,8 +167,11 @@
     cur = { input: input, kind: kindOf(input) };
     var p = PRESET[cur.kind] || PRESET.cnAmount;
     var u = UI[lang()] || UI.zh;
-    pop.querySelector('.wz-t').textContent = txt(p.title) + (p.unit ? '（' + p.unit + '）' : '');
-    pop.querySelector('.wz-sub').textContent = rowLabel(input) || u.tip;
+    var item = rowLabel(input);          // 例如：打包费 / 榴莲AB果 / 代办费
+    var fieldName = txt(p.title);        // 例如：费用单价 / 件数 / 收果价
+    var head = item ? (item + ' - ' + fieldName) : fieldName;
+    pop.querySelector('.wz-t').textContent = head + (p.unit ? '（' + p.unit + '）' : '');
+    pop.querySelector('.wz-sub').textContent = u.tip;
     pop.querySelector('.wz-back').disabled = history.length === 0;
     var box = pop.querySelector('.wz-opts'); box.innerHTML = '';
     p.opts.forEach(function (v) {
@@ -201,6 +206,13 @@
     setValue(v, true);
   }
   function skip() { next(); }
+  function closeAll() {
+    if (cur && cur.input) cur.input.classList.remove('wz-focus');
+    if (pop) pop.classList.remove('on');
+    cur = null;
+    history = [];
+    pendingFirst = null;
+  }
   function goBack() {
     if (!history.length) return;
     var prev = history.pop();
