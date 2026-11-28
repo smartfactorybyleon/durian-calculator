@@ -141,6 +141,17 @@ tr.total-row td{border-bottom:none}
 #gradeTable.show-extra .col-extra{display:table-cell}
 #gradeTable.show-extra{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 
+/* 顶部条 */
+#topBar{position:sticky;top:0;z-index:500;background:rgba(245,245,245,.97);backdrop-filter:blur(6px);padding:8px 0 10px;margin-bottom:10px;border-bottom:1px solid #E0E0E0}
+#langBar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}
+.lang-btn{padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--primary);border-radius:14px;font-size:12px;font-weight:700;cursor:pointer}
+.lang-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+@media(max-width:900px){
+  #topBar{padding:6px 0 8px}
+  #topBar a{padding:6px 10px!important;font-size:11px!important}
+  .lang-btn{padding:5px 10px;font-size:11px}
+}
+
 /* Print */
 @media print{
   body{background:#fff;padding:0}
@@ -157,6 +168,22 @@ tr.total-row td{border-bottom:none}
 </style>
 </head>
 <body>
+
+  <!-- 顶部：语言栏 + 栏目导航（滚动后吸顶） -->
+  <div id="topBar">
+    <div id="langBar">
+      <button data-lang="zh" class="lang-btn on">中文</button>
+      <button data-lang="th" class="lang-btn">ไทย</button>
+      <button data-lang="en" class="lang-btn">EN</button>
+      <button data-lang="vi" class="lang-btn">VI</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="./" data-nav="cost" style="padding:8px 16px;border-radius:20px;background:var(--primary);color:#fff;text-decoration:none;font-size:13px;font-weight:700">🧮 成本核算器</a>
+      <a href="./market.html" data-nav="market" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">📈 出口行情</a>
+      <a href="./domestic.html" data-nav="domestic" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">🏬 国内行情</a>
+      <a href="./longan.html" data-nav="longan" style="padding:8px 16px;border-radius:20px;background:#fff;color:#00695C;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #B2DFDB">🍈 龙眼行情</a>
+    </div>
+  </div>
 
 <!-- Exchange Rate Bar -->
 <div class="rate-bar">
@@ -731,13 +758,10 @@ renderFees('cn');
       if (t[k] != null) { if (/<br\s*\/?>/.test(t[k])) el.innerHTML = t[k]; else el.textContent = t[k]; }
     });
     // 导航链接
-    var navs = document.querySelectorAll('a[href="./"], a[href="./market.html"], a[href="./domestic.html"], a[href="./longan.html"]');
-    navs.forEach(function (a) {
-      var h = a.getAttribute('href');
-      if (h === './') a.textContent = t.navCost;
-      else if (h === './market.html') a.textContent = t.navMarket;
-      else if (h === './domestic.html') a.textContent = t.navDomestic;
-      else if (h === './longan.html') a.textContent = t.navLongan;
+    var MAP = { cost: t.navCost, market: t.navMarket, domestic: t.navDomestic, longan: t.navLongan };
+    document.querySelectorAll('#topBar a[data-nav]').forEach(function (a) {
+      var v = MAP[a.getAttribute('data-nav')];
+      if (v) a.textContent = v;
     });
     document.title = t.appTitle.replace(/^🍈\s*/, '');
     document.documentElement.lang = lang;
@@ -907,6 +931,6 @@ renderFees('cn');
 })();
 </script>
 
-<script src="./wizard.js?v=17"></script>
+<script src="./wizard.js?v=18"></script>
 </body>
 </html>
