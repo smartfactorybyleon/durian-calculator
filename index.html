@@ -68,6 +68,8 @@ tr.total-row td{border-bottom:none}
 .t-input.fee{width:120px}
 
 /* Cost display */
+.fee-name{display:block;padding:2px 3px;font-size:13px;font-weight:600;color:var(--text);line-height:1.25;word-break:break-word}
+@media(max-width:900px){.fee-name{font-size:10px;padding:1px 2px}}
 .cost-display{font-size:18px;font-weight:700;color:var(--danger);text-align:center;min-width:100px}
 
 /* Fee section */
@@ -350,10 +352,10 @@ function renderFees(type) {
       const shrinkageTip = `失水 = 收果价总额฿ ÷ (1-0.05) × 0.05`;
       const nameCell = isShrinkage
         ? `<span style="display:flex;align-items:center;gap:4px">
-            <input class="t-input" style="width:150px;text-align:left" value="${esc(f.name)}" onchange="${type}Fees[${i}].name=this.value">
+            <span class="fee-name">${esc(f.name)}</span>
             <span style="cursor:help;color:var(--accent);font-size:16px;font-weight:bold" title="${shrinkageTip}">!</span>
            </span>`
-        : `<input class="t-input" style="width:180px;text-align:left" value="${esc(f.name)}" onchange="${type}Fees[${i}].name=this.value">`;
+        : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
         <td><input class="t-input" style="width:80px" type="number" value="${unitPrice}" min="0" step="0.1" ${showUnitPrice ? `onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"` : 'readonly style="background:#E0E0E0"'}></td>
@@ -366,10 +368,10 @@ function renderFees(type) {
       const vatHelpTip = `增值税 = (收果价总额฿ + 泰国费用小计฿) ÷ 汇率 × 9%`;
       const nameCell = (f.name.includes('增值税') || f.name.includes('ภาษีมูลค่าเพิ่ม') || f.name.includes('VAT') || f.name.includes('Thuế')) 
         ? `<span style="display:flex;align-items:center;gap:4px">
-            <input class="t-input" style="width:160px;text-align:left" value="${esc(f.name)}" onchange="${type}Fees[${i}].name=this.value">
+            <span class="fee-name">${esc(f.name)}</span>
             <span style="cursor:help;color:var(--accent);font-size:16px;font-weight:bold" title="${vatHelpTip}">!</span>
            </span>`
-        : `<input class="t-input" style="width:200px;text-align:left" value="${esc(f.name)}" onchange="${type}Fees[${i}].name=this.value">`;
+        : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
         <td><input class="t-input fee" type="number" value="${f.amount || 0}" min="0" step="0.1" ${isAutoVat ? 'readonly style="background:#E0E0E0"' : `onchange="${type}Fees[${i}].amount=+this.value;calc()"`}></td>
@@ -742,28 +744,37 @@ renderFees('cn');
     document.querySelectorAll('#langBar .lang-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
   }
 
-  // 行内名称 + 合计行文字
+  // 行内名称：费用名（只读文本）+ 级别名（可编辑，未改过的跟随语言）
   function setRowTexts(lang) {
     var t = T[lang] || T.zh;
-    // 名称输入框
-    var names = document.querySelectorAll('#gradeBody input.name, #thFeeBody input[style*="text-align:left"], #cnFeeBody input[style*="text-align:left"]');
-    names.forEach(function (inp) { inp.value = translate(inp.value, lang); });
-    // 数据模型同步（只改 name）
+    // 费用名：数据 → 文本
     try {
-      if (typeof grades !== 'undefined') grades.forEach(function (g) { g.name = translate(g.name, lang); });
       if (typeof thFees !== 'undefined') thFees.forEach(function (f) { f.name = translate(f.name, lang); });
       if (typeof cnFees !== 'undefined') cnFees.forEach(function (f) { f.name = translate(f.name, lang); });
     } catch (e) {}
-    // 汇总行文案（数字由页面 calc() 负责）
-    var s1 = document.querySelector('#thFeeTable tfoot td[data-i18n], #thFeeTable tfoot td');
-    var tfoots = document.querySelectorAll('.summary td:first-child');
-    // 费用明细合计已用 data-i18n；这里补数据驱动的 breakdown
+    var thCells = document.querySelectorAll('#thFeeBody .fee-name');
+    thCells.forEach(function (el, i) {
+      var nm = (typeof thFees !== 'undefined' && thFees[i]) ? thFees[i].name : el.textContent;
+      el.textContent = translate(nm, lang);
+    });
+    var cnCells = document.querySelectorAll('#cnFeeBody .fee-name');
+    cnCells.forEach(function (el, i) {
+      var nm = (typeof cnFees !== 'undefined' && cnFees[i]) ? cnFees[i].name : el.textContent;
+      el.textContent = translate(nm, lang);
+    });
+    // 级别名
+    try {
+      if (typeof grades !== 'undefined') grades.forEach(function (g) { g.name = translate(g.name, lang); });
+    } catch (e) {}
+    document.querySelectorAll('#gradeBody input.name').forEach(function (inp, i) {
+      var nm = (typeof grades !== 'undefined' && grades[i]) ? grades[i].name : inp.value;
+      inp.value = translate(nm, lang);
+    });
+    // 费用明细汇总文案
     var bd = document.getElementById('feeBreakdown');
     if (bd) {
-      var txt = bd.textContent || '';
-      var nums = txt.match(/[\d,]+\.\d+/g) || [];
-      if (nums.length >= 3) bd.textContent = t.breakdown.replace('{a}', nums[0]).replace('{b}', nums[1]).replace('{c}', nums[2]);
-      else bd.textContent = t.breakdown.replace('{a}', '0.00').replace('{b}', '0.00').replace('{c}', '0.00');
+      var nums = (bd.textContent || '').match(/[\d,]+\.\d+/g) || [];
+      bd.textContent = t.breakdown.replace('{a}', nums[0] || '0.00').replace('{b}', nums[1] || '0.00').replace('{c}', nums[2] || '0.00');
     }
   }
 
@@ -786,8 +797,18 @@ renderFees('cn');
 
   window.applyLang = apply;
   window.translateName = translate;
+  // 表格被重画（增删行/重置）后重新套用语言
+  var _rg = window.renderGrades, _rf = window.renderFees;
+  window.renderFees = function (type) {
+    _rf.apply(window, arguments);
+    setTimeout(function () { setRowTexts(curLang); }, 0);
+  };
+  window.renderGrades = function () {
+    _rg.apply(window, arguments);
+    setTimeout(function () { setRowTexts(curLang); }, 0);
+  };
 })();
 </script>
-<script src="./wizard.js?v=8"></script>
+<script src="./wizard.js?v=9"></script>
 </body>
 </html>
