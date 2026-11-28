@@ -68,8 +68,8 @@ tr.total-row td{border-bottom:none}
 .t-input.fee{width:120px}
 
 /* Cost display */
-.fee-name{display:block;white-space:normal;padding:2px 3px;font-size:13px;font-weight:600;color:var(--text);line-height:1.25;word-break:break-word}
-@media(max-width:900px){.fee-name{font-size:10px;padding:1px 2px}}
+.fee-name{display:block;padding:2px 3px;font-size:13px;font-weight:600;color:var(--text);line-height:1.3;word-break:keep-all;overflow-wrap:normal;white-space:nowrap}
+@media(max-width:900px){.fee-name{font-size:10px;padding:1px 2px;white-space:nowrap;word-break:keep-all}}
 .cost-display{font-size:18px;font-weight:700;color:var(--danger);text-align:center;min-width:100px;white-space:nowrap}
 .grade-fruit-price,.grade-actual-fruit-price,.grade-weight{white-space:nowrap}
 
@@ -106,7 +106,10 @@ tr.total-row td{border-bottom:none}
   /* 表格：整表缩放以适应屏幕宽度 */
   .table-wrap{width:100%;overflow:hidden}
   #gradeTable,#thFeeTable,#cnFeeTable{width:100%;table-layout:fixed;border-collapse:collapse}
-  table th,table td{padding:3px 2px;font-size:9px;line-height:1.2;white-space:normal;word-break:break-word}
+  table th,table td{padding:3px 2px;font-size:9px;line-height:1.25;white-space:nowrap}
+  /* 汉字不拆：只在空格/括号处换行，避免出现单字孤行 */
+  table th{white-space:pre-line;word-break:keep-all;overflow-wrap:normal;hyphens:none}
+  table td{word-break:keep-all;overflow-wrap:normal}
   table th span{font-size:8px!important}
   .t-input{width:100%!important;padding:3px 1px;font-size:10px!important;border-width:1px}
   .cost-display{font-size:10px;min-width:0}
@@ -122,7 +125,6 @@ tr.total-row td{border-bottom:none}
   .cost-display{white-space:nowrap;font-size:10px}
   .grade-fruit-price,.grade-actual-fruit-price,.grade-weight{white-space:nowrap;font-size:10px}
   table th,table td{white-space:nowrap}
-  table th{white-space:normal}
   #gradeTable.show-extra{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #gradeTable.show-extra table,#gradeTable.show-extra thead,#gradeTable.show-extra tbody,#gradeTable.show-extra tfoot{display:table;width:100%;table-layout:fixed}
   #gradeTable.show-extra thead,#gradeTable.show-extra tbody,#gradeTable.show-extra tfoot{width:100%}
@@ -178,13 +180,13 @@ tr.total-row td{border-bottom:none}
           <tr>
             <th data-i18n="grade" class="col-grade">级别</th>
             <th data-i18n="qty">件数</th>
-            <th data-i18n="wt">单件净重(KG)</th>
-            <th data-i18n="price">收果价(฿/KG)</th>
-            <th data-i18n="totalWt">总净重(KG)</th>
-            <th data-i18n="unitCost">单件成本(¥)</th>
-            <th data-i18n="fruitPrice">净果价(¥/KG)</th>
-            <th data-i18n="actualWt" class="col-extra">国内实际净重(KG)</th>
-            <th data-i18n="actualPrice" class="col-extra">实际净果价(¥/KG)</th>
+            <th data-i18n="wt">单件净重<br>(KG)</th>
+            <th data-i18n="price">收果价<br>(฿/KG)</th>
+            <th data-i18n="totalWt">总净重<br>(KG)</th>
+            <th data-i18n="unitCost">单件成本<br>(¥)</th>
+            <th data-i18n="fruitPrice">净果价<br>(¥/KG)</th>
+            <th data-i18n="actualWt" class="col-extra">国内实际净重<br>(KG)</th>
+            <th data-i18n="actualPrice" class="col-extra">实际净果价<br>(¥/KG)</th>
           </tr>
         </thead>
         <tbody id="gradeBody"></tbody>
@@ -221,7 +223,7 @@ tr.total-row td{border-bottom:none}
         <div class="fee-section-body">
           <table id="thFeeTable">
             <thead>
-              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="unit">单价(฿)</th><th data-i18n="amountTHB">金额(฿)</th><th data-i18n="cny">折合(¥)</th><th class="no-print"></th></tr>
+              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="unit">单价<br>(฿)</th><th data-i18n="amountTHB">金额<br>(฿)</th><th data-i18n="cny">折合<br>(¥)</th><th class="no-print"></th></tr>
             </thead>
             <tbody id="thFeeBody"></tbody>
             <tfoot>
@@ -242,7 +244,7 @@ tr.total-row td{border-bottom:none}
         <div class="fee-section-body">
           <table id="cnFeeTable">
             <thead>
-              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="amountCNY">金额(¥)</th><th class="no-print"></th></tr>
+              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="amountCNY">金额<br>(¥)</th><th class="no-print"></th></tr>
             </thead>
             <tbody id="cnFeeBody"></tbody>
             <tfoot>
@@ -611,10 +613,10 @@ renderFees('cn');
       rateLabel:'💱 汇率', rateInfo:'所有泰铢费用按此汇率折算为人民币',
       gradeTitle:'📦 级别数据', feeTitle:'💰 费用明细',
       thFees:'🇹🇭 泰国费用（泰铢 THB）', cnFees:'🇨🇳 中国费用（人民币 CNY）',
-      grade:'级别', qty:'件数', wt:'单件净重(KG)', price:'收果价(฿/KG)',
-      totalWt:'总净重(KG)', unitCost:'单件成本(¥)', fruitPrice:'净果价(¥/KG)',
-      actualWt:'国内实际净重(KG)', actualPrice:'实际净果价(¥/KG)',
-      feeItem:'费用项目', unit:'单价(฿)', amountTHB:'金额(฿)', cny:'折合(¥)', amountCNY:'金额(¥)',
+      grade:'级别', qty:'件数', wt:'单件净重<br>(KG)', price:'收果价<br>(฿/KG)',
+      totalWt:'总净重<br>(KG)', unitCost:'单件成本<br>(¥)', fruitPrice:'净果价<br>(¥/KG)',
+      actualWt:'国内实际净重<br>(KG)', actualPrice:'实际净果价<br>(¥/KG)',
+      feeItem:'费用项目', unit:'单价<br>(฿)', amountTHB:'金额<br>(฿)', cny:'折合<br>(¥)', amountCNY:'金额<br>(¥)',
       sum:'合计', thSub:'泰国费用小计', cnSub:'中国费用小计',
       total:'费用总计', perKg:'每公斤摊销',
       print:'🖨️ 打印', csv:'📊 导出 CSV', reset:'🔄 重置为默认',
@@ -632,7 +634,7 @@ renderFees('cn');
       grade:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้(฿/KG)',
       totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาสุทธิ/กก.(¥/KG)',
       actualWt:'น้ำหนักจริงในจีน(KG)', actualPrice:'ราคาจริง(¥/KG)',
-      feeItem:'รายการ', unit:'ราคาต่อหน่วย(฿)', amountTHB:'จำนวนเงิน(฿)', cny:'แปลงเป็น(¥)', amountCNY:'จำนวนเงิน(¥)',
+      feeItem:'รายการ', unit:'ราคาต่อหน่วย<br>(฿)', amountTHB:'จำนวนเงิน<br>(฿)', cny:'แปลงเป็น<br>(¥)', amountCNY:'จำนวนเงิน<br>(¥)',
       sum:'รวม', thSub:'รวมค่าใช้จ่ายไทย', cnSub:'รวมค่าใช้จ่ายจีน',
       total:'รวมค่าใช้จ่ายทั้งหมด', perKg:'ค่าใช้จ่ายต่อกก.',
       print:'🖨️ พิมพ์', csv:'📊 ส่งออก CSV', reset:'🔄 รีเซ็ต',
@@ -650,7 +652,7 @@ renderFees('cn');
       grade:'Grade', qty:'Qty', wt:'Net wt/box (KG)', price:'Fruit price (฿/KG)',
       totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Net price (¥/KG)',
       actualWt:'Net wt in China (KG)', actualPrice:'Actual price (¥/KG)',
-      feeItem:'Item', unit:'Unit price (฿)', amountTHB:'Amount (฿)', cny:'In CNY (¥)', amountCNY:'Amount (¥)',
+      feeItem:'Item', unit:'Unit price<br>(฿)', amountTHB:'Amount<br>(฿)', cny:'In CNY<br>(¥)', amountCNY:'Amount<br>(¥)',
       sum:'Total', thSub:'Thailand subtotal', cnSub:'China subtotal',
       total:'Grand total', perKg:'Fee per kg',
       print:'🖨️ Print', csv:'📊 Export CSV', reset:'🔄 Reset',
@@ -668,7 +670,7 @@ renderFees('cn');
       grade:'Loại', qty:'Số lượng', wt:'TL/kiện (KG)', price:'Giá thu mua (฿/KG)',
       totalWt:'Tổng TL (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá ròng (¥/KG)',
       actualWt:'TL thực tế tại TQ (KG)', actualPrice:'Giá thực tế (¥/KG)',
-      feeItem:'Hạng mục', unit:'Đơn giá (฿)', amountTHB:'Số tiền (฿)', cny:'Quy đổi (¥)', amountCNY:'Số tiền (¥)',
+      feeItem:'Hạng mục', unit:'Đơn giá<br>(฿)', amountTHB:'Số tiền<br>(฿)', cny:'Quy đổi<br>(¥)', amountCNY:'Số tiền<br>(¥)',
       sum:'Tổng', thSub:'Tạm tính Thái Lan', cnSub:'Tạm tính Trung Quốc',
       total:'Tổng chi phí', perKg:'Chi phí mỗi kg',
       print:'🖨️ In', csv:'📊 Xuất CSV', reset:'🔄 Đặt lại',
@@ -723,7 +725,7 @@ renderFees('cn');
     var t = T[lang] || T.zh;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var k = el.getAttribute('data-i18n');
-      if (t[k] != null) el.textContent = t[k];
+      if (t[k] != null) { if (/<br\s*\/?>/.test(t[k])) el.innerHTML = t[k]; else el.textContent = t[k]; }
     });
     // 导航链接
     var navs = document.querySelectorAll('a[href="./"], a[href="./market.html"], a[href="./domestic.html"], a[href="./longan.html"]');
@@ -827,6 +829,6 @@ renderFees('cn');
   };
 })();
 </script>
-<script src="./wizard.js?v=15"></script>
+<script src="./wizard.js?v=16"></script>
 </body>
 </html>
