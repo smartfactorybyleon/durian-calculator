@@ -32,7 +32,7 @@ const CASES = [
     grades: [ { qty: 120, wt: 10, price: 110, actualWt: 9.4 },
               { qty: 80,  wt: 8,  price: 95,  actualWt: 7.6 },
               { qty: 50,  wt: 6,  price: 70,  actualWt: 5.7 } ],
-    thFeeNames: ['打包费 / ค่าบรรจุหีบห่อ', '纸箱费用 / ค่ากล่องกระดาษ'],
+    thFeeNames: ['打包费', '纸箱费用'],
     thFeeValues: { unitPrice: [3, 25] } },
   { name: 'rounding-edge-5.1', rate: 5.1,
     grades: [ { qty: 7, wt: 10.5, price: 123.45, actualWt: 9.9 } ] },
@@ -42,10 +42,15 @@ const CASES = [
 
 // ---------------------------------------------------------------- 沙箱运行
 function extractScript(html) {
-  const a = html.indexOf('<script>');
-  const b = html.lastIndexOf('</script>');
-  if (a < 0 || b < 0) throw new Error('找不到 <script> 块');
-  return html.slice(a + 8, b);
+  // 页面里有多个内联脚本：只取包含 calc() 定义的那一个（其余是界面逻辑，不参与公式校验）
+  const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
+  const all = [];
+  let m;
+  while ((m = re.exec(html))) all.push(m[1]);
+  if (!all.length) throw new Error('找不到内联 <script>');
+  const hit = all.find(x => /function\s+calc\s*\(/.test(x));
+  if (!hit) throw new Error('找不到包含 calc() 的脚本');
+  return hit;
 }
 
 /** 用页面自身的脚本算出各用例结果（返回原始数值，不做任何我们自己的公式） */
@@ -90,7 +95,7 @@ function run(htmlFile) {
       vm.runInContext(`(() => {
         const idx = ${JSON.stringify(c.thFeeNames)};
         idx.forEach((nm, k) => {
-          const i = thFees.findIndex(f => f.name === nm);
+          const i = thFees.findIndex(f => f.name === nm || f.name.indexOf(nm) === 0);
           if (i >= 0) thFees[i].unitPrice = ${JSON.stringify(c.thFeeValues.unitPrice)}[k];
         });
       })();`, ctx);
@@ -110,8 +115,9 @@ function run(htmlFile) {
         rate,
         totalWeight,
         fruitPriceTotalTHB: grades.reduce((s,g)=>s+g.qty*g.wt*g.price,0),
-        thFees: thFees.map(f => ({ name: f.name, amount: f.amount || 0 })),
-        cnFees: cnFees.map(f => ({ name: f.name, amount: f.amount || 0 })),
+        // 名称随语言切换而变，不属于公式，不参与比对
+        thFees: thFees.map(f => ({ amount: f.amount || 0 })),
+        cnFees: cnFees.map(f => ({ amount: f.amount || 0 })),
         thTotalTHB: thFees.reduce((s,f)=>s+(f.amount||0),0),
         thTotalCNY, cnTotalCNY, grandTotal: thTotalCNY + cnTotalCNY, perKg,
       };
