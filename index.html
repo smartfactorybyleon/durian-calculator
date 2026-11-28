@@ -195,6 +195,30 @@ tr.total-row td{border-bottom:none}
   <div id="fxStatus" style="flex:1 1 100%;font-size:11px;color:var(--text-lighter)"></div>
 </div>
 
+<!-- 多来源汇率 -->
+<div class="card" id="fxCard" style="margin-bottom:16px">
+  <div class="card-title" data-i18n="fxTitle" style="justify-content:space-between">
+    <span>💱 汇率来源对比</span>
+    <button id="fxBtn2" class="btn btn-sm" style="background:#fff;color:var(--primary);border:1px solid var(--border)">刷新全部</button>
+  </div>
+  <div style="padding:8px 12px 12px;overflow-x:auto">
+    <table id="fxTable" style="width:100%;font-size:12px">
+      <thead><tr>
+        <th style="text-align:left" data-i18n="fxSrc">来源</th>
+        <th data-i18n="fxBuy">现汇买入</th>
+        <th data-i18n="fxSell">现汇卖出</th>
+        <th data-i18n="fxMid">中间价</th>
+        <th data-i18n="fxTime">更新时间</th>
+        <th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div style="font-size:11px;color:#9E9E9E;margin-top:8px" data-i18n="fxHint">
+      单位：1 CNY = ? THB（越大表示人民币越值钱）。向泰国汇款用“现汇卖出价”最接近实际成本；点击“用这个”会把汇率填进上方输入框。
+    </div>
+  </div>
+</div>
+
 <!-- Main Grid -->
 <div class="grid-2">
 
@@ -858,76 +882,136 @@ renderFees('cn');
 </script>
 
 <script>
-/* ============ 实时汇率（只写入汇率框，计算仍由页面原有 calc 负责） ============ */
+/* ============ 多来源汇率（只写汇率框，计算仍由页面原有 calc 负责） ============ */
 (function(){
+  var ROWS = [
+    { id:'boc', name:{zh:'🇨🇳 中国银行（泰铢牌价）', th:'🇨🇳 ธนาคารจีน', en:'🇨🇳 Bank of China', vi:'🇨🇳 Ngân hàng TQ'},
+      note:{zh:'需代理', en:'needs proxy'} },
+    { id:'ecb', name:{zh:'🇪🇺 欧洲央行 ECB', en:'🇪🇺 ECB reference', th:'🇪🇺 ECB อ้างอิง', vi:'🇪🇺 ECB tham chiếu'}, note:{zh:'央行参考', en:'central bank'} },
+    { id:'era', name:{zh:'🌐 exchangerate-api', en:'🌐 exchangerate-api', th:'🌐 exchangerate-api', vi:'🌐 exchangerate-api'}, note:{zh:'市场综合', en:'market aggregate'} }
+  ];
   var TXT = {
-    zh:{btn:'取实时汇率', loading:'正在获取…', ok:'已更新：1 CNY = {r} THB（{src}，{t}）', fail:'获取失败，可手动填写', stale:'（离线缓存）'},
-    th:{btn:'ดึงอัตราแลกเปลี่ยน', loading:'กำลังดึง…', ok:'อัปเดตแล้ว: 1 CNY = {r} THB（{src}，{t}）', fail:'ดึงไม่สำเร็จ กรอกเองได้', stale:'（แคชเก่า）'},
-    en:{btn:'Live rate', loading:'Fetching…', ok:'Updated: 1 CNY = {r} THB ({src}, {t})', fail:'Failed, enter manually', stale:'(cached)'},
-    vi:{btn:'Tỷ giá thực', loading:'Đang lấy…', ok:'Đã cập nhật: 1 CNY = {r} THB ({src}, {t})', fail:'Không lấy được, nhập tay', stale:'(bộ nhớ đệm)'}
+    zh:{loading:'获取中…', use:'用这个','ok':'已填入 {r} THB','fail':'失败','needProxy':'需部署代理（见 README）',title:'汇率来源对比',refresh:'刷新全部',src:'来源',buy:'现汇买入',sell:'现汇卖出',mid:'中间价',time:'更新时间',hint:'单位：1 CNY = ? THB（越大表示人民币越值钱）。向泰国汇款用“现汇卖出价”最接近实际成本；点击“用这个”会把汇率填进上方输入框。'},
+    th:{loading:'กำลังดึง…',use:'ใช้ค่านี้',ok:'ใส่ {r} THB แล้ว',fail:'ผิดพลาด',title:'เทียบอัตราแลกเปลี่ยน',refresh:'รีเฟรช',src:'แหล่ง',buy:'ซื้อ',sell:'ขาย',mid:'กลาง',time:'อัปเดต',hint:'หน่วย: 1 CNY = ? THB'},
+    en:{loading:'Loading…',use:'Use',ok:'Filled {r} THB',fail:'failed',title:'FX sources',refresh:'Refresh all',src:'Source',buy:'Buy',sell:'Sell',mid:'Mid',time:'Updated',hint:'Unit: 1 CNY = ? THB. Click “Use” to fill the rate.'},
+    vi:{loading:'Đang lấy…',use:'Dùng',ok:'Đã điền {r} THB',fail:'Lỗi',title:'Nguồn tỷ giá',refresh:'Tải lại',src:'Nguồn',buy:'Mua',sell:'Bán',mid:'Trung bình',time:'Cập nhật',hint:'Đơn vị: 1 CNY = ? THB'}
   };
   function L(){ return window.WIZ_LANG || document.documentElement.lang || 'zh'; }
-  function t(k){ var d=TXT[L()]||TXT.zh; return d[k]||TXT.zh[k]; }
-  var KEY='durian.fx';
+  function T(k){ var d=TXT[L()]||TXT.zh; return d[k]||TXT.zh[k]; }
   function el(id){ return document.getElementById(id); }
-  function setRate(thbPerCny, meta){
-    var inp = el('exchangeRate');
-    if (!inp) return;
-    var v = (Math.round(thbPerCny*10000)/10000).toFixed(2);   // 保留 2 位，够核算用
-    inp.value = v;
-    inp.dispatchEvent(new Event('input',{bubbles:true}));
-    inp.dispatchEvent(new Event('change',{bubbles:true}));    // 交给页面原有 calc()
-    var msg = t('ok').replace('{r}', v).replace('{src}', meta.src).replace('{t}', meta.date);
-    if (meta.stale) msg += ' ' + t('stale');
-    var st = el('fxStatus'); if (st) st.textContent = msg;
+  function setRate(v){                     // 只写汇率框，触发原有计算
+    var i = el('exchangeRate'); if (!i) return;
+    i.value = v;
+    i.dispatchEvent(new Event('input',{bubbles:true}));
+    i.dispatchEvent(new Event('change',{bubbles:true}));
+    var st = el('fxStatus'); if (st) st.textContent = T('ok').replace('{r}', v);
   }
-  function apply(cnyPerThb, src, date, stale){
-    if (!cnyPerThb || cnyPerThb <= 0) throw new Error('bad rate');
-    setRate(1/cnyPerThb, {src:src, date:date, stale:stale});
-  }
-  function fromCache(){
-    try {
-      var c = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (c && c.cny) { apply(c.cny, c.src, c.date, true); return true; }
-    } catch(e){}
-    return false;
-  }
-  window.fetchFx = function(){
-    var btn = el('fxBtn'); if (btn) btn.textContent = t('loading');
-    // 主源：frankfurter（ECB 参考价，CORS 开放）
-    fetch('https://api.frankfurter.dev/v1/latest?base=THB&symbols=CNY', {cache:'no-store'})
-      .then(function(r){ return r.json(); })
+  function r2(x){ return (Math.round(x*10000)/10000).toFixed(2); }
+
+  // ---- 各来源抓取（1 CNY = ? THB） ----
+  function byEcb(){
+    return fetch('https://api.frankfurter.dev/v2/rate/THB/CNY',{cache:'no-store'})
+      .then(function(r){return r.json();})
       .then(function(d){
-        var cny = d && d.rates && d.rates.CNY;
-        if (!cny) throw new Error('no rate');
-        apply(cny, 'ECB', d.date, false);
-        try { localStorage.setItem(KEY, JSON.stringify({cny:cny, src:'ECB', date:d.date, ts:Date.now()})); } catch(e){}
-      })
-      .catch(function(){
-        // 备源：exchange-rate-api
-        return fetch('https://open.er-api.com/v6/latest/THB', {cache:'no-store'})
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            var cny = d && d.rates && d.rates.CNY;
-            if (!cny) throw new Error('no rate');
-            var dt = (d.time_last_update_utc || '').slice(0,16);
-            apply(cny, 'exchangerate-api', dt, false);
-            try { localStorage.setItem(KEY, JSON.stringify({cny:cny, src:'exchangerate-api', date:dt, ts:Date.now()})); } catch(e){}
-          });
-      })
-      .catch(function(){
-        if (!fromCache()) { var st = el('fxStatus'); if (st) st.textContent = t('fail'); }
-      })
-      .then(function(){ if (btn) btn.textContent = t('btn'); });
-  };
-  document.addEventListener('click', function(e){ if (e.target && e.target.id === 'fxBtn') window.fetchFx(); });
-  // 语言切换后按钮文字跟随
-  window.addEventListener('langchange', function(){
-    var b = el('fxBtn'); if (b) b.textContent = t('btn');
+        if(!d.rate) throw 0;
+        return {buy:1/d.rate, sell:1/d.rate, mid:1/d.rate, t:d.date, src:'ECB'};
+      });
+  }
+  function byEra(){
+    return fetch('https://open.er-api.com/v6/latest/THB',{cache:'no-store'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var c=d.rates&&d.rates.CNY; if(!c) throw 0;
+        return {buy:1/c, sell:1/c, mid:1/c, t:(d.time_last_update_utc||'').slice(0,16), src:'exchangerate-api'};
+      });
+  }
+  // 部署好 Cloudflare Worker 后，把地址填在这里即可自动启用中国银行
+  var BOC_WORKER = window.BOC_WORKER_URL || '';
+  function byBoc(){
+    if (!BOC_WORKER) return Promise.reject();
+    return fetch(BOC_WORKER, {cache:'no-store'})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if (!d || !d.mid) throw 0;
+        return { buy:d.buy, sell:d.sell, mid:d.mid, t:d.time||'', src:'BOC' };
+      });
+  }
+
+  var FETCH = { boc: byBoc, ecb: byEcb, era: byEra };
+
+  function renderCell(v, isMid){
+    if (!v) return '<td style="text-align:center;color:#BDBDBD">—</td>';
+    return '<td style="text-align:center;font-weight:700;color:' + (isMid ? '#1B5E20' : '#333') + '">' + r2(v) + '</td>';
+  }
+  function paint(){
+    var tb = document.querySelector('#fxTable tbody'); if (!tb) return;
+    tb.innerHTML = ROWS.map(function(r, k){
+      var nm = (r.name[L()] || r.name.zh);
+      return '<tr data-row="' + r.id + '">' +
+        '<td style="text-align:left;white-space:nowrap">' + nm + '</td>' +
+        '<td colspan="3" style="text-align:center;color:#9E9E9E">' + T('loading') + '</td>' +
+        '<td style="text-align:center;color:#9E9E9E">—</td>' +
+        '<td><button class="btn btn-sm" data-use="' + r.id + '" disabled style="background:#F1F8E9;color:#9E9E9E">' + T('use') + '</button></td>' +
+      '</tr>';
+    }).join('');
+    document.querySelectorAll('#fxCard [data-i18n]').forEach(function(x){
+      var k = x.getAttribute('data-i18n');
+      var map = {fxSrc:'src', fxBuy:'buy', fxSell:'sell', fxMid:'mid', fxTime:'time', fxHint:'hint', fxTitle:null};
+      var key = x.closest('.card-title') ? null : map[k];
+      if (key) x.textContent = T(key);
+    });
+    var t = document.querySelector('#fxCard .card-title span');
+    if (t) t.textContent = '💱 ' + T('title');
+    var b2 = el('fxBtn2'); if (b2) b2.textContent = T('refresh');
+  }
+
+  function fill(rr, res){
+    var tr = document.querySelector('#fxTable tr[data-row="' + rr.id + '"]'); if (!tr) return;
+    var tds = tr.querySelectorAll('td');
+    if (!res) {
+      var why = (rr.id === 'boc' && !BOC_WORKER) ? T('needProxy') : T('fail');
+      tds[1].innerHTML = '<span style="color:' + ((rr.id==='boc'&&!BOC_WORKER)?'#FF6F00':'#C62828') + '">' + why + '</span>';
+      tds[1].setAttribute('colspan', '3'); return;
+    }
+    tds[1].outerHTML = renderCell(res.buy) + renderCell(res.sell) + renderCell(res.mid, true);
+    var ttr = document.querySelector('#fxTable tr[data-row="' + rr.id + '"] td:last-child');
+    var b = document.querySelector('#fxTable [data-use="' + rr.id + '"]');
+    if (b) {
+      b.disabled = false;
+      b.style.background = '#1B5E20'; b.style.color = '#fff';
+      b.dataset.value = r2(res.mid);
+      b.onclick = function(){ setRate(b.dataset.value); };   // 用中间价填
+    }
+    // 更新时间列
+    var cells = tr.querySelectorAll('td');
+    var timeTd = tr.querySelector('td[data-time]');
+    if (timeTd) timeTd.textContent = res.t || '';
+  }
+
+  function refreshAll(){
+    paint();
+    ROWS.forEach(function(rr){
+      var fn = FETCH[rr.id];
+      (fn ? fn() : Promise.reject()).then(function(res){
+        fill(rr, res);
+        var tr = document.querySelector('#fxTable tr[data-row="' + rr.id + '"]'); if(!tr) return;
+        // 补时间格
+        if (!tr.querySelector('td[data-time]')) {
+          var useTd = tr.lastElementChild;
+          var td = document.createElement('td');
+          td.setAttribute('data-time','1'); td.style.textAlign='center'; td.style.color='#9E9E9E'; td.style.whiteSpace='nowrap';
+          td.textContent = res.t || '';
+          tr.insertBefore(td, useTd);
+        }
+      }).catch(function(){ fill(rr, null); });
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    if (e.target && (e.target.id === 'fxBtn' || e.target.id === 'fxBtn2')) refreshAll();
   });
-  var b0 = el('fxBtn'); if (b0) b0.textContent = t('btn');
-  // 打开页面自动取一次（失败不打扰，保留手填）
-  setTimeout(function(){ window.fetchFx(); }, 800);
+  window.addEventListener('langchange', function(){ refreshAll(); });
+  refreshAll();
 })();
 </script>
 
@@ -972,6 +1056,6 @@ renderFees('cn');
   paint();
 })();
 </script>
-<script src="./wizard.js?v=20"></script>
+<script src="./wizard.js?v=21"></script>
 </body>
 </html>
