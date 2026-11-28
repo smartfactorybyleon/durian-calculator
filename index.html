@@ -140,7 +140,7 @@ tr.total-row td{border-bottom:none}
 
 /* 汇率模块（输入+来源 合为一体） */
 .fx-module{padding:0;overflow:hidden}
-.fx-top{padding:16px 16px 12px;background:linear-gradient(180deg,#FFF8EE 0%,#FFFDF8 100%);border-bottom:1px solid #F0E6D2}
+.fx-top{padding:16px 16px 12px;background:linear-gradient(180deg,#FFF8EE 0%,#FFFDF8 100%)}
 .fx-label{font-weight:700;color:var(--accent);font-size:15px;margin-bottom:10px}
 .fx-input-row{display:flex;gap:8px;align-items:stretch}
 .fx-input-row input{flex:1;min-width:0;padding:14px 12px;border:2px solid var(--accent);border-radius:10px;font-size:26px;font-weight:700;text-align:center;outline:none;background:#fff;box-sizing:border-box}
@@ -150,8 +150,8 @@ tr.total-row td{border-bottom:none}
 .fx-unit{font-weight:700;color:var(--text-light)}
 .fx-sep{margin:0 6px;color:var(--text-lighter)}
 .fx-status{font-size:11px;color:var(--text-lighter);margin-top:4px;min-height:15px}
-.fx-sources{padding:0}
-.fx-src-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 6px;font-size:12px;font-weight:700;color:var(--primary)}
+.fx-sources{padding:0;background:#fff}
+.fx-src-head{display:none}
 .fx-btn-mini{padding:4px 10px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer}
 .fx-src-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 8px}
 #fxTable{width:100%;border-collapse:collapse;font-size:12px}
@@ -160,7 +160,9 @@ tr.total-row td{border-bottom:none}
 #fxTable tr:last-child td{border-bottom:none}
 #fxTable .fx-use{padding:4px 9px;border:none;border-radius:10px;background:#F1F8E9;color:#9E9E9E;font-size:11px;font-weight:700;cursor:pointer}
 #fxTable .fx-use.on{background:var(--primary);color:#fff}
-.fx-hint{padding:8px 16px 12px;font-size:10px;color:var(--text-lighter);line-height:1.5}
+.fx-box{display:inline-block;width:17px;height:17px;border:2px solid #C8E6C9;border-radius:5px;background:#fff;cursor:pointer;vertical-align:middle;position:relative}
+.fx-box.on{border-color:var(--primary);background:var(--primary)}
+.fx-box.on::after{content:'';position:absolute;left:4px;top:0px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media(max-width:900px){
   .fx-top{padding:12px 12px 10px}
   .fx-input-row input{font-size:24px;padding:12px 8px}
@@ -219,13 +221,10 @@ tr.total-row td{border-bottom:none}
   </div>
 
   <div class="fx-sources">
-    <div class="fx-src-head">
-      <span data-i18n="fxSrcList">来源对比</span>
-      <button id="fxBtn2" class="fx-btn-mini" data-i18n="fxRefresh">刷新</button>
-    </div>
     <div class="fx-src-scroll">
       <table id="fxTable">
         <thead><tr>
+          <th style="width:28px"></th>
           <th style="text-align:left" data-i18n="fxSrc">来源</th>
           <th data-i18n="fxBuy">买入</th>
           <th data-i18n="fxSell">卖出</th>
@@ -236,7 +235,6 @@ tr.total-row td{border-bottom:none}
         <tbody></tbody>
       </table>
     </div>
-    <div class="fx-hint" data-i18n="fxHint">单位：1 CNY = ? THB。人民币汇到泰国结汇看「汇款买入」；点「用」填入上方。</div>
   </div>
 </div>
 
@@ -246,7 +244,7 @@ tr.total-row td{border-bottom:none}
   <!-- LEFT: Grade Data -->
   <div class="card">
     <div class="card-title" data-i18n="gradeTitle" style="justify-content:space-between">
-        <span>📦 <span id="gradeTitleText">级别数据</span></span>
+        <span>💰 <span id="gradeTitleText">果价</span></span>
         <button id="extraToggle" class="btn btn-sm" style="background:#fff;color:var(--primary);border:1px solid var(--border)" aria-expanded="false">＋ 实际净重</button>
       </div>
     <div class="card-body" style="padding:12px">
@@ -286,8 +284,7 @@ tr.total-row td{border-bottom:none}
   </div>
 
   <!-- RIGHT: Fee Details -->
-  <div class="card">
-    <div class="card-title" data-i18n="feeTitle">💰 费用明细</div>
+  <div class="card" style="border-top:none;margin-top:0">
     <div class="card-body" style="padding:12px">
 
       <!-- Thailand Fees -->
@@ -685,8 +682,8 @@ renderFees('cn');
       appTitle:'🍈 榴莲成本核算器', appSub:'Durian Cost Calculator',
       appDesc:'调整五大变量 · 自动计算各级别成本',
       rateLabel:'💱 汇率', rateInfo:'所有泰铢费用按此汇率折算为人民币',
-      gradeTitle:'📦 级别数据', feeTitle:'💰 费用明细',
-      thFees:'🇹🇭 泰国费用（泰铢 THB）', cnFees:'🇨🇳 中国费用（人民币 CNY）',
+      gradeTitle:'💰 果价', feeTitle:'',
+      thFees:'🇹🇭 泰国段费用（泰铢 THB）', cnFees:'🇨🇳 中国段费用（人民币 CNY）',
       grade:'级别', qty:'件数', wt:'单件净重<br>(KG)', price:'收果价<br>(฿/KG)',
       totalWt:'总净重<br>(KG)', unitCost:'单件成本<br>(¥)', fruitPrice:'净果价<br>(¥/KG)',
       actualWt:'国内实际净重<br>(KG)', actualPrice:'实际净果价<br>(¥/KG)',
@@ -703,8 +700,8 @@ renderFees('cn');
       appTitle:'🍈 เครื่องคำนวณต้นทุนทุเรียน', appSub:'Durian Cost Calculator',
       appDesc:'ปรับตัวแปรหลัก 5 ตัว · คำนวณต้นทุนแต่ละเกรดอัตโนมัติ',
       rateLabel:'💱 อัตราแลกเปลี่ยน', rateInfo:'ค่าใช้จ่ายในไทยทั้งหมดแปลงเป็นหยวนตามอัตรานี้',
-      gradeTitle:'📦 ข้อมูลเกรด', feeTitle:'💰 รายละเอียดค่าใช้จ่าย',
-      thFees:'🇹🇭 ค่าใช้จ่ายในไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายในจีน (หยวน)',
+      gradeTitle:'💰 ราคาผลไม้', feeTitle:'',
+      thFees:'🇹🇭 ค่าใช้จ่ายช่วงไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายช่วงจีน (หยวน)',
       grade:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้(฿/KG)',
       totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาสุทธิ/กก.(¥/KG)',
       actualWt:'น้ำหนักจริงในจีน(KG)', actualPrice:'ราคาจริง(¥/KG)',
@@ -721,8 +718,8 @@ renderFees('cn');
       appTitle:'🍈 Durian Cost Calculator', appSub:'Durian Cost Calculator',
       appDesc:'Adjust five key variables · Auto-calculate cost per grade',
       rateLabel:'💱 Exchange rate', rateInfo:'All THB fees are converted to CNY at this rate',
-      gradeTitle:'📦 Grade data', feeTitle:'💰 Fee details',
-      thFees:'🇹🇭 Thailand fees (THB)', cnFees:'🇨🇳 China fees (CNY)',
+      gradeTitle:'💰 Fruit price', feeTitle:'',
+      thFees:'🇹🇭 Thailand leg (THB)', cnFees:'🇨🇳 China leg (CNY)',
       grade:'Grade', qty:'Qty', wt:'Net wt/box (KG)', price:'Fruit price (฿/KG)',
       totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Net price (¥/KG)',
       actualWt:'Net wt in China (KG)', actualPrice:'Actual price (¥/KG)',
@@ -739,8 +736,8 @@ renderFees('cn');
       appTitle:'🍈 Máy tính chi phí sầu riêng', appSub:'Durian Cost Calculator',
       appDesc:'Điều chỉnh 5 biến chính · Tự động tính chi phí từng loại',
       rateLabel:'💱 Tỷ giá', rateInfo:'Mọi chi phí THB được quy đổi sang CNY theo tỷ giá này',
-      gradeTitle:'📦 Dữ liệu loại', feeTitle:'💰 Chi tiết chi phí',
-      thFees:'🇹🇭 Chi phí Thái Lan (THB)', cnFees:'🇨🇳 Chi phí Trung Quốc (CNY)',
+      gradeTitle:'💰 Giá sầu riêng', feeTitle:'',
+      thFees:'🇹🇭 Chi phí chặng Thái (THB)', cnFees:'🇨🇳 Chi phí chặng TQ (CNY)',
       grade:'Loại', qty:'Số lượng', wt:'TL/kiện (KG)', price:'Giá thu mua (฿/KG)',
       totalWt:'Tổng TL (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá ròng (¥/KG)',
       actualWt:'TL thực tế tại TQ (KG)', actualPrice:'Giá thực tế (¥/KG)',
@@ -945,8 +942,18 @@ renderFees('cn');
         return {buy:1/c, sell:1/c, mid:1/c, t:(d.time_last_update_utc||'').slice(0,16), src:'exchangerate-api'};
       });
   }
-  // Cloudflare Worker 地址（部署后填这里，或页面里 window.BOC_WORKER_URL 指定）
+  // 仓库内由 GitHub Actions 每小时更新的 fx.json（同源，无需代理）
+  var FX_JSON = './fx.json';
+  // Cloudflare Worker 地址（可选，若部署了则优先）
   var FX_WORKER = window.BOC_WORKER_URL || '';
+  var fxJsonPromise = null;
+  function viaJson(){
+    if (!fxJsonPromise) {
+      fxJsonPromise = fetch(FX_JSON + '?t=' + Date.now(), {cache:'no-store'})
+        .then(function(r){ if (!r.ok) throw 0; return r.json(); });
+    }
+    return fxJsonPromise;
+  }
   function viaWorker(){
     if (!FX_WORKER) return Promise.reject(new Error('no worker'));
     if (!window.__fxCache) {
@@ -955,13 +962,19 @@ renderFees('cn');
     return window.__fxCache;
   }
   function byBoc(){
-    return viaWorker().then(function(d){
+    return viaJson().then(function(d){
+      if (d && d.boc && d.boc.mid) return d.boc;
+      throw 0;
+    }).catch(function(){ return viaWorker(); }).then(function(d){
       if (!d.boc || !d.boc.mid) throw 0;
       return { buy:d.boc.buy, sell:d.boc.sell, mid:d.boc.mid, t:d.boc.time, src:'BOC' };
     });
   }
   function byBot(){
-    return viaWorker().then(function(d){
+    return viaJson().then(function(d){
+      if (d && d.bot && d.bot.sell) return d.bot;
+      throw 0;
+    }).catch(function(){ return viaWorker(); }).then(function(d){
       if (!d.bot) throw 0;
       return { buy:d.bot.buy, sell:d.bot.sell, transfer:d.bot.transfer, mid:d.bot.transfer, t:d.bot.date, src:'BOT' };
     });
@@ -993,9 +1006,9 @@ renderFees('cn');
     tb.innerHTML = ROWS.map(function(r){
       var nm = (r.name[L()] || r.name.zh);
       return '<tr data-row="' + r.id + '">' +
+        '<td style="text-align:center"><span class="fx-box" data-use="' + r.id + '"></span></td>' +
         '<td style="text-align:left"><div>' + nm + '</div><div class="fx-time" style="font-size:10px;color:#BDBDBD">' + T('loading') + '</div></td>' +
-        '<td colspan="4" style="text-align:center;color:#BDBDBD">…</td>' +
-        '<td><button class="fx-use" data-use="' + r.id + '" disabled>' + T('use') + '</button></td>' +
+        '<td colspan="3" style="text-align:center;color:#BDBDBD">…</td>' +
       '</tr>';
     }).join('');
     document.querySelectorAll('#fxCard [data-i18n]').forEach(function(x){
@@ -1009,31 +1022,35 @@ renderFees('cn');
     var b2 = el('fxBtn2'); if (b2) b2.textContent = T('fxRefresh');
   }
 
+  var selectedSrc = null;   // 当前选用的来源
   function fill(rr, res){
     var tr = document.querySelector('#fxTable tr[data-row="' + rr.id + '"]'); if (!tr) return;
-    var nameTd = tr.querySelector('td');
+    var nameTd = tr.querySelectorAll('td')[1];
     var timeEl = nameTd ? nameTd.querySelector('.fx-time') : null;
+    var box = tr.querySelector('.fx-box');
     var tds = tr.querySelectorAll('td');
     if (!res) {
       var why = ((rr.id === 'boc' || rr.id === 'bot') && !FX_WORKER) ? T('needProxy') : T('fail');
-      tds[1].innerHTML = '<span style="color:' + ((!FX_WORKER && (rr.id==='boc'||rr.id==='bot'))?'#FF6F00':'#C62828') + '">' + why + '</span>';
-      tds[1].setAttribute('colspan', '4');
-      var b0 = tr.querySelector('[data-use]'); if (b0) { b0.disabled = true; }
+      tds[2].innerHTML = '<span style="color:' + (((rr.id==='boc'||rr.id==='bot') && !FX_WORKER && !FX_JSON)?'#FF6F00':'#C62828') + '">' + why + '</span>';
+      tds[2].setAttribute('colspan', '3');
+      if (box) { box.classList.remove('on'); box.style.pointerEvents = 'none'; box.style.opacity = '.3'; }
       return;
     }
-    tds[1].outerHTML = renderCell(res.buy) + renderCell(res.sell) + renderCell(res.transfer || null) + renderCell(res.mid, true);
+    tds[2].outerHTML = renderCell(res.buy) + renderCell(res.sell) + renderCell(res.transfer || null) + renderCell(res.mid, true);
     if (timeEl) timeEl.textContent = res.t || '';
-    var b = tr.querySelector('[data-use]');
-    if (b) {
-      b.disabled = false;
-      b.classList.add('on');
-      b.dataset.value = r2(res.mid);
-      b.onclick = function(){ setRate(b.dataset.value); };
+    if (box) {
+      box.style.opacity = '1'; box.style.pointerEvents = 'auto';
+      box.onclick = function(){
+        selectedSrc = rr.id;
+        setRate(r2(res.mid));                 // 填入上方汇率框
+        document.querySelectorAll('#fxTable .fx-box').forEach(function(b){ b.classList.toggle('on', b === box); });
+      };
+      if (selectedSrc === rr.id) box.classList.add('on');
     }
   }
 
   function refreshAll(){
-    window.__fxCache = null;   // 每次刷新重新请求
+    window.__fxCache = null; fxJsonPromise = null;   // 每次刷新重新请求
     paint();
     ROWS.forEach(function(rr){
       var fn = FETCH[rr.id];
@@ -1099,6 +1116,6 @@ renderFees('cn');
   paint();
 })();
 </script>
-<script src="./wizard.js?v=23"></script>
+<script src="./wizard.js?v=24"></script>
 </body>
 </html>
