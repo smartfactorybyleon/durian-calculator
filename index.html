@@ -139,8 +139,8 @@ tr.total-row td{border-bottom:none}
 }
 
 /* 汇率模块（输入+来源 合为一体） */
-.fx-module{padding:0;overflow:hidden}
-.fx-top{padding:16px 16px 12px;background:linear-gradient(180deg,#FFF8EE 0%,#FFFDF8 100%)}
+.fx-module{padding:0}
+.fx-top{position:sticky;top:52px;z-index:20;padding:14px 16px 10px;background:linear-gradient(180deg,#FFF3E0 0%,#FFF8EE 100%);border-radius:12px 12px 0 0;box-shadow:0 3px 8px rgba(0,0,0,.06)}
 .fx-label{font-weight:700;color:var(--accent);font-size:15px;margin-bottom:10px}
 .fx-input-row{display:flex;gap:8px;align-items:stretch}
 .fx-input-row input{flex:1;min-width:0;padding:14px 12px;border:2px solid var(--accent);border-radius:10px;font-size:26px;font-weight:700;text-align:center;outline:none;background:#fff;box-sizing:border-box}
@@ -150,7 +150,7 @@ tr.total-row td{border-bottom:none}
 .fx-unit{font-weight:700;color:var(--text-light)}
 .fx-sep{margin:0 6px;color:var(--text-lighter)}
 .fx-status{font-size:11px;color:var(--text-lighter);margin-top:4px;min-height:15px}
-.fx-sources{padding:0;background:#fff}
+.fx-sources{padding:6px 0 0;background:#fff}
 .fx-src-head{display:none}
 .fx-btn-mini{padding:4px 10px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer}
 .fx-src-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 8px}
@@ -164,7 +164,7 @@ tr.total-row td{border-bottom:none}
 .fx-box.on{border-color:var(--primary);background:var(--primary)}
 .fx-box.on::after{content:'';position:absolute;left:4px;top:0px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media(max-width:900px){
-  .fx-top{padding:12px 12px 10px}
+  .fx-top{top:46px;padding:10px 12px 8px}
   .fx-input-row input{font-size:24px;padding:12px 8px}
   .fx-btn-primary{padding:0 12px;font-size:12px}
   #fxTable{font-size:11px}
@@ -961,22 +961,31 @@ renderFees('cn');
     }
     return window.__fxCache;
   }
-  function byBoc(){
+  function fromFxJson(key){
     return viaJson().then(function(d){
-      if (d && d.boc && d.boc.mid) return d.boc;
-      throw 0;
-    }).catch(function(){ return viaWorker(); }).then(function(d){
-      if (!d.boc || !d.boc.mid) throw 0;
-      return { buy:d.boc.buy, sell:d.boc.sell, mid:d.boc.mid, t:d.boc.time, src:'BOC' };
+      var v = d && d[key];
+      if (!v || !v.mid) throw 0;
+      return v;
+    });
+  }
+  function byBoc(){
+    return fromFxJson('boc').then(function(v){
+      return { buy:v.buy, sell:v.sell, mid:v.mid, t:v.time, src:'BOC' };
+    }).catch(function(){
+      return viaWorker().then(function(d){
+        if (!d.boc || !d.boc.mid) throw 0;
+        return { buy:d.boc.buy, sell:d.boc.sell, mid:d.boc.mid, t:d.boc.time, src:'BOC' };
+      });
     });
   }
   function byBot(){
-    return viaJson().then(function(d){
-      if (d && d.bot && d.bot.sell) return d.bot;
-      throw 0;
-    }).catch(function(){ return viaWorker(); }).then(function(d){
-      if (!d.bot) throw 0;
-      return { buy:d.bot.buy, sell:d.bot.sell, transfer:d.bot.transfer, mid:d.bot.transfer, t:d.bot.date, src:'BOT' };
+    return fromFxJson('bot').then(function(v){
+      return { buy:v.buy, sell:v.sell, transfer:v.transfer, mid:v.transfer, t:v.date, src:'BOT' };
+    }).catch(function(){
+      return viaWorker().then(function(d){
+        if (!d.bot) throw 0;
+        return { buy:d.bot.buy, sell:d.bot.sell, transfer:d.bot.transfer, mid:d.bot.transfer, t:d.bot.date, src:'BOT' };
+      });
     });
   }
   function byEcb(){
@@ -1030,7 +1039,7 @@ renderFees('cn');
     var box = tr.querySelector('.fx-box');
     var tds = tr.querySelectorAll('td');
     if (!res) {
-      var why = ((rr.id === 'boc' || rr.id === 'bot') && !FX_WORKER) ? T('needProxy') : T('fail');
+      var why = T('fail');
       tds[2].innerHTML = '<span style="color:' + (((rr.id==='boc'||rr.id==='bot') && !FX_WORKER && !FX_JSON)?'#FF6F00':'#C62828') + '">' + why + '</span>';
       tds[2].setAttribute('colspan', '3');
       if (box) { box.classList.remove('on'); box.style.pointerEvents = 'none'; box.style.opacity = '.3'; }
@@ -1116,6 +1125,6 @@ renderFees('cn');
   paint();
 })();
 </script>
-<script src="./wizard.js?v=24"></script>
+<script src="./wizard.js?v=25"></script>
 </body>
 </html>
