@@ -43,6 +43,23 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'all'
     if cmd in ('by-country', 'all'):
         show('按国家（元/斤）', group(rows, lambda r: r['country']))
+        show('按国家×品种（元/斤）', group(rows, lambda r: r['country'] + '/' + r['variety']))
+        show('按国家×日期（元/斤）', group(rows, lambda r: r['country'] + '/' + r['date']))
+        # 泰国 vs 越南同品种价差
+        print('\n=== 泰国 vs 越南 同品种价差（元/斤） ===')
+        by = {}
+        for r in rows:
+            k = (r['country'], r['variety'])
+            by.setdefault(k, []).append(r['price_cny_per_catty'])
+        pairs = {}
+        for (c, v), vals in by.items():
+            pairs.setdefault(v, {})[c] = sum(vals) / len(vals)
+        for v, d in pairs.items():
+            if len(d) >= 2:
+                hi = max(d.items(), key=lambda x: x[1]); lo = min(d.items(), key=lambda x: x[1])
+                print(f'  {v}: {hi[0]} {hi[1]:.2f} vs {lo[0]} {lo[1]:.2f} → 差 {hi[1]-lo[1]:.2f}')
+            else:
+                print(f'  {v}: 只有 {list(d)[0]} 数据，无法对比')
     if cmd in ('by-variety', 'all'):
         show('按品种（元/斤）', group(rows, lambda r: r['variety']))
         show('按品种×国家（元/斤）', group(rows, lambda r: r['variety'] + '/' + r['country']))
