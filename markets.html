@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>国内批发市场 · 开柜分布</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#1B5E20;--primary-lighter:#E8F5E9;--border:#C8E6C9;--bg:#F5F5F5}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:#212121;padding:10px;font-size:14px;line-height:1.5}
+h1{font-size:18px;color:var(--primary);margin:6px 0 2px}
+.sub{font-size:12px;color:#757575;margin-bottom:8px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.nav a{padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)}
+.nav a.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+#map{height:52vh;min-height:320px;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.panel{background:#fff;border-radius:12px;padding:10px 12px;margin-top:10px;box-shadow:0 1px 6px rgba(0,0,0,.1)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{padding:6px 12px;border:1px solid var(--border);border-radius:16px;background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--primary);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 4px;border-bottom:1px solid #F0F0F0;text-align:right;white-space:nowrap}
+th{background:var(--primary-lighter);color:var(--primary)}
+th:first-child,td:first-child{text-align:left}
+.mk{background:#fff;border:2px solid #1B5E20;border-radius:10px;padding:2px 6px;font-size:11px;font-weight:700;color:#1B5E20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18);text-align:center;line-height:1.25}
+.mk b{display:block;font-size:13px;color:#E65100}
+.mk.big{border-width:3px}
+.note{font-size:11px;color:#9E9E9E;margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <a href="./">🧮 成本核算器</a>
+  <a href="./market.html">📈 出口行情</a>
+  <a href="./domestic.html">🏬 国内行情</a>
+  <a href="./longan.html">🍈 龙眼行情</a>
+  <a href="./route.html">🗺️ 陆运路线</a>
+  <a href="./brand.html">🏷️ 品牌行情</a>
+  <a href="./markets.html" class="on">🏬 批发市场</a>
+</div>
+
+<h1>🏬 国内批发市场 · 开柜分布</h1>
+<div class="sub" id="sub">数据：是A姐吖 · 11月28日榴莲行情（示例数据）</div>
+
+<div id="map"></div>
+
+<div class="panel">
+  <div class="chips" id="chips"></div>
+  <table id="tList">
+    <thead><tr><th>市场</th><th>总开柜</th><th>新柜</th><th>旧柜</th><th>昨日走货</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="note" id="note"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA = {"date":"2025-11-28","source":"数据来源：是A姐吖《11月28日榴莲行情｜越南产地及国内一级市场行情》（示例）","markets":[{"name":"嘉兴水果市场","city":"浙江嘉兴","lat":30.746,"lng":120.755,"total":89,"newCtn":36,"oldCtn":53,"sell":"45柜","note":"华东榴莲交易中心"},{"name":"广州江南市场","city":"广东广州","lat":23.12,"lng":113.33,"total":56,"newCtn":23,"oldCtn":33,"sell":null,"note":"较昨日减少16柜"},{"name":"高碑店首衡市场","city":"河北高碑店","lat":39.33,"lng":115.88,"total":79,"newCtn":24,"oldCtn":55,"sell":null,"note":"华北最大农产品市场"},{"name":"郑州万邦市场","city":"河南郑州","lat":34.75,"lng":113.63,"total":42,"newCtn":null,"oldCtn":null,"sell":"约三成","note":"约40多柜，暂无新旧柜分类"}]};
+
+let map, markers = [], mode = 'total';
+const fmt = n => n == null ? '—' : Number(n).toLocaleString();
+
+function init(){
+  map = L.map('map', { zoomControl: true }).setView([33.5, 114.5], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18,
+    attribution: '© OpenStreetMap' }).addTo(map);
+  draw();
+}
+
+function maxOf(key){ return Math.max(...DATA.markets.map(m => m[key] || 0)); }
+
+function draw(){
+  markers.forEach(m => map.removeLayer(m)); markers = [];
+  const key = mode === 'total' ? 'total' : (mode === 'new' ? 'newCtn' : 'oldCtn');
+  const mx = maxOf(key) || 1;
+
+  DATA.markets.forEach(m => {
+    const v = m[key];
+    const size = v == null ? 'small' : (v >= mx * 0.7 ? 'big' : '');
+    const label = v == null ? '无数据' : fmt(v) + ' 柜';
+    const html = `<div class="mk ${size}">${m.name}<b>${label}</b></div>`;
+    const icon = L.divIcon({ className:'', html, iconSize:[0,0], iconAnchor:[40, 20] });
+    const mk = L.marker([m.lat, m.lng], { icon }).addTo(map);
+    mk.bindPopup(
+      `<b>${m.name}</b><br>` +
+      `总开柜：<b>${fmt(m.total)}</b> 柜<br>` +
+      `新柜 ${fmt(m.newCtn)} · 旧柜 ${fmt(m.oldCtn)}<br>` +
+      (m.sell ? `昨日走货：${m.sell}` : '') +
+      (m.note ? `<br><span style="color:#9E9E9E">${m.note}</span>` : '')
+    );
+    markers.push(mk);
+  });
+}
+
+function drawChips(){
+  const opts = [['total','总开柜'],['newCtn','新柜'],['oldCtn','旧柜']];
+  document.getElementById('chips').innerHTML = opts.map(([k,label]) =>
+    `<span class="chip ${mode===k?'on':''}" data-k="${k}">${label}</span>`).join('');
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    mode = c.dataset.k; drawChips(); draw();
+  }));
+}
+
+function drawTable(){
+  document.querySelector('#tList tbody').innerHTML = DATA.markets.map(m => `<tr>
+    <td>${m.name}</td><td><b>${fmt(m.total)}</b></td><td>${fmt(m.newCtn)}</td>
+    <td>${fmt(m.oldCtn)}</td><td>${m.sell || '—'}</td></tr>`).join('');
+  const tot = DATA.markets.reduce((s, m) => s + (m.total || 0), 0);
+  document.querySelector('#tList tbody').innerHTML +=
+    `<tr style="background:#F1F8E9;font-weight:700"><td>合计</td><td>${tot}</td><td>—</td><td>—</td><td>—</td></tr>`;
+  document.getElementById('note').textContent = DATA.source || '';
+}
+
+init(); drawChips(); drawTable();
+</script>
+</body>
+</html>

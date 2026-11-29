@@ -70,6 +70,8 @@ tr.total-row td{border-bottom:none}
 .fee-section-header.collapsed .arrow{transform:rotate(-90deg)}
 .fee-section-body{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);overflow:hidden;transition:max-height .3s}
 .fee-section-body.collapsed{max-height:0!important;overflow:hidden}
+.grade-collapse{border:none;transition:max-height .3s}
+.grade-collapse.collapsed{max-height:0!important;overflow:hidden;padding-top:0!important;padding-bottom:0!important}
 
 /* Add row button */
 .btn{padding:8px 16px;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:4px}
@@ -98,7 +100,8 @@ tr.total-row td{border-bottom:none}
   #gradeTable,#thFeeTable,#cnFeeTable{width:100%;table-layout:fixed;border-collapse:collapse}
   table th,table td{padding:3px 2px;font-size:9px;line-height:1.25;white-space:nowrap}
   /* 汉字不拆：只在空格/括号处换行，避免出现单字孤行 */
-  table th{white-space:pre-line;word-break:keep-all;overflow-wrap:normal;hyphens:none}
+  table th{white-space:normal;word-break:keep-all;overflow-wrap:normal;hyphens:none;font-size:10px;text-align:center;line-height:1.25}
+  table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
   table td{word-break:keep-all;overflow-wrap:normal}
   table th span{font-size:8px!important}
   .t-input{width:100%!important;padding:3px 1px;font-size:10px!important;border-width:1px}
@@ -146,16 +149,28 @@ tr.total-row td{border-bottom:none}
 .fx-input-row input{flex:1;min-width:0;padding:14px 12px;border:2px solid var(--accent);border-radius:10px;font-size:26px;font-weight:700;text-align:center;outline:none;background:#fff;box-sizing:border-box}
 .fx-btn-primary{padding:0 16px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .fx-btn-primary:active{background:#2E7D32}
-.fx-meta{font-size:11px;color:var(--text-light);margin-top:8px;line-height:1.5}
 .fx-unit{font-weight:700;color:var(--text-light)}
 .fx-sep{margin:0 6px;color:var(--text-lighter)}
-.fx-status{font-size:11px;color:var(--text-lighter);margin-top:4px;min-height:15px}
 .fx-sources{padding:6px 0 0;background:#fff}
 .fx-src-head{display:none}
 .fx-btn-mini{padding:4px 10px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer}
-.fx-src-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 8px}
-#fxTable{width:100%;border-collapse:collapse;font-size:12px}
-#fxTable th{padding:6px 6px;font-size:11px;font-weight:700;color:var(--primary);background:transparent;border-bottom:1px solid #E8F5E9;white-space:nowrap}
+.fx-src-scroll{overflow:hidden;padding:0 8px}
+#fxTable{width:100%;max-width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+#fxTable td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fxTable col.c-box{width:30px}
+#fxTable col.c-src{width:46%}
+#fxTable th{text-align:center}
+#fxTable th:nth-child(2){text-align:left}
+#fxTable td:nth-child(n+3){text-align:center}
+#fxTable .fx-time{font-size:10px;color:#BDBDBD;white-space:nowrap;line-height:1.2}
+#fxTable th:first-child,#fxTable td:first-child{width:30px}
+#fxTable th{text-align:left}
+table th{text-align:center}
+table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
+#fxTable th:nth-child(2),#fxTable td:nth-child(2){text-align:left}
+#fxTable th:nth-child(n+3){text-align:right;padding-right:8px}
+#fxTable td:nth-child(n+3){text-align:right;padding-right:8px}
+#fxTable th{padding:6px 6px;font-size:11px;font-weight:700;color:var(--primary);background:transparent;border-bottom:1px solid #E8F5E9;white-space:normal;line-height:1.25}
 #fxTable td{padding:7px 6px;border-bottom:1px solid #F5F5F5;white-space:nowrap}
 #fxTable tr:last-child td{border-bottom:none}
 #fxTable .fx-use{padding:4px 9px;border:none;border-radius:10px;background:#F1F8E9;color:#9E9E9E;font-size:11px;font-weight:700;cursor:pointer}
@@ -201,6 +216,9 @@ tr.total-row td{border-bottom:none}
       <a href="./market.html" data-nav="market" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">📈 出口行情</a>
       <a href="./domestic.html" data-nav="domestic" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">🏬 国内行情</a>
       <a href="./longan.html" data-nav="longan" style="padding:8px 16px;border-radius:20px;background:#fff;color:#00695C;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #B2DFDB">🍈 龙眼行情</a>
+<a href="./route.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🗺️ 陆运路线</a>
+<a href="./brand.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏷️ 品牌行情</a>
+<a href="./markets.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏬 批发市场</a>
     </div>
   </div>
 
@@ -209,25 +227,19 @@ tr.total-row td{border-bottom:none}
   <div class="fx-top">
     <div class="fx-label" data-i18n="rateLabel">💱 汇率</div>
     <div class="fx-input-row">
-      <input type="number" id="exchangeRate" value="5" step="0.01" min="0.01" oninput="calc()">
+      <input type="number" id="exchangeRate" value="5.00" step="0.01" min="0.01" oninput="calc()">
       <button id="fxBtn" type="button" class="fx-btn-primary">取实时汇率</button>
     </div>
-    <div class="fx-meta">
-      <span class="fx-unit">THB → CNY</span>
-      <span class="fx-sep">·</span>
-      <span data-i18n="rateInfo">所有泰铢费用按此汇率折算为人民币</span>
-    </div>
-    <div id="fxStatus" class="fx-status"></div>
   </div>
 
   <div class="fx-sources">
     <div class="fx-src-scroll">
       <table id="fxTable">
         <thead><tr>
-          <th style="width:28px"></th>
-          <th style="text-align:left" data-i18n="fxSrc">来源</th>
-          <th data-i18n="fxBuy">买入</th>
-          <th data-i18n="fxSell">卖出</th>
+          <th style="width:30px"></th>
+          <th data-i18n="fxSrc" style="text-align:left">来源</th>
+          <th data-i18n="fxBuy">现汇买入</th>
+          <th data-i18n="fxSell">现汇卖出</th>
           <th data-i18n="fxTransfer">汇款买入</th>
           <th data-i18n="fxMid">中间价</th>
         </tr></thead>
@@ -242,11 +254,11 @@ tr.total-row td{border-bottom:none}
 
   <!-- LEFT: Grade Data -->
   <div class="card">
-    <div class="card-title" data-i18n="gradeTitle" style="justify-content:space-between">
-        <span>💰 <span id="gradeTitleText">果价</span></span>
-        <button id="extraToggle" class="btn btn-sm" style="background:#fff;color:var(--primary);border:1px solid var(--border)" aria-expanded="false">＋ 实际净重</button>
+    <div class="card-title fee-section-header" data-i18n="gradeTitle" onclick="toggleGradeSection(this)" style="justify-content:space-between">
+        <span><span class="arrow">▼</span> 💰 <span id="gradeTitleText">果价</span></span>
+        <button id="extraToggle" aria-expanded="false" style="flex:0 0 auto;padding:6px 12px;border:1.5px solid var(--primary);border-radius:16px;background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">▸ 展开实际净重</button>
       </div>
-    <div class="card-body" style="padding:12px">
+    <div class="card-body grade-collapse" style="padding:12px">
       <table id="gradeTable">
         <thead>
           <tr>
@@ -294,7 +306,7 @@ tr.total-row td{border-bottom:none}
         <div class="fee-section-body">
           <table id="thFeeTable">
             <thead>
-              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="unit">单价<br>(฿)</th><th data-i18n="amountTHB">金额<br>(฿)</th><th data-i18n="cny">折合<br>(¥)</th><th class="no-print"></th></tr>
+              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="unit">单价(฿)</th><th data-i18n="amountTHB">金额(฿)</th><th data-i18n="cny">折合(¥)</th><th class="no-print"></th></tr>
             </thead>
             <tbody id="thFeeBody"></tbody>
             <tfoot>
@@ -315,7 +327,7 @@ tr.total-row td{border-bottom:none}
         <div class="fee-section-body">
           <table id="cnFeeTable">
             <thead>
-              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="amountCNY">金额<br>(¥)</th><th class="no-print"></th></tr>
+              <tr><th data-i18n="feeItem">费用项目</th><th data-i18n="amountCNY">金额(¥)</th><th class="no-print"></th></tr>
             </thead>
             <tbody id="cnFeeBody"></tbody>
             <tfoot>
@@ -353,9 +365,9 @@ tr.total-row td{border-bottom:none}
 <script>
 // ============ Default Data ============
 const DEFAULT_GRADES = [
-  { name:'榴莲AB果', qty:0, wt:0, price:0, actualWt:0 },
-  { name:'榴莲C果', qty:0, wt:0, price:0, actualWt:0 },
-  { name:'榴莲D果', qty:0, wt:0, price:0, actualWt:0 }
+  { name:'AB', qty:0, wt:0, price:0, actualWt:0 },
+  { name:'C', qty:0, wt:0, price:0, actualWt:0 },
+  { name:'D', qty:0, wt:0, price:0, actualWt:0 }
 ];
 
 const DEFAULT_TH_FEES = [
@@ -604,10 +616,16 @@ function resetAll() {
   grades = JSON.parse(JSON.stringify(DEFAULT_GRADES));
   thFees = JSON.parse(JSON.stringify(DEFAULT_TH_FEES));
   cnFees = JSON.parse(JSON.stringify(DEFAULT_CN_FEES));
-  document.getElementById('exchangeRate').value = 5;
+  document.getElementById('exchangeRate').value = 5.00;
   renderGrades();
   renderFees('th');
   renderFees('cn');
+}
+
+function toggleGradeSection(el) {
+  el.classList.toggle('collapsed');
+  var body = el.nextElementSibling;
+  if (body) body.classList.toggle('collapsed');
 }
 
 function toggleSection(el) {
@@ -680,73 +698,73 @@ renderFees('cn');
     zh: {
       appTitle:'🍈 榴莲成本核算器', appSub:'Durian Cost Calculator',
       appDesc:'调整五大变量 · 自动计算各级别成本',
-      rateLabel:'💱 汇率', rateInfo:'所有泰铢费用按此汇率折算为人民币',
+      rateLabel:'💱 汇率 <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
       gradeTitle:'💰 果价', feeTitle:'',
       thFees:'🇹🇭 泰国段费用（泰铢 THB）', cnFees:'🇨🇳 中国段费用（人民币 CNY）',
       grade:'级别', qty:'件数', wt:'单件净重<br>(KG)', price:'收果价<br>(฿/KG)',
       totalWt:'总净重<br>(KG)', unitCost:'单件成本<br>(¥)', fruitPrice:'净果价<br>(¥/KG)',
       actualWt:'国内实际净重<br>(KG)', actualPrice:'实际净果价<br>(¥/KG)',
-      feeItem:'费用项目', unit:'单价<br>(฿)', amountTHB:'金额<br>(฿)', cny:'折合<br>(¥)', amountCNY:'金额<br>(¥)',
+      feeItem:'费用项目', unit:'单价(฿)', amountTHB:'金额(฿)', cny:'折合(¥)', amountCNY:'金额(¥)',
       sum:'合计', thSub:'泰国费用小计', cnSub:'中国费用小计',
       total:'费用总计', perKg:'每公斤摊销',
       print:'🖨️ 打印', csv:'📊 导出 CSV', reset:'🔄 重置为默认',
       addGrade:'＋ 添加级别', addFee:'＋ 添加',
       navCost:'🧮 成本核算器', navMarket:'📈 出口行情', navDomestic:'🏬 国内行情', navLongan:'🍈 龙眼行情',
-      gAB:'榴莲AB果', gC:'榴莲C果', gD:'榴莲D果', gNew:'新级别', fNew:'新项目',
+      gAB:'AB', gC:'C', gD:'D', gNew:'新级别', fNew:'新项目',
       breakdown:'泰国 ¥{a} + 中国 ¥{b} = ¥{c}'
     },
     th: {
       appTitle:'🍈 เครื่องคำนวณต้นทุนทุเรียน', appSub:'Durian Cost Calculator',
       appDesc:'ปรับตัวแปรหลัก 5 ตัว · คำนวณต้นทุนแต่ละเกรดอัตโนมัติ',
-      rateLabel:'💱 อัตราแลกเปลี่ยน', rateInfo:'ค่าใช้จ่ายในไทยทั้งหมดแปลงเป็นหยวนตามอัตรานี้',
+      rateLabel:'💱 อัตราแลกเปลี่ยน <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
       gradeTitle:'💰 ราคาผลไม้', feeTitle:'',
       thFees:'🇹🇭 ค่าใช้จ่ายช่วงไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายช่วงจีน (หยวน)',
-      grade:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้(฿/KG)',
+      grade:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้<br>(฿/KG)',
       totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาสุทธิ/กก.(¥/KG)',
       actualWt:'น้ำหนักจริงในจีน(KG)', actualPrice:'ราคาจริง(¥/KG)',
-      feeItem:'รายการ', unit:'ราคาต่อหน่วย<br>(฿)', amountTHB:'จำนวนเงิน<br>(฿)', cny:'แปลงเป็น<br>(¥)', amountCNY:'จำนวนเงิน<br>(¥)',
+      feeItem:'รายการ', unit:'ราคาต่อหน่วย(฿)', amountTHB:'จำนวนเงิน(฿)', cny:'แปลงเป็น(¥)', amountCNY:'จำนวนเงิน(¥)',
       sum:'รวม', thSub:'รวมค่าใช้จ่ายไทย', cnSub:'รวมค่าใช้จ่ายจีน',
       total:'รวมค่าใช้จ่ายทั้งหมด', perKg:'ค่าใช้จ่ายต่อกก.',
       print:'🖨️ พิมพ์', csv:'📊 ส่งออก CSV', reset:'🔄 รีเซ็ต',
       addGrade:'＋ เพิ่มเกรด', addFee:'＋ เพิ่ม',
       navCost:'🧮 คำนวณต้นทุน', navMarket:'📈 ส่งออก', navDomestic:'🏬 ในจีน', navLongan:'🍈 ลำไย',
-      gAB:'ทุเรียนAB', gC:'ทุเรียนC', gD:'ทุเรียนD', gNew:'เกรดใหม่', fNew:'รายการใหม่',
+      gAB:'AB', gC:'C', gD:'D', gNew:'เกรดใหม่', fNew:'รายการใหม่',
       breakdown:'ไทย ¥{a} + จีน ¥{b} = ¥{c}'
     },
     en: {
       appTitle:'🍈 Durian Cost Calculator', appSub:'Durian Cost Calculator',
       appDesc:'Adjust five key variables · Auto-calculate cost per grade',
-      rateLabel:'💱 Exchange rate', rateInfo:'All THB fees are converted to CNY at this rate',
+      rateLabel:'💱 Exchange rate <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
       gradeTitle:'💰 Fruit price', feeTitle:'',
       thFees:'🇹🇭 Thailand leg (THB)', cnFees:'🇨🇳 China leg (CNY)',
-      grade:'Grade', qty:'Qty', wt:'Net wt/box (KG)', price:'Fruit price (฿/KG)',
+      grade:'Grade', qty:'Qty', wt:'Net wt/box (KG)', price:'Fruit price<br>(฿/KG)',
       totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Net price (¥/KG)',
       actualWt:'Net wt in China (KG)', actualPrice:'Actual price (¥/KG)',
-      feeItem:'Item', unit:'Unit price<br>(฿)', amountTHB:'Amount<br>(฿)', cny:'In CNY<br>(¥)', amountCNY:'Amount<br>(¥)',
+      feeItem:'Item', unit:'Unit price(฿)', amountTHB:'Amount(฿)', cny:'In CNY(¥)', amountCNY:'Amount(¥)',
       sum:'Total', thSub:'Thailand subtotal', cnSub:'China subtotal',
       total:'Grand total', perKg:'Fee per kg',
       print:'🖨️ Print', csv:'📊 Export CSV', reset:'🔄 Reset',
       addGrade:'＋ Add grade', addFee:'＋ Add',
       navCost:'🧮 Calculator', navMarket:'📈 Export', navDomestic:'🏬 In China', navLongan:'🍈 Longan',
-      gAB:'Durian AB', gC:'Durian C', gD:'Durian D', gNew:'New grade', fNew:'New item',
+      gAB:'AB', gC:'C', gD:'D', gNew:'New grade', fNew:'New item',
       breakdown:'TH ¥{a} + CN ¥{b} = ¥{c}'
     },
     vi: {
       appTitle:'🍈 Máy tính chi phí sầu riêng', appSub:'Durian Cost Calculator',
       appDesc:'Điều chỉnh 5 biến chính · Tự động tính chi phí từng loại',
-      rateLabel:'💱 Tỷ giá', rateInfo:'Mọi chi phí THB được quy đổi sang CNY theo tỷ giá này',
+      rateLabel:'💱 Tỷ giá <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
       gradeTitle:'💰 Giá sầu riêng', feeTitle:'',
       thFees:'🇹🇭 Chi phí chặng Thái (THB)', cnFees:'🇨🇳 Chi phí chặng TQ (CNY)',
-      grade:'Loại', qty:'Số lượng', wt:'TL/kiện (KG)', price:'Giá thu mua (฿/KG)',
+      grade:'Loại', qty:'Số lượng', wt:'TL/kiện (KG)', price:'Giá thu mua<br>(฿/KG)',
       totalWt:'Tổng TL (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá ròng (¥/KG)',
       actualWt:'TL thực tế tại TQ (KG)', actualPrice:'Giá thực tế (¥/KG)',
-      feeItem:'Hạng mục', unit:'Đơn giá<br>(฿)', amountTHB:'Số tiền<br>(฿)', cny:'Quy đổi<br>(¥)', amountCNY:'Số tiền<br>(¥)',
+      feeItem:'Hạng mục', unit:'Đơn giá(฿)', amountTHB:'Số tiền(฿)', cny:'Quy đổi(¥)', amountCNY:'Số tiền(¥)',
       sum:'Tổng', thSub:'Tạm tính Thái Lan', cnSub:'Tạm tính Trung Quốc',
       total:'Tổng chi phí', perKg:'Chi phí mỗi kg',
       print:'🖨️ In', csv:'📊 Xuất CSV', reset:'🔄 Đặt lại',
       addGrade:'＋ Thêm loại', addFee:'＋ Thêm',
       navCost:'🧮 Máy tính', navMarket:'📈 Xuất khẩu', navDomestic:'🏬 Tại TQ', navLongan:'🍈 Nhãn',
-      gAB:'Sầu riêng AB', gC:'Sầu riêng C', gD:'Sầu riêng D', gNew:'Loại mới', fNew:'Hạng mục mới',
+      gAB:'AB', gC:'C', gD:'D', gNew:'Loại mới', fNew:'Hạng mục mới',
       breakdown:'Thái ¥{a} + Trung ¥{b} = ¥{c}'
     }
   };
@@ -768,10 +786,7 @@ renderFees('cn');
     ['增值税','ภาษีมูลค่าเพิ่ม','VAT','Thuế VAT'],
     ['服务费（暂估）','ค่าบริการ(ประมาณการ)','Service fee (est.)','Phí dịch vụ (tạm)']
   ];
-  var GRADES = [['榴莲AB果','ทุเรียนAB','Durian AB','Sầu riêng AB'],
-                ['榴莲C果','ทุเรียนC','Durian C','Sầu riêng C'],
-                ['榴莲D果','ทุเรียนD','Durian D','Sầu riêng D'],
-                ['新级别','เกรดใหม่','New grade','Loại mới']];
+  var GRADES = [['AB','AB','AB','AB'],['C','C','C','C'],['D','D','D','D'],['新级别','เกรดใหม่','New grade','Loại mới']];
   var LIDX = { zh:0, th:1, en:2, vi:3 };
 
   // 名称反查：知道当前是哪种语言的默认名，就换成目标语言
@@ -795,7 +810,7 @@ renderFees('cn');
     var t = T[lang] || T.zh;
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var k = el.getAttribute('data-i18n');
-      if (t[k] != null) { if (/<br\s*\/?>/.test(t[k])) el.innerHTML = t[k]; else el.textContent = t[k]; }
+      if (t[k] != null) { if (/<br\s*\/?>|<span|<b|<em/.test(t[k])) el.innerHTML = t[k]; else el.textContent = t[k]; }
     });
     // 导航链接
     var MAP = { cost: t.navCost, market: t.navMarket, domestic: t.navDomestic, longan: t.navLongan };
@@ -863,8 +878,8 @@ renderFees('cn');
   window.translateName = translate;
 
   // ---------- 级别表“实际净重”两列：默认隐藏，可展开 ----------
-  var EXTRA_TXT = { zh:'＋ 实际净重', th:'＋ น้ำหนักจริง', en:'＋ Actual wt', vi:'＋ TL thực tế' };
-  var EXTRA_TXT_ON = { zh:'－ 收起实际列', th:'－ ซ่อน', en:'－ Hide', vi:'－ Ẩn' };
+  var EXTRA_TXT = { zh:'▸ 展开实际净重', th:'▸ แสดงน้ำหนักจริง', en:'▸ Show actual wt', vi:'▸ Hiện TL thực tế' };
+  var EXTRA_TXT_ON = { zh:'▾ 收起实际净重', th:'▾ ซ่อน', en:'▾ Hide', vi:'▾ Ẩn' };
   var extraOpen = false;
   function setExtra(open) {
     extraOpen = open;
@@ -901,11 +916,10 @@ renderFees('cn');
 /* ============ 多来源汇率（只写汇率框，计算仍由页面原有 calc 负责） ============ */
 (function(){
   var ROWS = [
-    { id:'boc', name:{zh:'🇨🇳 中国银行（泰铢牌价）', th:'🇨🇳 ธนาคารจีน', en:'🇨🇳 Bank of China', vi:'🇨🇳 Ngân hàng TQ'} },
-    { id:'bot', name:{zh:'🇹🇭 泰国央行 · 商业银行报价', th:'🇹🇭 ธปท. · ราคาธนาคารพาณิชย์', en:'🇹🇭 Bank of Thailand (commercial banks)', vi:'🇹🇭 NHTW Thái (ngân hàng TM)'} },
-    { id:'market', name:{zh:'🇹🇭 泰国市场最近价', th:'🇹🇭 ราคาตลาดล่าสุด (ไทย)', en:'🇹🇭 Thailand market (latest)', vi:'🇹🇭 Giá thị trường Thái (mới nhất)'}, note:{zh:'工作日更新', en:'business days'} },
-    { id:'ecb', name:{zh:'🇪🇺 ECB 参考', th:'🇪🇺 ECB อ้างอิง', en:'🇪🇺 ECB reference', vi:'🇪🇺 ECB tham chiếu'} },
-    { id:'era', name:{zh:'🌐 exchangerate-api 综合', th:'🌐 exchangerate-api', en:'🌐 exchangerate-api', vi:'🌐 exchangerate-api'} }
+    { id:'boc', name:{zh:'🇨🇳 中国银行', th:'🇨🇳 ธนาคารจีน', en:'🇨🇳 Bank of China', vi:'🇨🇳 Ngân hàng TQ'} },
+    { id:'bot', name:{zh:'🇹🇭 泰国银行价', th:'🇹🇭 ราคาธนาคารไทย', en:'🇹🇭 Thai bank rate', vi:'🇹🇭 Giá ngân hàng Thái'},
+      },
+    { id:'ecb', name:{zh:'🇪🇺 ECB 参考', th:'🇪🇺 ECB อ้างอิง', en:'🇪🇺 ECB reference', vi:'🇪🇺 ECB tham chiếu'} }
   ];
   var TXT = {
     zh:{ fxSrcList:'来源对比', fxRefresh:'刷新', loading:'获取中…', use:'用这个','ok':'已填入 {r} THB','fail':'失败','needProxy':'需部署代理（见 README）',title:'汇率来源对比',refresh:'刷新全部',src:'来源',buy:'现汇买入',sell:'现汇卖出',transfer:'汇款买入',mid:'中间价',time:'更新时间',hint:'单位：1 CNY = ? THB（越大表示人民币越值钱）。人民币汇到泰国银行结汇，看“汇款买入”或“现汇卖出”；点“用这个”把汇率填进上方。'},
@@ -921,7 +935,6 @@ renderFees('cn');
     i.value = v;
     i.dispatchEvent(new Event('input',{bubbles:true}));
     i.dispatchEvent(new Event('change',{bubbles:true}));
-    var st = el('fxStatus'); if (st) st.textContent = T('ok').replace('{r}', v);
   }
   function r2(x){ return (Math.round(x*10000)/10000).toFixed(2); }
 
@@ -932,14 +945,6 @@ renderFees('cn');
       .then(function(d){
         if(!d.rate) throw 0;
         return {buy:1/d.rate, sell:1/d.rate, mid:1/d.rate, t:d.date, src:'ECB'};
-      });
-  }
-  function byEra(){
-    return fetch('https://open.er-api.com/v6/latest/THB',{cache:'no-store'})
-      .then(function(r){return r.json();})
-      .then(function(d){
-        var c=d.rates&&d.rates.CNY; if(!c) throw 0;
-        return {buy:1/c, sell:1/c, mid:1/c, t:(d.time_last_update_utc||'').slice(0,16), src:'exchangerate-api'};
       });
   }
   // 仓库内由 GitHub Actions 每小时更新的 fx.json（同源，无需代理）
@@ -978,38 +983,23 @@ renderFees('cn');
       });
     });
   }
+  function withTimeout(p, ms){
+    return new Promise(function(resolve, reject){
+      var t = setTimeout(function(){ reject(new Error('timeout')); }, ms);
+      p.then(function(v){ clearTimeout(t); resolve(v); }, function(e){ clearTimeout(t); reject(e); });
+    });
+  }
   function byBot(){
-    return fromFxJson('bot').then(function(v){
-      return { buy:v.buy, sell:v.sell, transfer:v.transfer, mid:v.transfer, t:'📅 ' + (v.date||''), src:'BOT' };
-    }).catch(function(){
-      return viaWorker().then(function(d){
-        if (!d.bot) throw 0;
-        return { buy:d.bot.buy, sell:d.bot.sell, transfer:d.bot.transfer, mid:d.bot.transfer, t:'📅 ' + (d.bot.date||''), src:'BOT' };
-      });
+    // 一条行 = 一个泰铢参考价：优先央行平均价(5s)，超时/失败就用市场最近价
+    var viaBot = fromFxJson('bot').then(function(v){
+      return { buy:v.buy, sell:v.sell, transfer:v.transfer, mid:v.transfer, t:v.date, src:'BOT' };
     });
-  }
-  function byEcb(){
-    return fetch('https://api.frankfurter.dev/v2/rate/THB/CNY',{cache:'no-store'})
-      .then(function(r){return r.json();})
-      .then(function(d){
-        if(!d.rate) throw 0;
-        return {buy:1/d.rate, sell:1/d.rate, mid:1/d.rate, t:d.date, src:'ECB'};
-      });
-  }
-  function byEra(){
-    return fetch('https://open.er-api.com/v6/latest/THB',{cache:'no-store'})
-      .then(function(r){return r.json();})
-      .then(function(d){
-        var c=d.rates&&d.rates.CNY; if(!c) throw 0;
-        return {buy:1/c, sell:1/c, mid:1/c, t:(d.time_last_update_utc||'').slice(0,16), src:'exchangerate-api'};
-      });
-  }
-  function byMarket(){
-    return fromFxJson('market').then(function(v){
-      return { buy:v.buy, sell:v.sell, mid:v.mid, t:v.date, src:'MARKET' };
+    var viaMarket = fromFxJson('market').then(function(v){
+      return { buy:v.buy, sell:v.sell, transfer:null, mid:v.mid, t:v.date, src:'MARKET' };
     });
+    return withTimeout(viaBot, 5000).catch(function(){ return viaMarket; });
   }
-  var FETCH = { boc: byBoc, bot: byBot, market: byMarket, ecb: byEcb, era: byEra };
+  var FETCH = { boc: byBoc, bot: byBot, ecb: byEcb };
 
   function renderCell(v, isMid){
     if (!v) return '<td style="text-align:center;color:#BDBDBD">—</td>';
@@ -1019,10 +1009,11 @@ renderFees('cn');
     var tb = document.querySelector('#fxTable tbody'); if (!tb) return;
     tb.innerHTML = ROWS.map(function(r){
       var nm = (r.name[L()] || r.name.zh);
+      var note = r.note ? (r.note[L()] || r.note.zh || '') : '';
       return '<tr data-row="' + r.id + '">' +
         '<td style="text-align:center"><span class="fx-box" data-use="' + r.id + '"></span></td>' +
-        '<td style="text-align:left"><div>' + nm + '</div><div class="fx-time" style="font-size:10px;color:#BDBDBD">' + T('loading') + '</div></td>' +
-        '<td colspan="3" style="text-align:center;color:#BDBDBD">…</td>' +
+        '<td style="text-align:left"><div>' + nm + '</div><div class="fx-time" style="font-size:10px;color:#BDBDBD">' + (note ? note + ' · ' : '') + T('loading') + '</div></td>' +
+        '<td class="fx-ph" colspan="4" style="text-align:center;color:#BDBDBD">…</td>' +
       '</tr>';
     }).join('');
     document.querySelectorAll('#fxCard [data-i18n]').forEach(function(x){
@@ -1036,7 +1027,18 @@ renderFees('cn');
     var b2 = el('fxBtn2'); if (b2) b2.textContent = T('fxRefresh');
   }
 
-  var selectedSrc = null;   // 当前选用的来源
+  // 日期统一格式，保证单行显示
+  function normDate(v){
+    if (!v) return '';
+    v = String(v).trim();
+    var m = v.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);      // 2026/11/29 或 2026-11-29
+    if (m) return m[1] + '-' + ('0'+m[2]).slice(-2) + '-' + ('0'+m[3]).slice(-2);
+    var d = new Date(v);                                                  // Sat, 28 Nov 2026
+    if (!isNaN(d)) return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+    return v;
+  }
+  var selectedSrc = 'boc';   // 默认选用中国银行
+  var firstFill = true;      // 首次填充时把汇率自动写进输入框
   function fill(rr, res){
     var tr = document.querySelector('#fxTable tr[data-row="' + rr.id + '"]'); if (!tr) return;
     var nameTd = tr.querySelectorAll('td')[1];
@@ -1045,13 +1047,18 @@ renderFees('cn');
     var tds = tr.querySelectorAll('td');
     if (!res) {
       var why = T('fail');
-      tds[2].innerHTML = '<span style="color:' + (((rr.id==='boc'||rr.id==='bot') && !FX_WORKER && !FX_JSON)?'#FF6F00':'#C62828') + '">' + why + '</span>';
-      tds[2].setAttribute('colspan', '3');
+      var ph2 = tr.querySelector('.fx-ph');
+      if (ph2) {
+        ph2.innerHTML = '<span style="color:#C62828">' + why + '</span>';
+        ph2.setAttribute('colspan', '4');
+      }
       if (box) { box.classList.remove('on'); box.style.pointerEvents = 'none'; box.style.opacity = '.3'; }
       return;
     }
-    tds[2].outerHTML = renderCell(res.buy) + renderCell(res.sell) + renderCell(res.transfer || null) + renderCell(res.mid, true);
-    if (timeEl) timeEl.textContent = res.t || '';
+    // 占位格 colspan=4 → 拆成 4 个独立单元格
+    var ph = tr.querySelector('.fx-ph');
+    if (ph) ph.outerHTML = renderCell(res.buy) + renderCell(res.sell) + renderCell(res.transfer || null) + renderCell(res.mid, true);
+    if (timeEl) timeEl.textContent = normDate(res.t);
     if (box) {
       box.style.opacity = '1'; box.style.pointerEvents = 'auto';
       box.onclick = function(){
@@ -1059,7 +1066,11 @@ renderFees('cn');
         setRate(r2(res.mid));                 // 填入上方汇率框
         document.querySelectorAll('#fxTable .fx-box').forEach(function(b){ b.classList.toggle('on', b === box); });
       };
-      if (selectedSrc === rr.id) box.classList.add('on');
+      if (selectedSrc === rr.id) {
+        box.classList.add('on');
+        // 默认来源取到数后，直接把汇率填进上方输入框（保留两位小数）
+
+      }
     }
   }
 
@@ -1078,7 +1089,24 @@ renderFees('cn');
     if (e.target && (e.target.id === 'fxBtn' || e.target.id === 'fxBtn2')) refreshAll();
   });
   window.addEventListener('langchange', function(){ refreshAll(); });
+  // 首屏：取到中行价后自动写入汇率框（两位小数）
+  function autoFillRate(attempt) {
+    attempt = attempt || 0;
+    var key = selectedSrc;
+    fromFxJson(key === 'boc' ? 'boc' : key).then(function (v) {
+      if (!v || !v.mid) throw 0;
+      setRate(r2(v.mid));
+    }).catch(function () {
+      if (attempt < 6) setTimeout(function () { autoFillRate(attempt + 1); }, 800);
+    });
+  }
   refreshAll();
+  setTimeout(function () { autoFillRate(0); }, 300);
+  // 格式化初始值（保证两位小数）
+  setTimeout(function () {
+    var inp = el('exchangeRate');
+    if (inp && inp.value && !isNaN(parseFloat(inp.value))) inp.value = parseFloat(inp.value).toFixed(2);
+  }, 1200);
 })();
 </script>
 
@@ -1121,6 +1149,6 @@ renderFees('cn');
   paint();
 })();
 </script>
-<script src="./wizard.js?v=25"></script>
+<script src="./wizard.js?v=41"></script>
 </body>
 </html>

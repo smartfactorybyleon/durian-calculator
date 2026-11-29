@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>嘉兴榴莲行情 · 品牌与品种</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#1B5E20;--primary-light:#4CAF50;--primary-lighter:#E8F5E9;--primary-lightest:#F1F8E9;--accent:#FF6F00;--border:#C8E6C9;--bg:#F5F5F5}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:#212121;padding:12px;font-size:14px;line-height:1.5}
+h1{font-size:19px;color:var(--primary);margin-bottom:2px}
+.sub{font-size:12px;color:#757575;margin-bottom:12px}
+.card{background:#fff;border-radius:12px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.08);overflow:hidden}
+.card h2{background:var(--primary-lighter);padding:10px 14px;font-size:14px;color:var(--primary);border-bottom:2px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.card h2 span{font-size:11px;font-weight:400;color:#757575}
+.body{padding:10px 12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 5px;border-bottom:1px solid #F0F0F0;text-align:right;white-space:nowrap}
+th{color:var(--primary);font-weight:700;background:var(--primary-lightest);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+td.price{font-weight:700;color:var(--accent)}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;background:#E8F5E9;color:#2E7D32;margin-left:4px}
+.tag.th{background:#FFF3E0;color:#E65100}
+.tag.vn{background:#E3F2FD;color:#1565C0}
+.note{font-size:11px;color:#9E9E9E;padding:8px 12px 12px;line-height:1.5}
+.rank{font-weight:700;color:var(--primary);font-size:11px}
+@media(max-width:900px){table{font-size:11px}th,td{padding:6px 3px}}
+</style>
+</head>
+<body>
+
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+  <a href="./" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🧮 成本核算器</a>
+  <a href="./market.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">📈 出口行情</a>
+  <a href="./domestic.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏬 国内行情</a>
+  <a href="./longan.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🍈 龙眼行情</a>
+  <a href="./route.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🗺️ 陆运路线</a>
+  <a href="./brand.html" style="padding:8px 14px;border-radius:20px;background:var(--primary);color:#fff;text-decoration:none;font-size:12px;font-weight:700">🏷️ 品牌行情</a>
+<a href="./markets.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏬 批发市场</a>
+</div>
+
+<h1>🍈 嘉兴市场 · 榴莲品种与品牌行情</h1>
+<div class="sub" id="sub">数据：生鲜传奇 · 嘉兴水果市场行情参考</div>
+
+<div class="card">
+  <h2>一、品种行情（按箱规） <span id="d1"></span></h2>
+  <div class="body" style="overflow-x:auto">
+    <table id="tVar">
+      <thead><tr><th>品种</th><th>箱规</th><th>等级</th><th>价格(元/箱)</th><th>新柜</th><th>旧柜</th><th>在售</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="note">价格为区间；新柜/旧柜为开柜数，一般货未单列柜数。</div>
+</div>
+
+<div class="card">
+  <h2>二、品牌价格榜 <span id="d2"></span></h2>
+  <div class="body" style="overflow-x:auto">
+    <table id="tBrand">
+      <thead><tr><th>排名</th><th>品牌</th><th>品种</th><th>等级</th><th>规格</th><th>元/箱</th><th>元/斤</th><th>备注</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="note">样例中的品牌名为占位，等你提供真实品牌名后替换。</div>
+</div>
+
+<div class="card">
+  <h2>三、按品种统计品牌溢价</h2>
+  <div class="body" id="statistic"></div>
+</div>
+
+<script>
+const DATA = {"date":"2025-11-29","market":"嘉兴海广兴市场","source":"果界头条 · 华东一级市场每日行情","varieties":[{"name":"越南金枕","unit":"18斤","grades":[{"grade":"品牌报价","price":[480,520],"newCtn":null,"oldCtn":null,"total":null}]},{"name":"越南金枕","unit":"16-17斤","grades":[{"grade":"品牌报价","price":[420,430],"newCtn":null,"oldCtn":null,"total":null}]},{"name":"越南金枕","unit":"18斤","grades":[{"grade":"低价品牌","price":[260,310],"newCtn":null,"oldCtn":null,"total":null}]},{"name":"越南干尧","unit":"15-16斤","grades":[{"grade":"品牌报价","price":[230,250],"newCtn":null,"oldCtn":null,"total":null}]}],"brands":[{"brand":"火之贤","variety":"金枕","country":"越南","unit":"16斤","price":480,"perCatty":30.0,"isNew":false,"note":""},{"brand":"榴老板","variety":"金枕","country":"越南","unit":"16斤","price":480,"perCatty":30.0,"isNew":false,"note":""},{"brand":"泰一号","variety":"金枕","country":"越南","unit":"18斤","price":520,"perCatty":28.89,"isNew":true,"note":"新柜"},{"brand":"火山","variety":"金枕","country":"越南","unit":"15斤","price":420,"perCatty":28.0,"isNew":false,"note":""},{"brand":"忠联","variety":"金枕","country":"越南","unit":"15斤","price":420,"perCatty":28.0,"isNew":false,"note":""},{"brand":"鲜香园","variety":"金枕","country":"越南","unit":"16斤","price":430,"perCatty":26.88,"isNew":false,"note":""},{"brand":"匡西乾","variety":"金枕","country":"越南","unit":"18斤","price":480,"perCatty":26.67,"isNew":false,"note":""},{"brand":"文姐","variety":"金枕","country":"越南","unit":"16斤","price":420,"perCatty":26.25,"isNew":false,"note":""},{"brand":"金巴赫","variety":"金枕","country":"越南","unit":"16斤","price":420,"perCatty":26.25,"isNew":false,"note":""},{"brand":"火之圣","variety":"金枕","country":"越南","unit":"17斤","price":430,"perCatty":25.29,"isNew":false,"note":""},{"brand":"金龙","variety":"金枕","country":"越南","unit":"18斤","price":430,"perCatty":23.89,"isNew":false,"note":""},{"brand":"众福","variety":"金枕","country":"越南","unit":"18斤","price":430,"perCatty":23.89,"isNew":true,"note":"新柜"},{"brand":"榴尊","variety":"金枕","country":"越南","unit":"18斤","price":310,"perCatty":17.22,"isNew":false,"note":""},{"brand":"玺贵榴","variety":"金枕","country":"越南","unit":"18斤","price":300,"perCatty":16.67,"isNew":true,"note":"新柜"},{"brand":"金焰榴王","variety":"金枕","country":"越南","unit":"18斤","price":300,"perCatty":16.67,"isNew":false,"note":""},{"brand":"兴盛","variety":"干尧","country":"越南","unit":"15斤","price":250,"perCatty":16.67,"isNew":true,"note":"新柜"},{"brand":"铭泽","variety":"金枕","country":"越南","unit":"16斤","price":260,"perCatty":16.25,"isNew":false,"note":""},{"brand":"鲸","variety":"干尧","country":"越南","unit":"15斤","price":240,"perCatty":16.0,"isNew":true,"note":"新柜"},{"brand":"俄皇","variety":"干尧","country":"越南","unit":"16斤","price":250,"perCatty":15.62,"isNew":false,"note":""},{"brand":"春禾","variety":"干尧","country":"越南","unit":"16斤","price":250,"perCatty":15.62,"isNew":false,"note":""},{"brand":"千顺","variety":"干尧","country":"越南","unit":"15斤","price":230,"perCatty":15.33,"isNew":true,"note":"新柜"},{"brand":"梓鸿","variety":"干尧","country":"越南","unit":"15斤","price":230,"perCatty":15.33,"isNew":false,"note":""},{"brand":"精选","variety":"干尧","country":"越南","unit":"15斤","price":230,"perCatty":15.33,"isNew":false,"note":""},{"brand":"御兔","variety":"干尧","country":"越南","unit":"16斤","price":240,"perCatty":15.0,"isNew":false,"note":""},{"brand":"大黄蜂","variety":"干尧","country":"越南","unit":"16斤","price":230,"perCatty":14.38,"isNew":true,"note":"新柜"}]};
+
+function fmtRange(a, b) { return a === b ? a : a + '–' + b; }
+
+function renderVarieties() {
+  const tb = document.querySelector('#tVar tbody');
+  tb.innerHTML = DATA.varieties.map(v => {
+    const cls = v.name.indexOf('泰国') >= 0 ? 'th' : 'vn';
+    return v.grades.map((g, i) => `<tr>
+      <td>${i === 0 ? v.name : ''}${i === 0 ? `<span class="tag ${cls}">${cls === 'th' ? '泰' : '越'}</span>` : ''}</td>
+      <td>${i === 0 ? v.unit : ''}</td>
+      <td>${g.grade}</td>
+      <td class="price">${fmtRange(g.price[0], g.price[1])}</td>
+      <td>${g.newCtn ?? '—'}</td>
+      <td>${g.oldCtn ?? '—'}</td>
+      <td>${g.total ?? '—'}</td>
+    </tr>`).join('');
+  }).join('');
+  document.getElementById('d1').textContent = DATA.date + ' · ' + DATA.market;
+}
+
+function renderBrands() {
+  const rows = [...DATA.brands].sort((a, b) => b.price - a.price);
+  const tb = document.querySelector('#tBrand tbody');
+  const max = rows[0] ? rows[0].price : 1;
+  tb.innerHTML = rows.map((b, i) => `<tr>
+    <td class="rank">${i + 1}</td>
+    <td>${b.brand}</td>
+    <td>${b.variety}</td>
+    <td>${b.grade}</td>
+    <td>${b.unit}</td>
+    <td class="price">${b.price}</td>
+    <td style="color:#E65100">${b.perCatty != null ? b.perCatty.toFixed(2) : '—'}</td>
+    <td style="text-align:left;color:#757575">${b.note || ''}</td>
+  </tr>`).join('');
+  document.getElementById('d2').textContent = '按价格从高到低';
+}
+
+function renderStatistic() {
+  const by = {};
+  DATA.brands.forEach(b => {
+    const k = b.variety + ' · ' + b.unit;
+    (by[k] = by[k] || []).push(b.price);
+  });
+  const box = document.getElementById('statistic');
+  box.innerHTML = Object.keys(by).map(k => {
+    const arr = by[k].sort((a, b) => b - a);
+    const hi = arr[0], lo = arr[arr.length - 1];
+    const avg = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+    return `<div style="padding:6px 0;border-bottom:1px solid #F0F0F0">
+      <div style="font-weight:700;color:var(--primary);font-size:13px">${k}　(${arr.length} 个品牌)</div>
+      <div style="font-size:12px;color:#616161">最高 <b style="color:#FF6F00">${hi}</b> · 最低 ${lo} · 均价 ${avg} · 价差 <b>${hi - lo}</b> 元/箱</div>
+    </div>`;
+  }).join('');
+}
+
+renderVarieties();
+renderBrands();
+renderStatistic();
+</script>
+</body>
+</html>

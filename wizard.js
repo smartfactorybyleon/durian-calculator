@@ -35,14 +35,15 @@
   var CSS = [
     '.wz-pop{position:fixed;left:10px;top:10px;z-index:2147483000;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.30);width:300px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:12px;font-size:14px;display:none}',
     '.wz-pop.on{display:block}',
-    '.wz-arrow{position:absolute;width:16px;height:16px;background:#fff;box-shadow:-3px -3px 6px rgba(0,0,0,.06);transform:rotate(45deg)}',
+    '.wz-arrow{position:absolute;width:16px;height:16px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.08);transform:rotate(45deg);pointer-events:none;z-index:1}',
     '.wz-arrow.left{left:-7px;top:22px}',
     '.wz-arrow.right{right:-7px;top:22px}',
-    '.wz-arrow.top{bottom:-7px;left:22px}',
+    '.wz-arrow.up{top:-8px}',
+    '.wz-arrow.down{bottom:-8px}',
     '.wz-hd{display:flex;align-items:center;gap:6px;margin-bottom:6px}',
     '.wz-back{width:26px;height:26px;border-radius:50%;border:1px solid #C8E6C9;background:#F1F8E9;color:#1B5E20;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto}',
     '.wz-back:disabled{opacity:.3;cursor:default}',
-    '.wz-t{font-size:14px;font-weight:700;color:#1B5E20;flex:1;line-height:1.25}',
+    '.wz-t{font-size:14px;font-weight:700;color:#1B5E20;flex:1;line-height:1.3;white-space:normal;overflow-wrap:anywhere;padding-top:2px}',
     '.wz-x{width:26px;height:26px;border-radius:50%;border:1px solid #EEEEEE;background:#FAFAFA;color:#757575;font-size:13px;line-height:1;cursor:pointer;flex:0 0 auto}',
     '.wz-sub{font-size:11px;color:#9E9E9E;margin-bottom:8px;padding-left:2px}',
     '.wz-opts{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}',
@@ -85,13 +86,35 @@
     }
     return 'cnAmount';
   }
+  // 项目名：级别名 / 费用项目名；并带上所属分组（果价 / 泰国段费用 / 中国段费用）
+  var SECTION = {
+    zh: { grade:'果价', th:'泰国段费用', cn:'中国段费用' },
+    th: { grade:'ราคาผลไม้', th:'ค่าใช้จ่ายช่วงไทย', cn:'ค่าใช้จ่ายช่วงจีน' },
+    en: { grade:'Fruit price', th:'Thailand leg', cn:'China leg' },
+    vi: { grade:'Giá sầu riêng', th:'Chi phí chặng Thái', cn:'Chi phí chặng TQ' }
+  };
+  function groupOf(inp) {
+    if (inp.id === 'exchangeRate') return '';
+    var tr = inp.closest ? inp.closest('tr') : null;
+    if (!tr || !tr.parentElement) return '';
+    var id = tr.parentElement.id;
+    if (id === 'gradeBody') return 'grade';
+    if (id === 'thFeeBody') return 'th';
+    if (id === 'cnFeeBody') return 'cn';
+    return '';
+  }
   function rowLabel(inp) {
     var tr = inp.closest ? inp.closest('tr') : null;
     if (!tr) return '';
-    var nm = tr.querySelector('input.name') || tr.querySelector('input[style*="text-align:left"]');
-    var out = nm && nm.value ? nm.value : '';
-    var auto = tr.querySelector('input[readonly]');
-    return out;
+    // 名称现在是只读文本（.fee-name），级别名仍是 input.name
+    var feeEl = tr.querySelector('.fee-name');
+    var nm = tr.querySelector('input.name');
+    var item = feeEl ? feeEl.textContent.trim() : (nm && nm.value ? nm.value.trim() : '');
+    var g = groupOf(inp);
+    if (!g) return item;
+    var gl = (SECTION[lang()] || SECTION.zh)[g] || '';
+    if (!item) return gl;
+    return gl + '-' + item;
   }
 
   // ---- 收集可填格子（按页面阅读顺序） ----
@@ -103,7 +126,8 @@
       // 只收集可编辑的：qty / wt / price / actual-wt / name
       ['qty', 'wt', 'price', 'actual-wt'].forEach(function (c) {
         var i = tr.querySelector('input.' + c);
-        if (i && !i.readOnly) list.push(i);
+        // 折叠的其他列（如“实际净重”）不可见，不参与巡游
+        if (i && !i.readOnly && i.offsetParent !== null) list.push(i);
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('#thFeeBody tr, #cnFeeBody tr'), function (tr) {
@@ -133,6 +157,7 @@
     pop.querySelector('.wz-ok').addEventListener('click', confirmValue);
     pop.querySelector('.wz-skip').addEventListener('click', skip);
     pop.querySelector('.wz-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmValue(); });
+    pop.querySelector('.wz-in').addEventListener('focus', function () { setTimeout(function(){ if (cur) place(cur.input); }, 350); });
   }
 
   function markFocus(input) {
@@ -143,22 +168,58 @@
     }
   }
 
-  // 定位：箭头自动选择左右（右侧空间不足则放左边）
+  // 定位：优先在输入框"下方"，箭头朝上指；空间不足则翻到上方
+  function viewport() {
+    var vv = window.visualViewport;
+    return vv ? { top: vv.offsetTop, left: vv.offsetLeft, w: vv.width, h: vv.height }
+              : { top: 0, left: 0, w: window.innerWidth, h: window.innerHeight };
+  }
   function place(inp) {
     var r = inp.getBoundingClientRect();
-    var pw = 300, ph = 190;
+    var vp = viewport();
+    var pw = Math.min(300, vp.w - 16);
+    var ph = pop.offsetHeight || 230;
+    var gap = 14;
     var arrow = pop.querySelector('.wz-arrow');
-    var roomRight = window.innerWidth - r.right;
-    var left, arrowSide;
-    if (roomRight >= pw + 20 || r.left < pw + 20) { left = r.right + 12; arrowSide = 'left'; }
-    else { left = r.left - pw - 12; arrowSide = 'right'; }
-    left = Math.max(8, Math.min(left, window.innerWidth - pw - 8));
-    var top = r.top + r.height / 2 - 34;
-    top = Math.max(8, Math.min(top, window.innerHeight - ph - 8));
+
+    // 水平：让箭头对准输入框
+    var inputCenterX = r.left + r.width / 2;
+    var left = inputCenterX - 30;                         // 箭头默认在距左 30px 处
+    left = Math.max(vp.left + 8, Math.min(left, vp.left + vp.w - pw - 8));
+
+    // 垂直：优先下方
+    var spaceBelow = (vp.top + vp.h) - r.bottom;
+    var spaceAbove = r.top - vp.top;
+    var top, arrowClass;
+    if (spaceBelow >= ph + gap + 4) {
+      top = r.bottom + gap; arrowClass = 'up';            // 弹窗在下方，箭头朝上
+    } else if (spaceAbove >= ph + gap + 4) {
+      top = r.top - ph - gap; arrowClass = 'down';        // 弹窗在上方，箭头朝下
+    } else {
+      // 两边都不够（键盘弹起时常见）：放在可视区中间靠下，箭头朝上
+      top = vp.top + vp.h - ph - 8;
+      if (top < r.bottom + 4) top = Math.max(vp.top + 4, r.top - ph - gap);
+      arrowClass = 'up';
+    }
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
-    arrow.className = 'wz-arrow ' + arrowSide;
-    arrow.style.top = Math.max(10, Math.min(r.top + r.height / 2 - top - 8, 140)) + 'px';
+
+    // 箭头：贴在弹窗靠输入框那一侧，并尽量对准输入框中心
+    var side = (inputCenterX < vp.left + vp.w / 2) ? 'left' : 'right';
+    arrow.className = 'wz-arrow ' + arrowClass + ' ' + side;
+    var ax = inputCenterX - left - 8;
+    ax = Math.max(16, Math.min(ax, pw - 34));   // 留出边距，避免箭头压到左右按钮
+    arrow.style.left = ax + 'px';
+    arrow.style.right = 'auto';
+  }
+
+  // 键盘弹起/旋转时重新定位
+  ['resize', 'scroll'].forEach(function (ev) {
+    window.addEventListener(ev, function () { if (cur) place(cur.input); }, { passive: true });
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () { if (cur) place(cur.input); });
+    window.visualViewport.addEventListener('scroll', function () { if (cur) place(cur.input); });
   }
 
   function show(input) {
@@ -170,8 +231,9 @@
     var item = rowLabel(input);          // 例如：打包费 / 榴莲AB果 / 代办费
     var fieldName = txt(p.title);        // 例如：费用单价 / 件数 / 收果价
     var head = item ? (item + ' - ' + fieldName) : fieldName;
-    pop.querySelector('.wz-t').textContent = head + (p.unit ? '（' + p.unit + '）' : '');
-    pop.querySelector('.wz-sub').textContent = u.tip;
+    pop.querySelector('.wz-t').textContent = head;
+    var hint = [p.unit || '', item && item !== head ? item : '', u.tip].filter(Boolean).join(' · ');
+    pop.querySelector('.wz-sub').textContent = hint;
     pop.querySelector('.wz-back').disabled = history.length === 0;
     var box = pop.querySelector('.wz-opts'); box.innerHTML = '';
     p.opts.forEach(function (v) {
@@ -183,6 +245,7 @@
     });
     var sin = pop.querySelector('.wz-in');
     sin.value = (input.value && input.value !== '0') ? input.value : '';
+    sin.blur && sin.blur();      // 不主动弹键盘，用户点输入框再弹
     pop.querySelector('.wz-ok').textContent = u.ok;
     pop.querySelector('.wz-skip').textContent = u.skip;
     markFocus(input);
@@ -241,6 +304,7 @@
       inp.__wzBound = true;
       inp.style.cursor = 'pointer';
       inp.addEventListener('focus', function (e) {
+        if (inp.offsetParent === null) return;      // 已折叠的列不弹窗
         if (cur && cur.input === inp) return;
         if (cur) history.push(cur.input);
         if (pendingFirst === inp) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
@@ -268,6 +332,15 @@
 
   // 语言切换后重画当前弹窗
   window.addEventListener('langchange', function () { if (cur) show(cur.input); });
+  // 折叠列展开/收起后，若当前停在隐藏格子上则自动跳过
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'extraToggle') {
+      setTimeout(function () {
+        if (cur && cur.input && cur.input.offsetParent === null) next();
+      }, 60);
+    }
+  });
+
   window.wizard = {
     open: function (i) { var l = collect(); if (l.length) show(l[i || 0]); },
     close: function () { if (cur && cur.input) cur.input.classList.remove('wz-focus'); pop && pop.classList.remove('on'); cur = null; },
