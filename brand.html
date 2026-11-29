@@ -6,41 +6,56 @@
 <title>嘉兴榴莲行情 · 品牌与品种</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#1B5E20;--primary-light:#4CAF50;--primary-lighter:#E8F5E9;--primary-lightest:#F1F8E9;--accent:#FF6F00;--border:#C8E6C9;--bg:#F5F5F5}
-body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:#212121;padding:12px;font-size:14px;line-height:1.5}
+:root{--primary:#0F4C81;--primary-light:#1F6FA8;--primary-lighter:#EAF1F7;--primary-lightest:#F4F8FB;
+  --accent:#B3261E;--accent-light:#FBEDEC;--danger:#B3261E;
+  --text:#1A1A1A;--text-light:#6B6B6B;--text-lighter:#9A9A96;
+  --border:#D8DBD6;--bg:#F7F7F4;--white:#FFFFFF;
+  --shadow:none;--shadow-lg:none;
+  --radius:2px;--radius-sm:2px;
+body{font-variant-numeric:tabular-nums;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg);color:#212121;padding:12px;font-size:14px;line-height:1.5}
 h1{font-size:19px;color:var(--primary);margin-bottom:2px}
 .sub{font-size:12px;color:#757575;margin-bottom:12px}
-.card{background:#fff;border-radius:12px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.08);overflow:hidden}
+.card{background:#fff;border-radius:2px;margin-bottom:12px;border:1px solid #E4E7E2;overflow:hidden}
 .card h2{background:var(--primary-lighter);padding:10px 14px;font-size:14px;color:var(--primary);border-bottom:2px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .card h2 span{font-size:11px;font-weight:400;color:#757575}
 .body{padding:10px 12px}
 table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{padding:7px 5px;border-bottom:1px solid #F0F0F0;text-align:right;white-space:nowrap}
+th,td{padding:7px 5px;border-bottom:1px solid #E9EBE7;text-align:right;white-space:nowrap}
 th{color:var(--primary);font-weight:700;background:var(--primary-lightest);position:sticky;top:0}
 th:first-child,td:first-child{text-align:left}
 td.price{font-weight:700;color:var(--accent)}
 tr:last-child td{border-bottom:none}
-.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;background:#E8F5E9;color:#2E7D32;margin-left:4px}
-.tag.th{background:#FFF3E0;color:#E65100}
+.tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:2px;background:#EAF1F7;color:#0F4C81;margin-left:4px}
+.tag.th{background:#FBEDEC;color:#8E1B16}
 .tag.vn{background:#E3F2FD;color:#1565C0}
-.note{font-size:11px;color:#9E9E9E;padding:8px 12px 12px;line-height:1.5}
+.note{font-size:11px;color:#9A9A96;padding:8px 12px 12px;line-height:1.5}
 .rank{font-weight:700;color:var(--primary);font-size:11px}
 @media(max-width:900px){table{font-size:11px}th,td{padding:6px 3px}}
+
+/* 键盘可达性：统一可见焦点 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid #0F4C81;outline-offset:2px;
+}
+/* 尊重系统的减少动效偏好 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
 </style>
 </head>
 <body>
 
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-  <a href="./" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🧮 成本核算器</a>
-  <a href="./market.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">📈 出口行情</a>
-  <a href="./domestic.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏬 国内行情</a>
-  <a href="./longan.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🍈 龙眼行情</a>
-  <a href="./route.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🗺️ 陆运路线</a>
-  <a href="./brand.html" style="padding:8px 14px;border-radius:20px;background:var(--primary);color:#fff;text-decoration:none;font-size:12px;font-weight:700">🏷️ 品牌行情</a>
-<a href="./markets.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏬 批发市场</a>
+  <a href="./" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">成本核算器</a>
+  <a href="./market.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">出口行情</a>
+  <a href="./domestic.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">国内行情</a>
+  <a href="./longan.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">龙眼行情</a>
+  <a href="./route.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">陆运路线</a>
+  <a href="./brand.html" style="padding:8px 14px;border-radius:2px;background:var(--primary);color:#fff;text-decoration:none;font-size:12px;font-weight:700">品牌行情</a>
+<a href="./markets.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">批发市场</a>
 </div>
 
-<h1>🍈 嘉兴市场 · 榴莲品种与品牌行情</h1>
+<h1>嘉兴市场 · 榴莲品种与品牌行情</h1>
 <div class="sub" id="sub">数据：生鲜传奇 · 嘉兴水果市场行情参考</div>
 
 <div class="card">
@@ -103,7 +118,7 @@ function renderBrands() {
     <td>${b.grade}</td>
     <td>${b.unit}</td>
     <td class="price">${b.price}</td>
-    <td style="color:#E65100">${b.perCatty != null ? b.perCatty.toFixed(2) : '—'}</td>
+    <td style="color:#8E1B16">${b.perCatty != null ? b.perCatty.toFixed(2) : '—'}</td>
     <td style="text-align:left;color:#757575">${b.note || ''}</td>
   </tr>`).join('');
   document.getElementById('d2').textContent = '按价格从高到低';
@@ -120,9 +135,9 @@ function renderStatistic() {
     const arr = by[k].sort((a, b) => b - a);
     const hi = arr[0], lo = arr[arr.length - 1];
     const avg = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
-    return `<div style="padding:6px 0;border-bottom:1px solid #F0F0F0">
+    return `<div style="padding:6px 0;border-bottom:1px solid #E9EBE7">
       <div style="font-weight:700;color:var(--primary);font-size:13px">${k}　(${arr.length} 个品牌)</div>
-      <div style="font-size:12px;color:#616161">最高 <b style="color:#FF6F00">${hi}</b> · 最低 ${lo} · 均价 ${avg} · 价差 <b>${hi - lo}</b> 元/箱</div>
+      <div style="font-size:12px;color:#616161">最高 <b style="color:#B3261E">${hi}</b> · 最低 ${lo} · 均价 ${avg} · 价差 <b>${hi - lo}</b> 元/箱</div>
     </div>`;
   }).join('');
 }

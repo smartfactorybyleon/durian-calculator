@@ -1,0 +1,35 @@
+{
+  "_comment": "处方：无阴影、2px 圆角、无渐变、中文优先字体、数字等宽",
+  "radius": {
+    "policy": "scale",
+    "scale": [
+      0,
+      2
+    ]
+  },
+  "shadow": {
+    "policy": "none"
+  },
+  "gradients": {
+    "allow": false
+  },
+  "glass": {
+    "allow": false
+  },
+  "fonts": {
+    "display": [
+      "Noto Sans SC",
+      "PingFang SC",
+      "Microsoft YaHei"
+    ]
+  },
+  "motion": {
+    "respectReduced": true
+  },
+  "icons": {
+    "emoji": false
+  },
+  "thresholds": {
+    "maxScore": 24
+  }
+}

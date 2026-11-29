@@ -6,13 +6,17 @@
 <title>国内销售行情 · 陆运通关</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#1B5E20;--primary-light:#4CAF50;--primary-lighter:#E8F5E9;--primary-lightest:#F1F8E9;
---accent:#FF6F00;--danger:#C62828;--text:#212121;--text-light:#616161;--text-lighter:#9E9E9E;
---border:#C8E6C9;--bg:#F5F5F5;--white:#FFF;--shadow:0 2px 8px rgba(0,0,0,.08);--radius:10px;--radius-sm:6px}
-body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:20px;font-size:14px}
-.header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);color:#fff;padding:28px 32px;border-radius:var(--radius);margin-bottom:20px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+:root{--primary:#0F4C81;--primary-light:#1F6FA8;--primary-lighter:#EAF1F7;--primary-lightest:#F4F8FB;
+  --accent:#B3261E;--accent-light:#FBEDEC;--danger:#B3261E;
+  --text:#1A1A1A;--text-light:#6B6B6B;--text-lighter:#9A9A96;
+  --border:#D8DBD6;--bg:#F7F7F4;--white:#FFFFFF;
+  --shadow:none;--shadow-lg:none;
+  --radius:2px;--radius-sm:2px;
+--border:#D8DBD6;--bg:#F7F7F4;--white:#FFF;--shadow:0 2px 8px rgba(0,0,0,.08);--radius:10px;--radius-sm:6px}
+body{font-variant-numeric:tabular-nums;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:20px;font-size:14px}
+.header{background:#0F4C81 0%,var(--primary-light) 100%);color:#fff;padding:28px 32px;border-radius:var(--radius);margin-bottom:20px;box-shadow:0 4px 16px rgba(0,0,0,.12)}
 .header h1{font-size:26px;font-weight:700}.header h1 span{font-size:15px;font-weight:400;opacity:.88;display:block;margin-top:2px}
-.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:20px}
+.card{background:#fff;border-radius:var(--radius);border:1px solid #E4E7E2;margin-bottom:20px}
 .head{background:var(--primary-lighter);padding:14px 20px;border-bottom:2px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .head h2{font-size:16px;color:var(--primary)}.head .sub{font-size:12px;color:var(--text-light)}
 .body{padding:16px 20px}
@@ -27,22 +31,32 @@ table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{padding:5px 6px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap}
 th{background:var(--primary-lighter);color:var(--primary)}
 th:first-child,td:first-child{text-align:left}
-.note{font-size:12px;color:#8a6d3b;background:#FFF8E1;border-radius:8px;padding:8px 10px;margin-top:10px}
+.note{font-size:12px;color:#8a6d3b;background:#FBEDEC;border-radius:2px;padding:8px 10px;margin-top:10px}
 .warn{color:var(--danger);font-weight:700}
+
+/* 键盘可达性：统一可见焦点 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid #0F4C81;outline-offset:2px;
+}
+/* 尊重系统的减少动效偏好 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
 </style>
 </head>
 <body>
-<div class="header"><h1>🏬 国内销售行情<span>中国陆运海关放行 · 泰国/越南榴莲（单位：柜）</span></h1></div>
+<div class="header"><h1>国内销售行情中国陆运海关放行 · 泰国/越南榴莲（单位：柜）</h1></div>
 
 <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-  <a href="./" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">🧮 成本核算器</a>
-  <a href="./market.html" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">📈 出口行情</a>
-  <a href="./domestic.html" style="padding:8px 16px;border-radius:20px;background:var(--primary);color:#fff;text-decoration:none;font-size:13px;font-weight:700">🏬 国内行情</a>
+  <a href="./" style="padding:8px 16px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">成本核算器</a>
+  <a href="./market.html" style="padding:8px 16px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">出口行情</a>
+  <a href="./domestic.html" style="padding:8px 16px;border-radius:2px;background:var(--primary);color:#fff;text-decoration:none;font-size:13px;font-weight:700">国内行情</a>
 
-  <a href="./longan.html" style="padding:8px 16px;border-radius:20px;background:#fff;color:#00695C;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #B2DFDB">🍈 龙眼行情</a>
-<a href="./route.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🗺️ 陆运路线</a>
-<a href="./brand.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏷️ 品牌行情</a>
-<a href="./markets.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏬 批发市场</a>
+  <a href="./longan.html" style="padding:8px 16px;border-radius:2px;background:#fff;color:#0F4C81;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #D8DBD6">龙眼行情</a>
+<a href="./route.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">陆运路线</a>
+<a href="./brand.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">品牌行情</a>
+<a href="./markets.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">批发市场</a>
 </div>
 
 <div class="card">
@@ -54,7 +68,7 @@ th:first-child,td:first-child{text-align:left}
       <div class="kpi"><div class="l">泰越A合计</div><div class="v" id="kTotal">—</div><div class="d" id="kTotalD"></div></div>
       <div class="kpi"><div class="l">泰国占合计</div><div class="v" id="kShare">—</div><div class="d">泰国柜数占比</div></div>
     </div>
-    <div class="legend"><span><i style="background:#FF6F00"></i>泰国A</span><span><i style="background:#1B5E20"></i>越南A</span><span><i style="background:#9E9E9E"></i>越南B参考</span></div>
+    <div class="legend"><span><i style="background:#B3261E"></i>泰国A</span><span><i style="background:#0F4C81"></i>越南A</span><span><i style="background:#9A9A96"></i>越南B参考</span></div>
     <svg id="chartCustoms" viewBox="0 0 900 260"></svg>
     <div class="note">A 源为陆运主报送；B 源为参考口径，两者差异代表报送口径不完全一致，不作为误差。</div>
   </div>
@@ -85,7 +99,7 @@ th:first-child,td:first-child{text-align:left}
   <div class="body"><table id="tRisk"></table><div class="note">11月25日友谊关泰国榴莲 1 票镉超标。出口环节的抽检风向，建议同步给泰国发货端。</div></div>
 </div>
 
-<div class="note" style="background:#fff;box-shadow:var(--shadow)">数据来源：榴莲产业网 DIN · 泰国出口与中国陆运海关通关日报 V4.1（发布 2026-11-27，观察截止 2026-11-26）。注意：该日报的日期为 2026 年，泰国农业部数据为 2025 年，两者时间口径不同，不能直接对比。</div>
+<div class="note" style="background:#fff;border:1px solid #E4E7E2">数据来源：榴莲产业网 DIN · 泰国出口与中国陆运海关通关日报 V4.1（发布 2026-11-27，观察截止 2026-11-26）。注意：该日报的日期为 2026 年，泰国农业部数据为 2025 年，两者时间口径不同，不能直接对比。</div>
 
 <script>
 const CN = {"source":"榴莲产业网 DIN · 泰国出口与中国陆运海关通关日报 V4.1","issue":"2026-11-27","asOf":"2026-11-26","customs":[["2026-11-20",143,137,0,143],["2026-11-21",159,170,0,159],["2026-11-22",135,165,0,135],["2026-11-23",165,160,4,169],["2026-11-24",151,147,9,160],["2026-11-25",155,159,4,159],["2026-11-26",141,150,11,152]],"hekou":[["2026-11-20",39],["2026-11-21",41],["2026-11-22",47],["2026-11-23",47],["2026-11-24",54],["2026-11-25",50],["2026-11-26",64]],"tianbao":[["2026-01",449],["2026-02",169],["2026-03",140],["2026-04",305],["2026-05",1035],["2026-06",1912],["2026-07",2722],["2026-08",2947],["2026-09",1425],["2026-10",735]],"ports":[["友谊关",4,8,64],["磨憨",0,3,11],["东兴",2,0,53],["浦寨",0,0,53],["弄尧",3,0,60]],"risk":[{"date":"2026-11-25","port":"友谊关","item":"泰国榴莲","n":"1票","reason":"镉超标、不合格"}],"clearTime":[["2026-11-20",1,16,2],["2026-11-21",0.5,15,2],["2026-11-22",0.5,8,3],["2026-11-25",0.5,5,2]]};
@@ -111,12 +125,12 @@ function chartCustoms(){
   let s='';
   for(let k=0;k<=4;k++){const y=T+ih*k/4;s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+4}" font-size="10" fill="#999" text-anchor="end">${f(max*(1-k/4))}</text>`;}
   rows.forEach((r,i)=>{const cx=L+gw*i+gw/2;
-    s+=`<rect x="${cx-bw*1.1}" y="${T+ih-ih*r[1]/max}" width="${bw}" height="${ih*r[1]/max}" fill="#1B5E20" rx="2"><title>${r[0]} 越南A ${r[1]}柜</title></rect>`;
-    s+=`<rect x="${cx+bw*0.1}" y="${T+ih-ih*r[3]/max}" width="${bw}" height="${ih*r[3]/max}" fill="#FF6F00" rx="2"><title>${r[0]} 泰国A ${r[3]}柜</title></rect>`;
+    s+=`<rect x="${cx-bw*1.1}" y="${T+ih-ih*r[1]/max}" width="${bw}" height="${ih*r[1]/max}" fill="#0F4C81" rx="2"><title>${r[0]} 越南A ${r[1]}柜</title></rect>`;
+    s+=`<rect x="${cx+bw*0.1}" y="${T+ih-ih*r[3]/max}" width="${bw}" height="${ih*r[3]/max}" fill="#B3261E" rx="2"><title>${r[0]} 泰国A ${r[3]}柜</title></rect>`;
     s+=`<text x="${cx}" y="${H-B+16}" font-size="10" fill="#777" text-anchor="middle">${r[0].slice(5)}</text>`;
   });
   const vp=rows.map((r,i)=>[L+gw*i+gw/2,T+ih-ih*r[2]/max]);
-  s+=`<path d="${path(vp)}" fill="none" stroke="#9E9E9E" stroke-width="2" stroke-dasharray="5 3"/>`;
+  s+=`<path d="${path(vp)}" fill="none" stroke="#9A9A96" stroke-width="2" stroke-dasharray="5 3"/>`;
   document.getElementById('chartCustoms').innerHTML=s;
 }
 
@@ -154,13 +168,13 @@ function chartClear(){
   let s='';
   for(let k=0;k<=3;k++){const y=T+ih*k/3;s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#eee"/><text x="${L-6}" y="${y+4}" font-size="10" fill="#999" text-anchor="end">${f(max*(1-k/3))}</text>`;}
   rows.forEach((r,i)=>{const x=L+gw*i+(gw-bw)/2;
-    s+=`<rect x="${x}" y="${T+ih-ih*r[2]/max}" width="${bw}" height="${ih*r[2]/max}" fill="#FF6F00" rx="2"><title>${r[0]} 待查 ${r[2]}柜</title></rect>`;
+    s+=`<rect x="${x}" y="${T+ih-ih*r[2]/max}" width="${bw}" height="${ih*r[2]/max}" fill="#B3261E" rx="2"><title>${r[0]} 待查 ${r[2]}柜</title></rect>`;
     s+=`<text x="${x+bw/2}" y="${H-B+16}" font-size="10" fill="#777" text-anchor="middle">${r[0].slice(5)}</text>`;});
   document.getElementById('chartClear').innerHTML=s;
 }
 kpis(); chartCustoms();
-chartSimple('chartHekou', CN.hekou, '#1B5E20');
-chartSimple('chartTianbao', CN.tianbao, '#4CAF50');
+chartSimple('chartHekou', CN.hekou, '#0F4C81');
+chartSimple('chartTianbao', CN.tianbao, '#1F6FA8');
 chartClear(); tables();
 </script>
 </body>

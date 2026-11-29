@@ -7,41 +7,51 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#1B5E20;--primary-lighter:#E8F5E9;--border:#C8E6C9;--bg:#F5F5F5}
-body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:#212121;padding:10px;font-size:14px;line-height:1.5}
+:root{--primary:#0F4C81;--primary-lighter:#EAF1F7;--border:#D8DBD6;--bg:#F7F7F4}
+body{font-variant-numeric:tabular-nums;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg);color:#212121;padding:10px;font-size:14px;line-height:1.5}
 h1{font-size:18px;color:var(--primary);margin:6px 0 2px}
 .sub{font-size:12px;color:#757575;margin-bottom:8px}
 .nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.nav a{padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)}
+.nav a{padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)}
 .nav a.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-#map{height:52vh;min-height:320px;border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.12)}
-.panel{background:#fff;border-radius:12px;padding:10px 12px;margin-top:10px;box-shadow:0 1px 6px rgba(0,0,0,.1)}
+#map{height:52vh;min-height:320px;border-radius:2px;overflow:hidden;border:1px solid #E4E7E2}
+.panel{background:#fff;border-radius:2px;padding:10px 12px;margin-top:10px;border:1px solid #E4E7E2}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chip{padding:6px 12px;border:1px solid var(--border);border-radius:16px;background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer}
+.chip{padding:6px 12px;border:1px solid var(--border);border-radius:2px;background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer}
 .chip.on{background:var(--primary);color:#fff}
 table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{padding:6px 4px;border-bottom:1px solid #F0F0F0;text-align:right;white-space:nowrap}
+th,td{padding:6px 4px;border-bottom:1px solid #E9EBE7;text-align:right;white-space:nowrap}
 th{background:var(--primary-lighter);color:var(--primary)}
 th:first-child,td:first-child{text-align:left}
-.mk{background:#fff;border:2px solid #1B5E20;border-radius:10px;padding:2px 6px;font-size:11px;font-weight:700;color:#1B5E20;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18);text-align:center;line-height:1.25}
-.mk b{display:block;font-size:13px;color:#E65100}
+.mk{background:#fff;border:2px solid #0F4C81;border-radius:2px;padding:2px 6px;font-size:11px;font-weight:700;color:#0F4C81;white-space:nowrap;;text-align:center;line-height:1.25}
+.mk b{display:block;font-size:13px;color:#8E1B16}
 .mk.big{border-width:3px}
-.note{font-size:11px;color:#9E9E9E;margin-top:8px;line-height:1.6}
+.note{font-size:11px;color:#9A9A96;margin-top:8px;line-height:1.6}
+
+/* 键盘可达性：统一可见焦点 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid #0F4C81;outline-offset:2px;
+}
+/* 尊重系统的减少动效偏好 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
 </style>
 </head>
 <body>
 
 <div class="nav">
-  <a href="./">🧮 成本核算器</a>
-  <a href="./market.html">📈 出口行情</a>
-  <a href="./domestic.html">🏬 国内行情</a>
-  <a href="./longan.html">🍈 龙眼行情</a>
-  <a href="./route.html">🗺️ 陆运路线</a>
-  <a href="./brand.html">🏷️ 品牌行情</a>
-  <a href="./markets.html" class="on">🏬 批发市场</a>
+  <a href="./">成本核算器</a>
+  <a href="./market.html">出口行情</a>
+  <a href="./domestic.html">国内行情</a>
+  <a href="./longan.html">龙眼行情</a>
+  <a href="./route.html">陆运路线</a>
+  <a href="./brand.html">品牌行情</a>
+  <a href="./markets.html" class="on">批发市场</a>
 </div>
 
-<h1>🏬 国内批发市场 · 开柜分布</h1>
+<h1>国内批发市场 · 开柜分布</h1>
 <div class="sub" id="sub">数据：是A姐吖 · 11月28日榴莲行情（示例数据）</div>
 
 <div id="map"></div>
@@ -88,7 +98,7 @@ function draw(){
       `总开柜：<b>${fmt(m.total)}</b> 柜<br>` +
       `新柜 ${fmt(m.newCtn)} · 旧柜 ${fmt(m.oldCtn)}<br>` +
       (m.sell ? `昨日走货：${m.sell}` : '') +
-      (m.note ? `<br><span style="color:#9E9E9E">${m.note}</span>` : '')
+      (m.note ? `<br><span style="color:#9A9A96">${m.note}</span>` : '')
     );
     markers.push(mk);
   });
@@ -109,7 +119,7 @@ function drawTable(){
     <td>${fmt(m.oldCtn)}</td><td>${m.sell || '—'}</td></tr>`).join('');
   const tot = DATA.markets.reduce((s, m) => s + (m.total || 0), 0);
   document.querySelector('#tList tbody').innerHTML +=
-    `<tr style="background:#F1F8E9;font-weight:700"><td>合计</td><td>${tot}</td><td>—</td><td>—</td><td>—</td></tr>`;
+    `<tr style="background:#F4F8FB;font-weight:700"><td>合计</td><td>${tot}</td><td>—</td><td>—</td><td>—</td></tr>`;
   document.getElementById('note').textContent = DATA.source || '';
 }
 

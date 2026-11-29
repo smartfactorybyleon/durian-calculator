@@ -7,22 +7,26 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --primary:#1B5E20;--primary-light:#4CAF50;--primary-lighter:#E8F5E9;--primary-lightest:#F1F8E9;
-  --accent:#FF6F00;--accent-light:#FFF3E0;--danger:#C62828;
-  --text:#212121;--text-light:#616161;--text-lighter:#9E9E9E;
-  --border:#C8E6C9;--bg:#F5F5F5;--white:#FFF;
+  --primary:#0F4C81;--primary-light:#1F6FA8;--primary-lighter:#EAF1F7;--primary-lightest:#F4F8FB;
+  --accent:#B3261E;--accent-light:#FBEDEC;--danger:#B3261E;
+  --text:#1A1A1A;--text-light:#6B6B6B;--text-lighter:#9A9A96;
+  --border:#D8DBD6;--bg:#F7F7F4;--white:#FFFFFF;
+  --shadow:none;--shadow-lg:none;
+  --radius:2px;--radius-sm:2px;
+  --text:#212121;--text-light:#616161;--text-lighter:#9A9A96;
+  --border:#D8DBD6;--bg:#F7F7F4;--white:#FFF;
   --shadow:0 2px 8px rgba(0,0,0,0.08);--shadow-lg:0 4px 16px rgba(0,0,0,0.12);
   --radius:10px;--radius-sm:6px;
 }
-body{font-family:'Microsoft YaHei','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:20px;font-size:14px}
+body{font-variant-numeric:tabular-nums;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:20px;font-size:14px}
 
 /* Header */
-.header{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-light) 100%);color:#fff;padding:28px 32px;border-radius:var(--radius);margin-bottom:24px;box-shadow:var(--shadow-lg)}
+.header{background:#0F4C81 0%,var(--primary-light) 100%);color:#fff;padding:28px 32px;border-radius:var(--radius);margin-bottom:24px;box-shadow:var(--shadow-lg)}
 .header h1{font-size:26px;font-weight:700;margin-bottom:4px}
 .header h1 span{font-size:15px;font-weight:400;opacity:.88;display:block;margin-top:2px}
 
 /* Card */
-.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:20px}
+.card{background:var(--white);border-radius:var(--radius);border:1px solid #E4E7E2;margin-bottom:20px}
 .card-title{background:var(--primary-lighter);padding:14px 20px;font-size:16px;font-weight:700;color:var(--primary);border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px}
 .card-body{padding:20px}
 
@@ -38,17 +42,17 @@ body{font-family:'Microsoft YaHei','Segoe UI',Tahoma,sans-serif;background:var(-
 
 /* Table */
 table{width:100%;border-collapse:collapse}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E0E0E0;font-size:14px;white-space:nowrap}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #D8DBD6;font-size:14px;white-space:nowrap}
 #gradeTable,#thFeeTable,#cnFeeTable{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 th{background:var(--primary-lighter);color:var(--primary);font-weight:700;position:sticky;top:0;z-index:1}
-th.sub{background:#F1F8E9;font-weight:600;font-size:12px}
-tr:hover{background:#FAFAFA}
+th.sub{background:#F4F8FB;font-weight:600;font-size:12px}
+tr:hover{background:#F7F7F4}
 tr.summary{background:var(--primary-lighter);font-weight:700}
 tr.total-row{background:var(--primary);color:#fff;font-weight:700}
 tr.total-row td{border-bottom:none}
 
 /* Inputs in table */
-.t-input{width:80px;padding:6px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;text-align:center;outline:none;transition:.2s;background:#FAFFF5}
+.t-input{width:80px;padding:6px 8px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;text-align:center;outline:none;transition:.2s;background:#FFFFFF}
 .t-input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(27,94,32,.15)}
 .t-input.rate{width:140px;font-size:18px;font-weight:700}
 .t-input.price{width:100px;font-weight:600;color:var(--primary)}
@@ -65,7 +69,7 @@ tr.total-row td{border-bottom:none}
 
 /* Fee section */
 .fee-section{margin-bottom:16px}
-.fee-section-header{font-size:14px;font-weight:700;color:var(--primary);padding:8px 12px;background:#E8F5E9;border-radius:var(--radius-sm) var(--radius-sm) 0 0;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.fee-section-header{font-size:14px;font-weight:700;color:var(--primary);padding:8px 12px;background:#EAF1F7;border-radius:var(--radius-sm) var(--radius-sm) 0 0;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
 .fee-section-header .arrow{transition:.2s;font-size:12px}
 .fee-section-header.collapsed .arrow{transform:rotate(-90deg)}
 .fee-section-body{border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius-sm) var(--radius-sm);overflow:hidden;transition:max-height .3s}
@@ -75,9 +79,9 @@ tr.total-row td{border-bottom:none}
 
 /* Add row button */
 .btn{padding:8px 16px;border:none;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:4px}
-.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#2E7D32}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#0F4C81}
 .btn-danger{background:#FFEBEE;color:var(--danger)}.btn-danger:hover{background:#FFCDD2}
-.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:#E65100}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:#8E1B16}
 .btn-sm{padding:4px 10px;font-size:12px}
 
 /* Action bar */
@@ -131,9 +135,9 @@ tr.total-row td{border-bottom:none}
 #gradeTable.show-extra{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 /* 顶部条 */
-#topBar{position:sticky;top:0;z-index:500;background:rgba(245,245,245,.97);backdrop-filter:blur(6px);padding:8px 0 10px;margin-bottom:10px;border-bottom:1px solid #E0E0E0}
+#topBar{position:sticky;top:0;z-index:500;background:#F7F7F4;padding:8px 0 10px;margin-bottom:10px;border-bottom:1px solid #D8DBD6}
 #langBar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}
-.lang-btn{padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--primary);border-radius:14px;font-size:12px;font-weight:700;cursor:pointer}
+.lang-btn{padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--primary);border-radius:2px;font-size:12px;font-weight:700;cursor:pointer}
 .lang-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 @media(max-width:900px){
   #topBar{padding:6px 0 8px}
@@ -143,17 +147,17 @@ tr.total-row td{border-bottom:none}
 
 /* 汇率模块（输入+来源 合为一体） */
 .fx-module{padding:0}
-.fx-top{position:sticky;top:52px;z-index:20;padding:14px 16px 10px;background:linear-gradient(180deg,#FFF3E0 0%,#FFF8EE 100%);border-radius:12px 12px 0 0;box-shadow:0 3px 8px rgba(0,0,0,.06)}
+.fx-top{position:sticky;top:52px;z-index:20;padding:14px 16px 10px;background:#0F4C81;border-radius:2px 12px 0 0;box-shadow:0 3px 8px rgba(0,0,0,.06)}
 .fx-label{font-weight:700;color:var(--accent);font-size:15px;margin-bottom:10px}
 .fx-input-row{display:flex;gap:8px;align-items:stretch}
-.fx-input-row input{flex:1;min-width:0;padding:14px 12px;border:2px solid var(--accent);border-radius:10px;font-size:26px;font-weight:700;text-align:center;outline:none;background:#fff;box-sizing:border-box}
-.fx-btn-primary{padding:0 16px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-.fx-btn-primary:active{background:#2E7D32}
+.fx-input-row input{flex:1;min-width:0;padding:14px 12px;border:2px solid var(--accent);border-radius:2px;font-size:26px;font-weight:700;text-align:center;outline:none;background:#fff;box-sizing:border-box}
+.fx-btn-primary{padding:0 16px;border:none;border-radius:2px;background:var(--primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fx-btn-primary:active{background:#0F4C81}
 .fx-unit{font-weight:700;color:var(--text-light)}
 .fx-sep{margin:0 6px;color:var(--text-lighter)}
 .fx-sources{padding:6px 0 0;background:#fff}
 .fx-src-head{display:none}
-.fx-btn-mini{padding:4px 10px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer}
+.fx-btn-mini{padding:4px 10px;border:1px solid var(--border);border-radius:2px;background:#fff;color:var(--primary);font-size:11px;font-weight:700;cursor:pointer}
 .fx-src-scroll{overflow:hidden;padding:0 8px}
 #fxTable{width:100%;max-width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
 #fxTable td:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -162,7 +166,7 @@ tr.total-row td{border-bottom:none}
 #fxTable th{text-align:center}
 #fxTable th:nth-child(2){text-align:left}
 #fxTable td:nth-child(n+3){text-align:center}
-#fxTable .fx-time{font-size:10px;color:#BDBDBD;white-space:nowrap;line-height:1.2}
+#fxTable .fx-time{font-size:10px;color:#C4C7C2;white-space:nowrap;line-height:1.2}
 #fxTable th:first-child,#fxTable td:first-child{width:30px}
 #fxTable th{text-align:left}
 table th{text-align:center}
@@ -170,12 +174,12 @@ table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
 #fxTable th:nth-child(2),#fxTable td:nth-child(2){text-align:left}
 #fxTable th:nth-child(n+3){text-align:right;padding-right:8px}
 #fxTable td:nth-child(n+3){text-align:right;padding-right:8px}
-#fxTable th{padding:6px 6px;font-size:11px;font-weight:700;color:var(--primary);background:transparent;border-bottom:1px solid #E8F5E9;white-space:normal;line-height:1.25}
-#fxTable td{padding:7px 6px;border-bottom:1px solid #F5F5F5;white-space:nowrap}
+#fxTable th{padding:6px 6px;font-size:11px;font-weight:700;color:var(--primary);background:transparent;border-bottom:1px solid #EAF1F7;white-space:normal;line-height:1.25}
+#fxTable td{padding:7px 6px;border-bottom:1px solid #F7F7F4;white-space:nowrap}
 #fxTable tr:last-child td{border-bottom:none}
-#fxTable .fx-use{padding:4px 9px;border:none;border-radius:10px;background:#F1F8E9;color:#9E9E9E;font-size:11px;font-weight:700;cursor:pointer}
+#fxTable .fx-use{padding:4px 9px;border:none;border-radius:2px;background:#F4F8FB;color:#9A9A96;font-size:11px;font-weight:700;cursor:pointer}
 #fxTable .fx-use.on{background:var(--primary);color:#fff}
-.fx-box{display:inline-block;width:17px;height:17px;border:2px solid #C8E6C9;border-radius:5px;background:#fff;cursor:pointer;vertical-align:middle;position:relative}
+.fx-box{display:inline-block;width:17px;height:17px;border:2px solid #D8DBD6;border-radius:2px;background:#fff;cursor:pointer;vertical-align:middle;position:relative}
 .fx-box.on{border-color:var(--primary);background:var(--primary)}
 .fx-box.on::after{content:'';position:absolute;left:4px;top:0px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media(max-width:900px){
@@ -190,7 +194,7 @@ table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
 /* Print */
 @media print{
   body{background:#fff;padding:0}
-  .card{box-shadow:none;border:1px solid #E0E0E0;break-inside:avoid}
+  .card{box-shadow:none;border:1px solid #D8DBD6;break-inside:avoid}
   .no-print{display:none!important}
   .t-input{border:1px solid #ccc;background:#fff}
   .cost-display{color:#000}
@@ -199,6 +203,16 @@ table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
 /* Animations */
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .card{animation:fadeIn .3s ease}
+
+/* 键盘可达性：统一可见焦点 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:2px solid #0F4C81;outline-offset:2px;
+}
+/* 尊重系统的减少动效偏好 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
 </style>
 </head>
 <body>
@@ -212,20 +226,20 @@ table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
       <button data-lang="vi" class="lang-btn">VI</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a href="./" data-nav="cost" style="padding:8px 16px;border-radius:20px;background:var(--primary);color:#fff;text-decoration:none;font-size:13px;font-weight:700">🧮 成本核算器</a>
-      <a href="./market.html" data-nav="market" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">📈 出口行情</a>
-      <a href="./domestic.html" data-nav="domestic" style="padding:8px 16px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">🏬 国内行情</a>
-      <a href="./longan.html" data-nav="longan" style="padding:8px 16px;border-radius:20px;background:#fff;color:#00695C;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #B2DFDB">🍈 龙眼行情</a>
-<a href="./route.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🗺️ 陆运路线</a>
-<a href="./brand.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏷️ 品牌行情</a>
-<a href="./markets.html" style="padding:8px 14px;border-radius:20px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">🏬 批发市场</a>
+      <a href="./" data-nav="cost" style="padding:8px 16px;border-radius:2px;background:var(--primary);color:#fff;text-decoration:none;font-size:13px;font-weight:700">成本核算器</a>
+      <a href="./market.html" data-nav="market" style="padding:8px 16px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">出口行情</a>
+      <a href="./domestic.html" data-nav="domestic" style="padding:8px 16px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">国内行情</a>
+      <a href="./longan.html" data-nav="longan" style="padding:8px 16px;border-radius:2px;background:#fff;color:#0F4C81;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #D8DBD6">龙眼行情</a>
+<a href="./route.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">陆运路线</a>
+<a href="./brand.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">品牌行情</a>
+<a href="./markets.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">批发市场</a>
     </div>
   </div>
 
 <!-- 汇率模块：输入 + 来源对比（同一卡片） -->
 <div class="card fx-module" id="fxCard" style="margin-bottom:16px">
   <div class="fx-top">
-    <div class="fx-label" data-i18n="rateLabel">💱 汇率</div>
+    <div class="fx-label" data-i18n="rateLabel">汇率</div>
     <div class="fx-input-row">
       <input type="number" id="exchangeRate" value="5.00" step="0.01" min="0.01" oninput="calc()">
       <button id="fxBtn" type="button" class="fx-btn-primary">取实时汇率</button>
@@ -255,8 +269,8 @@ table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
   <!-- LEFT: Grade Data -->
   <div class="card">
     <div class="card-title fee-section-header" data-i18n="gradeTitle" onclick="toggleGradeSection(this)" style="justify-content:space-between">
-        <span><span class="arrow">▼</span> 💰 <span id="gradeTitleText">果价</span></span>
-        <button id="extraToggle" aria-expanded="false" style="flex:0 0 auto;padding:6px 12px;border:1.5px solid var(--primary);border-radius:16px;background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">▸ 展开实际净重</button>
+        <span><span class="arrow">▼</span> <span id="gradeTitleText">果价</span></span>
+        <button id="extraToggle" aria-expanded="false" style="flex:0 0 auto;padding:6px 12px;border:1.5px solid var(--primary);border-radius:2px;background:#fff;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">▸ 展开实际净重</button>
       </div>
     <div class="card-body grade-collapse" style="padding:12px">
       <table id="gradeTable">
@@ -357,9 +371,9 @@ table th[data-i18n="grade"],table th[data-i18n="feeItem"]{text-align:left}
 
 <!-- Action Bar -->
 <div class="action-bar no-print">
-  <button class="btn btn-primary" onclick="window.print()">🖨️ 打印 / พิมพ์</button>
-  <button class="btn btn-accent" onclick="exportCSV()">📊 导出 CSV / ส่งออก CSV</button>
-  <button class="btn btn-danger" onclick="resetAll()">🔄 重置为默认 / รีเซ็ต</button>
+  <button class="btn btn-primary" onclick="window.print()">打印 / พิมพ์</button>
+  <button class="btn btn-accent" onclick="exportCSV()">导出 CSV / ส่งออก CSV</button>
+  <button class="btn btn-danger" onclick="resetAll()">重置为默认 / รีเซ็ต</button>
 </div>
 
 <script>
@@ -438,10 +452,10 @@ function renderFees(type) {
         : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
-        <td><input class="t-input" style="width:80px" type="number" value="${unitPrice}" min="0" step="0.1" ${showUnitPrice ? `onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"` : 'readonly style="background:#E0E0E0"'}></td>
-        <td><input class="t-input fee" type="number" value="${f.amount || 0}" min="0" step="0.1" ${calcType === 'manual' ? `onchange="${type}Fees[${i}].amount=+this.value;calc()"` : 'readonly style="background:#E0E0E0"'}></td>
+        <td><input class="t-input" style="width:80px" type="number" value="${unitPrice}" min="0" step="0.1" ${showUnitPrice ? `onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"` : 'readonly style="background:#D8DBD6"'}></td>
+        <td><input class="t-input fee" type="number" value="${f.amount || 0}" min="0" step="0.1" ${calcType === 'manual' ? `onchange="${type}Fees[${i}].amount=+this.value;calc()"` : 'readonly style="background:#D8DBD6"'}></td>
         <td class="th-fee-cny" style="text-align:center;color:var(--text-light)">¥0</td>
-        <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})">✕</button></td>
+        <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})"></button></td>
       `;
     } else {
       const isAutoVat = cnFees[i] && cnFees[i].isAutoVat;
@@ -454,8 +468,8 @@ function renderFees(type) {
         : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
-        <td><input class="t-input fee" type="number" value="${f.amount || 0}" min="0" step="0.1" ${isAutoVat ? 'readonly style="background:#E0E0E0"' : `onchange="${type}Fees[${i}].amount=+this.value;calc()"`}></td>
-        <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})">✕</button></td>
+        <td><input class="t-input fee" type="number" value="${f.amount || 0}" min="0" step="0.1" ${isAutoVat ? 'readonly style="background:#D8DBD6"' : `onchange="${type}Fees[${i}].amount=+this.value;calc()"`}></td>
+        <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})"></button></td>
       `;
     }
     tbody.appendChild(tr);
@@ -696,28 +710,28 @@ renderFees('cn');
   var LANG_KEY = 'durian.lang';
   var T = {
     zh: {
-      appTitle:'🍈 榴莲成本核算器', appSub:'Durian Cost Calculator',
+      appTitle:'榴莲成本核算器', appSub:'Durian Cost Calculator',
       appDesc:'调整五大变量 · 自动计算各级别成本',
-      rateLabel:'💱 汇率 <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
-      gradeTitle:'💰 果价', feeTitle:'',
-      thFees:'🇹🇭 泰国段费用（泰铢 THB）', cnFees:'🇨🇳 中国段费用（人民币 CNY）',
+      rateLabel:'汇率 <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
+      gradeTitle:'果价', feeTitle:'',
+      thFees:'泰国段费用（THB）', cnFees:'中国段费用（CNY）',
       grade:'级别', qty:'件数', wt:'单件净重<br>(KG)', price:'收果价<br>(฿/KG)',
       totalWt:'总净重<br>(KG)', unitCost:'单件成本<br>(¥)', fruitPrice:'净果价<br>(¥/KG)',
       actualWt:'国内实际净重<br>(KG)', actualPrice:'实际净果价<br>(¥/KG)',
       feeItem:'费用项目', unit:'单价(฿)', amountTHB:'金额(฿)', cny:'折合(¥)', amountCNY:'金额(¥)',
       sum:'合计', thSub:'泰国费用小计', cnSub:'中国费用小计',
       total:'费用总计', perKg:'每公斤摊销',
-      print:'🖨️ 打印', csv:'📊 导出 CSV', reset:'🔄 重置为默认',
+      print:'打印', csv:'导出 CSV', reset:'重置为默认',
       addGrade:'＋ 添加级别', addFee:'＋ 添加',
-      navCost:'🧮 成本核算器', navMarket:'📈 出口行情', navDomestic:'🏬 国内行情', navLongan:'🍈 龙眼行情',
+      navCost:'成本核算器', navMarket:'出口行情', navDomestic:'国内行情', navLongan:'龙眼行情',
       gAB:'AB', gC:'C', gD:'D', gNew:'新级别', fNew:'新项目',
       breakdown:'泰国 ¥{a} + 中国 ¥{b} = ¥{c}'
     },
     th: {
-      appTitle:'🍈 เครื่องคำนวณต้นทุนทุเรียน', appSub:'Durian Cost Calculator',
+      appTitle:'เครื่องคำนวณต้นทุนทุเรียน', appSub:'Durian Cost Calculator',
       appDesc:'ปรับตัวแปรหลัก 5 ตัว · คำนวณต้นทุนแต่ละเกรดอัตโนมัติ',
-      rateLabel:'💱 อัตราแลกเปลี่ยน <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
-      gradeTitle:'💰 ราคาผลไม้', feeTitle:'',
+      rateLabel:'อัตราแลกเปลี่ยน <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
+      gradeTitle:'ราคาผลไม้', feeTitle:'',
       thFees:'🇹🇭 ค่าใช้จ่ายช่วงไทย (บาท)', cnFees:'🇨🇳 ค่าใช้จ่ายช่วงจีน (หยวน)',
       grade:'เกรด', qty:'จำนวน', wt:'น้ำหนักสุทธิ/กล่อง(KG)', price:'ราคารับผลไม้<br>(฿/KG)',
       totalWt:'น้ำหนักรวม(KG)', unitCost:'ต้นทุน/กล่อง(¥)', fruitPrice:'ราคาสุทธิ/กก.(¥/KG)',
@@ -725,17 +739,17 @@ renderFees('cn');
       feeItem:'รายการ', unit:'ราคาต่อหน่วย(฿)', amountTHB:'จำนวนเงิน(฿)', cny:'แปลงเป็น(¥)', amountCNY:'จำนวนเงิน(¥)',
       sum:'รวม', thSub:'รวมค่าใช้จ่ายไทย', cnSub:'รวมค่าใช้จ่ายจีน',
       total:'รวมค่าใช้จ่ายทั้งหมด', perKg:'ค่าใช้จ่ายต่อกก.',
-      print:'🖨️ พิมพ์', csv:'📊 ส่งออก CSV', reset:'🔄 รีเซ็ต',
+      print:'พิมพ์', csv:'ส่งออก CSV', reset:'รีเซ็ต',
       addGrade:'＋ เพิ่มเกรด', addFee:'＋ เพิ่ม',
-      navCost:'🧮 คำนวณต้นทุน', navMarket:'📈 ส่งออก', navDomestic:'🏬 ในจีน', navLongan:'🍈 ลำไย',
+      navCost:'คำนวณต้นทุน', navMarket:'ส่งออก', navDomestic:'ในจีน', navLongan:'ลำไย',
       gAB:'AB', gC:'C', gD:'D', gNew:'เกรดใหม่', fNew:'รายการใหม่',
       breakdown:'ไทย ¥{a} + จีน ¥{b} = ¥{c}'
     },
     en: {
-      appTitle:'🍈 Durian Cost Calculator', appSub:'Durian Cost Calculator',
+      appTitle:'Durian Cost Calculator', appSub:'Durian Cost Calculator',
       appDesc:'Adjust five key variables · Auto-calculate cost per grade',
-      rateLabel:'💱 Exchange rate <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
-      gradeTitle:'💰 Fruit price', feeTitle:'',
+      rateLabel:'Exchange rate <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
+      gradeTitle:'Fruit price', feeTitle:'',
       thFees:'🇹🇭 Thailand leg (THB)', cnFees:'🇨🇳 China leg (CNY)',
       grade:'Grade', qty:'Qty', wt:'Net wt/box (KG)', price:'Fruit price<br>(฿/KG)',
       totalWt:'Total net wt (KG)', unitCost:'Cost/box (¥)', fruitPrice:'Net price (¥/KG)',
@@ -743,17 +757,17 @@ renderFees('cn');
       feeItem:'Item', unit:'Unit price(฿)', amountTHB:'Amount(฿)', cny:'In CNY(¥)', amountCNY:'Amount(¥)',
       sum:'Total', thSub:'Thailand subtotal', cnSub:'China subtotal',
       total:'Grand total', perKg:'Fee per kg',
-      print:'🖨️ Print', csv:'📊 Export CSV', reset:'🔄 Reset',
+      print:'Print', csv:'Export CSV', reset:'Reset',
       addGrade:'＋ Add grade', addFee:'＋ Add',
-      navCost:'🧮 Calculator', navMarket:'📈 Export', navDomestic:'🏬 In China', navLongan:'🍈 Longan',
+      navCost:'Calculator', navMarket:'Export', navDomestic:'In China', navLongan:'Longan',
       gAB:'AB', gC:'C', gD:'D', gNew:'New grade', fNew:'New item',
       breakdown:'TH ¥{a} + CN ¥{b} = ¥{c}'
     },
     vi: {
-      appTitle:'🍈 Máy tính chi phí sầu riêng', appSub:'Durian Cost Calculator',
+      appTitle:'Máy tính chi phí sầu riêng', appSub:'Durian Cost Calculator',
       appDesc:'Điều chỉnh 5 biến chính · Tự động tính chi phí từng loại',
-      rateLabel:'💱 Tỷ giá <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
-      gradeTitle:'💰 Giá sầu riêng', feeTitle:'',
+      rateLabel:'Tỷ giá <span style="font-size:12px;font-weight:600;color:var(--text-light)">THB → CNY</span>',
+      gradeTitle:'Giá sầu riêng', feeTitle:'',
       thFees:'🇹🇭 Chi phí chặng Thái (THB)', cnFees:'🇨🇳 Chi phí chặng TQ (CNY)',
       grade:'Loại', qty:'Số lượng', wt:'TL/kiện (KG)', price:'Giá thu mua<br>(฿/KG)',
       totalWt:'Tổng TL (KG)', unitCost:'Chi phí/kiện (¥)', fruitPrice:'Giá ròng (¥/KG)',
@@ -761,9 +775,9 @@ renderFees('cn');
       feeItem:'Hạng mục', unit:'Đơn giá(฿)', amountTHB:'Số tiền(฿)', cny:'Quy đổi(¥)', amountCNY:'Số tiền(¥)',
       sum:'Tổng', thSub:'Tạm tính Thái Lan', cnSub:'Tạm tính Trung Quốc',
       total:'Tổng chi phí', perKg:'Chi phí mỗi kg',
-      print:'🖨️ In', csv:'📊 Xuất CSV', reset:'🔄 Đặt lại',
+      print:'In', csv:'Xuất CSV', reset:'Đặt lại',
       addGrade:'＋ Thêm loại', addFee:'＋ Thêm',
-      navCost:'🧮 Máy tính', navMarket:'📈 Xuất khẩu', navDomestic:'🏬 Tại TQ', navLongan:'🍈 Nhãn',
+      navCost:'Máy tính', navMarket:'Xuất khẩu', navDomestic:'Tại TQ', navLongan:'Nhãn',
       gAB:'AB', gC:'C', gD:'D', gNew:'Loại mới', fNew:'Hạng mục mới',
       breakdown:'Thái ¥{a} + Trung ¥{b} = ¥{c}'
     }
@@ -818,7 +832,7 @@ renderFees('cn');
       var v = MAP[a.getAttribute('data-nav')];
       if (v) a.textContent = v;
     });
-    document.title = t.appTitle.replace(/^🍈\s*/, '');
+    document.title = t.appTitle.replace(/^\s*/, '');
     document.documentElement.lang = lang;
     document.querySelectorAll('#langBar .lang-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
   }
@@ -1002,8 +1016,8 @@ renderFees('cn');
   var FETCH = { boc: byBoc, bot: byBot, ecb: byEcb };
 
   function renderCell(v, isMid){
-    if (!v) return '<td style="text-align:center;color:#BDBDBD">—</td>';
-    return '<td style="text-align:center;font-weight:700;color:' + (isMid ? '#1B5E20' : '#333') + '">' + r2(v) + '</td>';
+    if (!v) return '<td style="text-align:center;color:#C4C7C2">—</td>';
+    return '<td style="text-align:center;font-weight:700;color:' + (isMid ? '#0F4C81' : '#333') + '">' + r2(v) + '</td>';
   }
   function paint(){
     var tb = document.querySelector('#fxTable tbody'); if (!tb) return;
@@ -1012,8 +1026,8 @@ renderFees('cn');
       var note = r.note ? (r.note[L()] || r.note.zh || '') : '';
       return '<tr data-row="' + r.id + '">' +
         '<td style="text-align:center"><span class="fx-box" data-use="' + r.id + '"></span></td>' +
-        '<td style="text-align:left"><div>' + nm + '</div><div class="fx-time" style="font-size:10px;color:#BDBDBD">' + (note ? note + ' · ' : '') + T('loading') + '</div></td>' +
-        '<td class="fx-ph" colspan="4" style="text-align:center;color:#BDBDBD">…</td>' +
+        '<td style="text-align:left"><div>' + nm + '</div><div class="fx-time" style="font-size:10px;color:#C4C7C2">' + (note ? note + ' · ' : '') + T('loading') + '</div></td>' +
+        '<td class="fx-ph" colspan="4" style="text-align:center;color:#C4C7C2">…</td>' +
       '</tr>';
     }).join('');
     document.querySelectorAll('#fxCard [data-i18n]').forEach(function(x){
@@ -1023,7 +1037,7 @@ renderFees('cn');
       if (key) x.textContent = T(key);
     });
     var t = document.querySelector('#fxCard .card-title span');
-    if (t) t.textContent = '💱 ' + T('title');
+    if (t) t.textContent = '' + T('title');
     var b2 = el('fxBtn2'); if (b2) b2.textContent = T('fxRefresh');
   }
 
@@ -1049,7 +1063,7 @@ renderFees('cn');
       var why = T('fail');
       var ph2 = tr.querySelector('.fx-ph');
       if (ph2) {
-        ph2.innerHTML = '<span style="color:#C62828">' + why + '</span>';
+        ph2.innerHTML = '<span style="color:#B3261E">' + why + '</span>';
         ph2.setAttribute('colspan', '4');
       }
       if (box) { box.classList.remove('on'); box.style.pointerEvents = 'none'; box.style.opacity = '.3'; }
@@ -1111,7 +1125,7 @@ renderFees('cn');
 </script>
 
 <!-- 页脚：访问统计与隐私说明 -->
-<div id="siteFooter" style="max-width:100%;margin:18px auto 6px;padding:14px 16px;border-top:1px solid #E0E0E0;font-size:11px;color:#9E9E9E;line-height:1.6;text-align:center">
+<div id="siteFooter" style="max-width:100%;margin:18px auto 6px;padding:14px 16px;border-top:1px solid #D8DBD6;font-size:11px;color:#9A9A96;line-height:1.6;text-align:center">
   <div><span data-i18n="visitLabel">本页已打开</span> <span id="visitCount">—</span> <span data-i18n="visitUnit">次</span></div>
   <div style="margin-top:4px" data-i18n="privacyNote">仅统计访问次数，不收集你填写的任何数据；所有计算都在你的手机上完成。</div>
 </div>

@@ -1,0 +1,17 @@
+{
+  "_comment": "榴莲成本核算器品牌色（来源：报关单纸、海关蓝印、红色不合格章）",
+  "name": "durian-calculator",
+  "colors": {
+    "ground": "#F7F7F4",
+    "surface": "#FFFFFF",
+    "ink": "#1A1A1A",
+    "muted": "#6B6B6B",
+    "signal": "#0F4C81",
+    "alert": "#B3261E"
+  },
+  "tolerance": {
+    "hue": 14,
+    "sat": 20,
+    "light": 16
+  }
+}
