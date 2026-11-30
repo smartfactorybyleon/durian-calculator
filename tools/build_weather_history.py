@@ -4,7 +4,8 @@
 内容：
   - 每个产区点（省 + 县，共 90 个）2021-01-01 起至今的每日「降水量 / 最高温」
   - 只用 Open-Meteo Archive（ERA5 再分析，CC-BY 4.0）
-  - 输出为「日期起点 + 逐日数组」，并按点 gzip 压缩后 base64（浏览器用 DecompressionStream 解压）
+  - 输出为「日期起点 + 逐日数组」，按点 gzip+base64（浏览器用 DecompressionStream 解压）
+  - 键用「P|省名」「D|省名|县名」，与数组顺序无关，以后插入新省份不会错位
   - 站点经纬度直接读 weather.html 的 DURIAN_DATA，与页面点位一一对应
 
 体积：90 个点 × 约 5 年日数据 ≈ 原始 1.2MB，gzip 后 ≈ 0.4MB。
@@ -45,10 +46,10 @@ def load_points():
     pts = {}
     for pi, p in enumerate(data['provinces']):
         if p.get('loc'):
-            pts['p%d' % pi] = (p['loc']['lat'], p['loc']['lng'], p['name'])
+            pts['P|' + p['name']] = (p['loc']['lat'], p['loc']['lng'], p['name'])
         for di, d in enumerate(p.get('districts') or []):
             if d.get('loc'):
-                pts['d%d_%d' % (pi, di)] = (d['loc']['lat'], d['loc']['lng'], d.get('zh') or '')
+                pts['D|' + p['name'] + '|' + (d.get('zh') or '')] = (d['loc']['lat'], d['loc']['lng'], d.get('zh') or '')
     return pts
 
 
