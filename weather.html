@@ -281,6 +281,8 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function fmt(n,d){if(n==null||n===''||isNaN(n))return '—';return Number(n).toLocaleString('zh-CN',{maximumFractionDigits:d==null?0:d});}
 function hhmm(t){return t? t.slice(11,16):'';}
 function todayISO(){var d=new Date();return d.toISOString().slice(0,10);}
+// 产地当地日期（泰国 / 越南均为 UTC+7），避免北京时间 0–7 点被算成前一天
+function localISO(){var d=new Date(Date.now()+7*3600e3);return d.toISOString().slice(0,10);}
 function addDays(iso,n){var d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 
 // ---------- 点位 ----------
@@ -300,6 +302,8 @@ document.getElementById('nDist').textContent=D.provinces.reduce(function(s,p){re
 
 // ---------- 配置（localStorage） ----------
 var LS_CFG='durianwx.cfg', LS_PROV='durianwx.provider';
+// 内置的 TMD 代理（Cloudflare Worker，密钥保存在 Worker，不经过浏览器）
+var DEFAULT_PROXY='https://durian-weather-proxy.1137130031liukang.workers.dev/';
 var CFG=loadCfg();
 function loadCfg(){ try{ return JSON.parse(localStorage.getItem(LS_CFG)||'{}'); }catch(e){ return {}; } }
 function saveCfg(){ try{ localStorage.setItem(LS_CFG,JSON.stringify(CFG)); }catch(e){} }
@@ -307,7 +311,7 @@ function saveCfg(){ try{ localStorage.setItem(LS_CFG,JSON.stringify(CFG)); }catc
 // ---------- 数据源定义 ----------
 // 归一化格式：{cur:{temp,code,rain?,rh?,wind?,app?,time,src}, daily:{time[],code[],tmax[],tmin[],pmax[],psum[],sunrise[],sunset[]}}
 var PROVIDERS=[
- {id:'openmeteo', name:'Open-Meteo（默认）', tag:'免密钥 · 全球预报 + ERA5 历史',
+ {id:'openmeteo', name:'Open-Meteo（免密钥备用）', tag:'免密钥 · 全球预报 + ERA5 历史',
   cite:'Open-Meteo.com', url:'https://open-meteo.com/', lic:'CC-BY 4.0',
   note:'全球多模式集合（ECMWF / ICON / GFS 等），预报 7 天、逐小时，历史走 ERA5 再分析。免密钥、可商用，但需要联网；跨域已开放。',
   kind:'forecast', key:null},
@@ -334,7 +338,7 @@ var PROVIDERS=[
 
  {id:'tmd', name:'泰国气象局 TMD · 农业站 3 小时观测', tag:'需要 Key · 仅泰国 · 地面真值',
   cite:'Thai Meteorological Department', url:'https://data.tmd.go.th/api/index1.php', lic:'Open Data Common（需注册）',
-  note:'官方农业气象站（Weather3HoursByAgro）实测，每 3 小时一次。只覆盖泰国，且只有近期数据，适合校准模型；越南点位、预报、逐小时预报都不提供。浏览器直连会被 TMD 的跨域策略拦截，需要自建小代理（见下方配置说明）。',
+  note:'官方农业气象站（Weather3HoursByAgro）实测，每 3 小时一次。只覆盖泰国，且只有近期数据，适合校准模型；越南点位不显示。已内置跨域代理（deploy/worker.js，密钥在 Cloudflare Worker 里），无需自己配置。',
   kind:'obs_th', key:'tmd'},
 
  {id:'meteoblue', name:'meteoblue · History + 预报', tag:'需要 Key · 历史深、变量全',
@@ -348,7 +352,7 @@ var PROVIDERS=[
   kind:'drought', key:'gm'}
 ];
 var PROV_BY_ID={}; PROVIDERS.forEach(function(p){PROV_BY_ID[p.id]=p;});
-var curProv=(function(){ var v=localStorage.getItem(LS_PROV); return PROV_BY_ID[v]?v:'openmeteo'; })();
+var curProv=(function(){ var v=localStorage.getItem(LS_PROV); return PROV_BY_ID[v]?v:'tmd'; })();
 
 var state={cur:{},daily:{},hourly:{},hist:{},drought:{},sort:'rank',tab:'all',expanded:{},
            srcOf:{}, histMonth:null, histCache:{}};
@@ -359,7 +363,7 @@ var state={cur:{},daily:{},hourly:{},hist:{},drought:{},sort:'rank',tab:'all',ex
 //   https://xxx.workers.dev/?u=         -> 已带参数名，直接拼值
 //   https://proxy.example/p?target=     -> 自定义参数名
 function proxyBuild(url){
-  var p=(CFG.proxyUrl||'').trim();
+  var p=(CFG.proxyUrl||DEFAULT_PROXY).trim();
   if(!p) return null;
   var m=p.match(/[?&]([A-Za-z_]+)=$/);
   if(m) return p+encodeURIComponent(url);
@@ -431,7 +435,7 @@ function omArchive(chunkArr,start,end,daily){
   return OMA+'?'+omPoints(chunkArr)+'&start_date='+start+'&end_date='+end+'&daily='+daily+'&timezone=auto&models=era5_seamless';
 }
 function fetchArchiveNow(){
-  var start=addDays(todayISO(),-6), end=todayISO();
+  var start=addDays(localISO(),-6), end=localISO();
   return seq(chunk(LOCS,40),function(c){
     return jget(omArchive(c,start,end,'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum'))
       .then(function(arr){ (Array.isArray(arr)?arr:[arr]).forEach(function(o,i){
@@ -473,7 +477,7 @@ function openMeteoWithFallback(){
 // ---------- Provider: NASA POWER ----------
 function npDate(iso){return iso.replace(/-/g,'');}
 function fetchNasaPower(){
-  var end=addDays(todayISO(),-3), start=addDays(end,-8);
+  var end=addDays(localISO(),-3), start=addDays(end,-8);
   var base='https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M,T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M&community=AG&format=JSON&start='+npDate(start)+'&end='+npDate(end);
   return Promise.all(LOCS.map(function(l){
     return jget(base+'&latitude='+l.lat.toFixed(2)+'&longitude='+l.lng.toFixed(2)).then(function(o){
@@ -518,27 +522,47 @@ function guessCode(s){ s=String(s||'').toLowerCase();
 
 // ---------- Provider: TMD 农业站（需代理） ----------
 function fetchTMD(){
-  var jobs=[];
-  LOCS.filter(function(l){return l.country!=='vn' && (l.id.indexOf('p')===0 ? true : true);}).forEach(function(l){
-    var u='https://data.tmd.go.th/api/Weather3HoursByAgro/v1/?uid='+encodeURIComponent(CFG.tmd||'')+'&ukey='+encodeURIComponent(CFG.tmdUkey||'');
-    if(!CFG.proxyUrl){ return; }
-    jobs.push(viaProxy(u).then(function(r){ return r.json(); }).then(function(o){
-      var st=(o.StationObservation||o.stationObservation||[]);
-      if(!st.length) return;
+  // TMD 一次请求返回全部农业站；代理由 deploy/worker.js 提供，
+  // 负责抓取 XML 并整形为 {StationObservation:[...]}，密钥保存在 Worker 变量里。
+  var base=(CFG.proxyUrl||DEFAULT_PROXY).trim();
+  // 通用代理写法（https://xxx/?u=）→ 改为 Worker 的 /tmd 接口
+  var m=base.match(/^(.+?)\/(\?u=?)?$/);
+  var endpoint=/\?u=?$/.test(base)? base.replace(/\?u=?$/,'/tmd') : (base.replace(/\/+$/,'')+'/tmd');
+  if(/\/tmd$/.test(base)) endpoint=base;
+  var url=endpoint+(endpoint.indexOf('?')<0?'?':'&')+'uid='+encodeURIComponent(CFG.tmdUid||'')+'&ukey='+encodeURIComponent(CFG.tmdUkey||'');
+  return fetch(url,{cache:'no-store'}).then(function(r){
+    if(!r.ok) return r.text().then(function(t){
+      var msg='代理返回 HTTP '+r.status+(t?'：'+String(t).slice(0,120):'');
+      if(r.status===401) msg='TMD 认证失败（uid / ukey 不对）';
+      if(r.status===500) msg='代理里还没配置 TMD_UID / TMD_UKEY';
+      throw new Error(msg);
+    });
+    return r.json();
+  }).then(function(o){
+    var st=o.StationObservation||o.stationObservation||[];
+    if(!st.length) throw new Error('TMD 返回 0 个站点');
+    state.tmdStations=st;
+    LOCS.forEach(function(l){
+      if(!isFinite(l.lat)||!isFinite(l.lng)) return;
       var best=null;
       st.forEach(function(s){
         var la=+s.latitude, lo=+s.longitude;
+        if(!isFinite(la)||!isFinite(lo)) return;
         var dist=Math.hypot(la-l.lat,lo-l.lng); if(!best||dist<best.d) best={d:dist,s:s};
       });
-      var s=best.s, obs=(s.Observation||s.observation||{}), last=null;
-      (obs||[]).forEach(function(o){ if(!last||o.DateTime>last.DateTime) last=o; });
+      if(!best) return;
+      // TMD 只覆盖泰国：离最近站超过约 300 km（≈2.7°）的点不硬套泰国站数据
+      if(best.d>2.7) return;
+      var obs=best.s.Observation||[], last=null;
+      (Array.isArray(obs)?obs:[obs]).forEach(function(x){ if(x&&(!last||String(x.DateTime)>String(last.DateTime))) last=x; });
       if(!last) return;
-      state.cur[l.id]={temp:last.Temperature,code:null,rain:last.Rain,wind:last.WindSpeed,rh:last.RelativeHumidity,
-                       time:last.DateTime,src:'tmd',daily:false,station:s.StationName,dist:best.d};
+      state.cur[l.id]={temp:last.Temperature==null?null:+last.Temperature,code:null,
+                       rain:last.Rain==null?null:+last.Rain,wind:last.WindSpeed==null?null:+last.WindSpeed,
+                       rh:last.RelativeHumidity==null?null:+last.RelativeHumidity,
+                       time:last.DateTime,src:'tmd',daily:false,station:best.s.StationName,dist:best.d};
       state.daily[l.id]={time:[],code:[],tmax:[],tmin:[],pmax:[],psum:[],sunrise:[],sunset:[]};
-    }).catch(function(){}));
-  });
-  return Promise.all(jobs);
+    });
+  }).catch(function(e){ state.tmdErr=e.message; });
 }
 
 // ---------- Provider: meteoblue ----------
@@ -579,8 +603,8 @@ function fetchHistoryMonth(){
   var start=yrs[0]+'-'+m+'-01', end=minEnd(y-1,m,days);
   var p=curProv, tasks;
   // 历史优先用所选源自带的接口；没有的话统一走 Open-Meteo 的 ERA5（各源都能得到同一套真实历史）
-  if(p==='visualcrossing'&&CFG.vc) tasks=histVC(LOCS,yrs);
-  else if(p==='meteoblue'&&CFG.mb) tasks=histMB(LOCS,yrs);
+  if(p==='visualcrossing'&&CFG.vc) tasks=histVC(LOCS,yrs,m,days);
+  else if(p==='meteoblue'&&CFG.mb) tasks=histMB(LOCS,yrs,m,days);
   else tasks=histERA5(start,end,yrs,m,days);
   return Promise.all(tasks);
 }
@@ -593,21 +617,23 @@ function histERA5(start,end,yrs,m,days){
     }).catch(function(){});
   });
 }
-function histVC(list,yrs){
+function histVC(list,yrs,m,days){
+  m=m||state.histMonth.slice(5,7); days=days||new Date(+yrs[0],+m,0).getDate();
   list=list||LOCS;
   return Promise.all(list.map(function(l){
-    return jget(vcUrl(l,yrs[0]+'-'+'01-01',(yrs[4]+1)+'-12-31'),{proxy:true}).then(function(o){
+    return jget(vcUrl(l,yrs[0]+'-'+m+'-01',yrs[4]+'-'+m+'-'+String(days).padStart(2,'0')),{proxy:true}).then(function(o){
       var t=[],pr=[],tx=[];
       (o.days||[]).forEach(function(d){t.push(d.datetime);pr.push(d.precip);tx.push(d.tempmax);});
       state.hist[l.id]=summarize(t,pr,tx,yrs,'Visual Crossing');
     }).catch(function(){});
   }));
 }
-function histMB(list,yrs){
+function histMB(list,yrs,m,days){
+  m=m||state.histMonth.slice(5,7); days=days||new Date(+yrs[0],+m,0).getDate();
   var key=mbKey();
   list=list||LOCS;
   return Promise.all(list.map(function(l){
-    var u=mbJoin(mbBase(),'packages/history-1d?lat='+l.lat+'&lon='+l.lng+'&format=json&tz=Asia/Bangkok&startdate='+yrs[0]+'-01-01&enddate='+yrs[4]+'-12-31&apikey='+key);
+    var u=mbJoin(mbBase(),'packages/history-1d?lat='+l.lat+'&lon='+l.lng+'&format=json&tz=Asia/Bangkok&startdate='+yrs[0]+'-'+m+'-01&enddate='+yrs[4]+'-'+m+'-'+String(days).padStart(2,'0')+'&apikey='+key);
     return jget(u,{proxy:true}).then(function(o){
       var d=o.data_day||{}, t=d.time||[], pr=d.precipitation||[], tx=d.temperature_max||[];
       state.hist[l.id]=summarize(t,pr,tx,yrs,'meteoblue');
@@ -658,18 +684,200 @@ function fetchHourly(id){
    .then(function(o){state.hourly[id]=o.hourly;});
 }
 
-function era5Horizon(){ return addDays(todayISO(),-6); }        // ERA5 有 5 天延迟
+function era5Horizon(){ return addDays(localISO(),-6); }        // ERA5 有 5 天延迟
 function histYears(){ var y=+state.histMonth.slice(0,4); return [y-5,y-4,y-3,y-2,y-1]; }
 function fetchHistoryOne(id){
   var ym=state.histMonth, y=+ym.slice(0,4), m=ym.slice(5,7), days=new Date(y, +m, 0).getDate();
   var yrs=[y-5,y-4,y-3,y-2,y-1], start=yrs[0]+'-'+m+'-01', end=minEnd(y-1,m,days);
   var p=curProv, l=byId[id];
-  if(p==='visualcrossing'&&CFG.vc){ return histVC([l],yrs); }
-  if(p==='meteoblue'&&CFG.mb){ return histMB([l],yrs); }
+  if(p==='visualcrossing'&&CFG.vc){ return histVC([l],yrs,m,days); }
+  if(p==='meteoblue'&&CFG.mb){ return histMB([l],yrs,m,days); }
   return jget(omArchive([l],start,end,'temperature_2m_max,precipitation_sum')).then(function(o){
     var arr=Array.isArray(o)?o:[o];
     state.hist[id]=summarize(arr[0].daily.time,arr[0].daily.precipitation_sum,arr[0].daily.temperature_2m_max,yrs,'ERA5');
   });
+}
+
+// ---------- 往年同期（多年历史，data/weather_history.json） ----------
+// GitHub Actions 每周末从 Open-Meteo Archive(ERA5) 生成一次，页面只读同源文件。
+var HIST_URL='./data/weather_history.json';
+var HT=null;               // 原始（压缩）文档
+var HCACHE={};             // id -> {y:{p,t}, avgP, avgT, lastY}
+var htLoading=null;
+
+function b64ToBytes(b64){
+  var bin=atob(b64), n=bin.length, a=new Uint8Array(n);
+  for(var i=0;i<n;i++) a[i]=bin.charCodeAt(i);
+  return a;
+}
+
+// 纯 JS 解压（gzip），给没有 DecompressionStream 的旧浏览器/render 环境兜底
+function inflateRaw(u8){
+  var pos=0, bits=0, buf=0;
+  function need(n){ while(bits<n){ if(pos>=u8.length) throw new Error('eof'); buf|=(u8[pos++]<<bits); bits+=8; } }
+  function get(n){ need(n); var v=buf&((1<<n)-1); buf>>>=n; bits-=n; return v; }
+  function align(){ buf=0; bits=0; }
+  var out=new Uint8Array(1<<20), op=0;
+  function put(b){ if(op>=out.length){ var t=new Uint8Array(out.length*2); t.set(out); out=t; } out[op++]=b; }
+  function huff(lens){
+    var codes=[], maxL=0, i;
+    for(i=0;i<lens.length;i++) if(lens[i]>maxL) maxL=lens[i];
+    var bl_count=new Array(maxL+1).fill(0);
+    for(i=0;i<lens.length;i++) if(lens[i]) bl_count[lens[i]]++;
+    var next=new Array(maxL+1).fill(0), code=0;
+    for(var b=1;b<=maxL;b++){ code=(code+bl_count[b-1])<<1; next[b]=code; }
+    for(i=0;i<lens.length;i++){ if(!lens[i]) continue; codes[i]=next[lens[i]]++; }
+    return {lens:lens, codes:codes, maxL:maxL,
+      decode:function(){
+        var c=0;
+        for(var l=1;l<=maxL;l++){
+          need(1); c=(c<<1)|get(1);
+          for(var s=0;s<codes.length;s++) if(lens[s]===l && codes[s]===c) return s;
+        }
+        throw new Error('bad code');
+      }};
+  }
+  var LBASE=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  var LEXT=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  var DBASE=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  var DEXT=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  var last=0;
+  while(!last){
+    last=get(1); var type=get(2);
+    if(type===0){
+      align(); var len=u8[pos]|(u8[pos+1]<<8); pos+=4;
+      for(var i=0;i<len;i++) put(u8[pos++]);
+    } else {
+      var lit, dist;
+      if(type===1){
+        var ll=new Array(288).fill(0); for(var i2=0;i2<144;i2++) ll[i2]=8; for(;i2<256;i2++) ll[i2]=9; for(;i2<280;i2++) ll[i2]=7; for(;i2<288;i2++) ll[i2]=8;
+        lit=huff(ll); dist=huff(new Array(30).fill(5));
+      } else if(type===2){
+        var hlit=get(5)+257, hdist=get(5)+1, hclen=get(4)+4;
+        var order=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+        var cl=new Array(19).fill(0);
+        for(var j=0;j<hclen;j++) cl[order[j]]=get(3);
+        var ch=huff(cl), lens=[];
+        while(lens.length<hlit+hdist){
+          var sym=ch.decode();
+          if(sym<16) lens.push(sym);
+          else if(sym===16){ var r=get(2)+3, prev=lens[lens.length-1]; while(r--) lens.push(prev); }
+          else if(sym===17){ var r2=get(3)+3; while(r2--) lens.push(0); }
+          else { var r3=get(7)+11; while(r3--) lens.push(0); }
+        }
+        lit=huff(lens.slice(0,hlit)); dist=huff(lens.slice(hlit));
+      } else throw new Error('bad block');
+      while(true){
+        var s=lit.decode();
+        if(s===256) break;
+        if(s<256){ put(s); continue; }
+        s-=257;
+        var l=LBASE[s]+get(LEXT[s]);
+        var ds=dist.decode();
+        var d=DBASE[ds]+get(DEXT[ds]);
+        for(var k=0;k<l;k++) put(out[op-d]);
+      }
+    }
+  }
+  var res=new Uint8Array(op); res.set(out.subarray(0,op)); return res;
+}
+function gunzipBytes(u8){
+  // 跳过 10 字节 gzip 头 + 可选 FEXTRA/FNAME/FCOMMENT
+  var flg=u8[3], p=10;
+  if(flg&4){ var xl=u8[p]|(u8[p+1]<<8); p+=2+xl; }
+  if(flg&8){ while(u8[p++]); }
+  if(flg&16){ while(u8[p++]); }
+  return inflateRaw(u8.subarray(p, u8.length-8));
+}
+
+function gunzipText(u8){
+  if(typeof DecompressionStream!=='undefined'){
+    var s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(s).text();
+  }
+  try { return Promise.resolve(new TextDecoder('utf-8').decode(gunzipBytes(u8))); }
+  catch(e){ return Promise.resolve(null); }
+}
+function loadHist(){
+  if(HT) return Promise.resolve(HT);
+  if(htLoading) return htLoading;
+  htLoading=fetch(HIST_URL+'?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){ HT=d; return d; })
+    .catch(function(e){ htLoading=null; state.histErr='往年数据加载失败：'+e.message; throw e; });
+  return htLoading;
+}
+// 把某点的逐日数据按月汇总：{年: {月: 降水合计, ...}}
+function summarizeHist(id, month){
+  var k=id+'@'+month;
+  if(HCACHE[k]) return Promise.resolve(HCACHE[k]);
+  if(!HT||!HT.points||!HT.points[id]) return Promise.resolve(null);
+  var p=HT.points[id];
+  return gunzipText(b64ToBytes(p.g)).then(function(txt){
+    if(!txt) return null;
+    var o=JSON.parse(txt);
+    var t0=Date.parse(o.start+'T00:00:00Z');
+    var rain={}, tmax={}, cnt={};
+    for(var i=0;i<o.days;i++){
+      var d=new Date(t0+i*864e5);
+      if(d.getUTCMonth()+1!==+month) continue;
+      var y=d.getUTCFullYear();
+      rain[y]=(rain[y]||0)+(o.p[i]===null?0:o.p[i]);
+      if(o.t[i]!==null){ tmax[y]=(tmax[y]||0)+o.t[i]; cnt[y]=(cnt[y]||0)+1; }
+    }
+    var yrs=Object.keys(rain).map(Number).sort(function(a,b){return a-b;});
+    var res={id:id, month:+month, yrs:yrs, rain:rain, tmax:{}, avgP:0, avgT:0, lastY:yrs[yrs.length-1]||null};
+    yrs.forEach(function(y){ if(cnt[y]) res.tmax[y]=tmax[y]/cnt[y]; });
+    // 均值不含最新一年（最新一年通常是"今年"或未完整年份）
+    var baseY=yrs.filter(function(y){return y!==res.lastY;});
+    var sp=0; baseY.forEach(function(y){sp+=rain[y];});
+    res.avgP=baseY.length? sp/baseY.length : 0;
+    var st=0, sc=0; baseY.forEach(function(y){ if(res.tmax[y]!=null){st+=res.tmax[y];sc++;} });
+    res.avgT=sc? st/sc : 0;
+    HCACHE[k]=res;
+    return res;
+  });
+}
+// 展开面板需要时才解压；完成后统一重绘一次
+var _histRendering=null;
+function ensureHist(id, month, cb){
+  var k=id+'@'+month;
+  if(HCACHE[k]) { cb && cb(); return; }
+  summarizeHist(id, month).then(function(){ if(!_histRendering){ _histRendering=setTimeout(function(){ _histRendering=null; render(); },120); } });
+}
+function histText(id, month){
+  var k=id+'@'+month;
+  var v=HCACHE[k];
+  if(!v) return null;
+  var last=v.rain[v.lastY], anom=last==null?null:last-v.avgP;
+  return {v:v, last:last, anom:anom};
+}
+function histPanelHtml(id, month){
+  var k=id+'@'+month, v=HCACHE[k];
+  if(!v) return '<div class="muted" style="margin-top:8px;font-size:12px"><span class="spin"></span>正在解压 '+esc(month)+' 月多年历史…</div>';
+  var yrs=v.yrs, vals=yrs.map(function(y){return v.rain[y]||0;});
+  var W=340,H=110, max=Math.max.apply(null,vals.concat([1]))*1.15;
+  var bw=W/vals.length*0.6, step=W/vals.length;
+  var bars=vals.map(function(val,i){
+    var hgt=Math.max(0,(val/max)*(H-18));
+    var x=i*step+(step-bw)/2, y=H-14-hgt;
+    var col=(yrs[i]===v.lastY)?'var(--accent2)':'var(--accent)';
+    return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hgt.toFixed(1)+'" rx="2" fill="'+col+'"/>'
+      +'<text class="txt" x="'+(x+bw/2).toFixed(1)+'" y="'+(y-3).toFixed(1)+'" text-anchor="middle">'+Math.round(val)+'</text>'
+      +'<text class="txt" x="'+(x+bw/2).toFixed(1)+'" y="'+(H-2)+'" text-anchor="middle">'+String(yrs[i]).slice(2)+'</text>';
+  }).join('');
+  var last=v.rain[v.lastY], anom=(last==null)?null:last-v.avgP;
+  var pct=(!v.avgP||anom==null)?'—':((anom/v.avgP*100>0?'+':'')+(anom/v.avgP*100).toFixed(0)+'%');
+  var tlist=yrs.map(function(y){return v.tmax[y]==null?'—':Math.round(v.tmax[y])+'°';}).join(' / ');
+  return '<div class="hist"><h4>往年同期 · '+esc(month)+' 月 · Open-Meteo Archive(ERA5) · '+yrs.length+' 年</h4>'+
+    '<div class="metrics">'+
+      '<div><span>'+v.lastY+' 年 '+month+' 月降水</span><b>'+(last==null?'—':Math.round(last)+' mm')+'</b></div>'+
+      '<div><span>'+yrs.length+' 年均值</span><b>'+(v.avgP?Math.round(v.avgP)+' mm':'—')+'</b></div>'+
+      '<div><span>距平</span><b class="'+(anom==null?'':(anom<0?'dry':'wet'))+'">'+(anom==null?'—':(anom>0?'+':'')+Math.round(anom)+' mm')+'</b></div>'+
+      '<div><span>距平率</span><b class="'+(anom==null?'':(anom<0?'dry':'wet'))+'">'+pct+'</b></div>'+
+    '</div>'+
+    '<svg class="charsvg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+bars+'</svg>'+
+    '<div class="muted" style="font-size:11px">月均最高温（'+yrs.join(' → ')+'）：'+tlist+'</div></div>';
 }
 
 // ---------- 渲染 ----------
@@ -710,6 +918,12 @@ function provRowHtml(p){
   if(r3.mm!=null) stats+='<span>未来 3 天雨量 <b>'+r3.mm.toFixed(1)+'</b> mm（概率上限 '+r3.pmax+'%）</span>';
   var dr=state.drought[loc.id]||state.drought[(loc.id||'').replace(/^[pd]/,'')];
   if(dr) stats+='<span class="pill '+(dr.riskLevel==='low'?'ok':dr.riskLevel==='high'||dr.riskLevel==='critical'?'bad':'warn')+'">干旱 '+esc(dr.severity||dr.riskLevel)+' · SPEI-1 '+(dr.spei1==null?'—':dr.spei1.toFixed(2))+'</span>';
+  var _hm=String(new Date().getMonth()+1);
+  var _hl=histText(loc.id,_hm); if(!_hl && HT) ensureHist(loc.id,_hm);
+  if(_hl){
+    var _cls=(_hl.anom==null)?'':(_hl.anom<0?'dry':'wet');
+    stats+='<span>'+_hl.v.lastY+' 年 '+_hm+' 月降水 <b>'+Math.round(_hl.last)+'</b> mm（自 '+_hl.v.yrs[0]+' 年，均值 '+Math.round(_hl.v.avgP)+' mm）</span>';
+  }
   stats+='</div>';
   var rows=(p.districts||[]).filter(function(d){return !!d.loc;}).map(function(d){
     var nm='<div class="dz"><span>'+esc(d.zh)+(d.main?' <span class="tag ok">主产</span>':'')+'</span><small class="tel">'+esc(d.vi||'')+'</small></div>';
@@ -758,6 +972,7 @@ function hourlyPanel(id){
   if(h) html+=histHtml(id,h);
   else if(!state.histMonth) html+='<div style="margin-top:8px"><button class="btn-sm" data-act="sethist">📅 选月份看 5 年对比</button></div>';
   else html+='<div class="muted" style="margin-top:8px"><span class="spin"></span>正在拉取 '+esc(state.histMonth)+' 的 5 年历史…</div>';
+  html+=histPanelHtml(id, String(new Date().getMonth()+1));
   return html;
 }
 function hourlyHtml(id){
@@ -829,12 +1044,8 @@ function render(){
 // ---------- 刷新 ----------
 function precheck(){
   var p=PROV_BY_ID[curProv];
-  if(curProv==='tmd'){
-    if(!CFG.tmd) return '「泰国气象局 TMD」需要 uid：请点「⚙ 配置 / 密钥」填写（data.tmd.go.th 注册后邮件发放 uid / ukey）。';
-    if(!CFG.tmdUkey) return '「泰国气象局 TMD」还需要 ukey：请点「⚙ 配置 / 密钥」填写。';
-    if(!CFG.proxyUrl) return '「泰国气象局 TMD」浏览器无法直连，需要代理：请按 deploy/worker.js 部署 Cloudflare Worker，并把代理地址填到「⚙ 配置 / 密钥」。';
-    return null;
-  }
+  // TMD 走内置代理（密钥在 Worker 里），页面无需任何配置
+  if(curProv==='tmd') return null;
   if(p.key && !CFG[p.key]) return '「'+p.name+'」需要 API Key：请点「⚙ 配置 / 密钥」填写。'+
       (curProv==='visualcrossing'?'（免费注册即可：visualcrossing.com/sign-up）':curProv==='meteoblue'?'（meteoblue 免费 trial 可用，History API 通常需付费套餐）':'（globmaps.com 注册后拿 Key）');
   return null;
@@ -908,7 +1119,7 @@ function paintProvNote(){
   var p=PROV_BY_ID[curProv];
   var hasKey = p.key? !!CFG[p.key] : true;
   var pill = p.key? (hasKey?'<span class="pill ok">已配置密钥</span>':'<span class="pill warn">未配置密钥</span>') : '<span class="pill ok">免密钥</span>';
-  if(p.id==='tmd' && !CFG.proxyUrl) pill+=' <span class="pill warn">未配置代理</span>';
+
   var st=document.getElementById('srcTag'); if(st) st.innerHTML=pill;
   var link=document.getElementById('srcLink'); link.href=p.url; link.textContent=p.cite;
   document.getElementById('srcLic').textContent='（'+p.lic+'）';
@@ -980,7 +1191,7 @@ document.getElementById('refresh').addEventListener('click',refresh);
 document.getElementById('cfgBtn').addEventListener('click',openCfg);
 document.getElementById('cfgSave').addEventListener('click',function(){ saveCfgFromDialog(); document.getElementById('dlg').close(); refresh(); });
 [].forEach.call(document.querySelectorAll('#dlg .dlg-h button'),function(b){ b.addEventListener('click',function(e){ e.preventDefault(); document.getElementById('dlg').close(); }); });
-document.getElementById('cfgClear').addEventListener('click',function(){ if(!confirm('清空所有密钥与代理地址？'))return; CFG={}; saveCfg(); paintProvNote(); document.getElementById('dlg').close(); });
+document.getElementById('cfgClear').addEventListener('click',function(){ if(!confirm('清空所有密钥与代理地址？'))return; Object.keys(CFG).forEach(function(k){ delete CFG[k]; }); saveCfg(); paintProvNote(); document.getElementById('dlg').close(); });
 document.getElementById('cfgExport').addEventListener('click',function(){
   var blob=new Blob([JSON.stringify(CFG,null,2)],{type:'application/json'});
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='durian-weather-config.json'; a.click();
@@ -999,6 +1210,7 @@ document.getElementById('list').addEventListener('click',function(e){
   var tr=e.target.closest('tr.dist'); if(!tr)return;
   var id=tr.dataset.id;
   state.expanded[id]=!state.expanded[id];
+  if(state.expanded[id]) ensureHist(id, String(new Date().getMonth()+1));
   if(state.expanded[id] && state.histMonth && !state.hist[id]){
     // 首次展开且有月份：只为本点拉历史，避免一次拉 90 个点
     window.__histOne && window.__histOne(id);
@@ -1230,6 +1442,11 @@ var rz; window.addEventListener('resize',function(){ if(viewMode!=='map') return
 
 initProviderBar();
 render(); refresh();
+loadHist().then(function(){
+  var hm=String(new Date().getMonth()+1);
+  var ps=D.provinces.filter(function(p){return p.loc;});
+  return Promise.all(ps.map(function(p){ return summarizeHist(p.loc.id,hm); }));
+}).then(function(){ render(); }).catch(function(e){ state.histErr=e.message; });
 window.__MAPREFRESH = refresh;
 setInterval(refresh,10*60*1000);
 })();

@@ -1,0 +1,11 @@
+# Cloudflare Worker 部署配置（durian-weather-proxy）
+# 用法：npx wrangler deploy -c deploy/wrangler.toml
+name = "durian-weather-proxy"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+
+# 子域名注册后会自动分配 https://durian-weather-proxy.<你的子域>.workers.dev
+workers_dev = true
+
+# 密钥请用 `npx wrangler secret put TMD_UID / TMD_UKEY` 上传，
+# 不要写进这个文件（会被提交到仓库）。

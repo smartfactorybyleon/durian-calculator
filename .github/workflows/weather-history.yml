@@ -1,0 +1,30 @@
+name: weather-history
+
+# 每月重建一次产地多年气候数据（Open-Meteo Archive / ERA5），供天气页「往年同期」使用。
+# 数据量约 0.7MB，按月更新足够；需要临时刷新时可在 Actions 里手动运行。
+on:
+  schedule:
+    - cron: '23 3 1 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build history dataset
+        run: python3 tools/build_weather_history.py 2021 data/weather_history.json
+      - name: Commit if changed
+        run: |
+          git config user.name "weather-bot"
+          git config user.email "weather-bot@users.noreply.github.com"
+          if git diff --quiet -- data/weather_history.json; then
+            echo "no change"
+          else
+            git add data/weather_history.json
+            git commit -m "chore(weather): rebuild history $(date -u +%Y-%m-%d)"
+            git push
+          fi

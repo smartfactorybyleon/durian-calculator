@@ -1,0 +1,36 @@
+name: weather-cache
+
+# 每小时把 Open-Meteo 的 7 天预报抓成 data/weather.json，
+# 供 weather.html 的「同源缓存」数据源与 429 限流兜底使用。
+on:
+  schedule:
+    - cron: '12 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-cache
+  cancel-in-progress: true
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch weather for all durian points
+        run: python3 tools/fetch_weather.py data/weather.json
+
+      - name: Commit if changed
+        run: |
+          git config user.name "weather-bot"
+          git config user.email "weather-bot@users.noreply.github.com"
+          if git diff --quiet -- data/weather.json; then
+            echo "no change"
+          else
+            git add data/weather.json
+            git commit -m "chore(weather): cache $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

@@ -1,0 +1,31 @@
+TMD 代理地址（已部署到你的 Cloudflare 账号）
+================================================
+
+Worker 名称：durian-weather-proxy
+账号子域：1137130031liukang
+访问地址：https://durian-weather-proxy.1137130031liukang.workers.dev/
+
+天气页「⚙ 配置 / 密钥 → 代理地址」填：
+  https://durian-weather-proxy.1137130031liukang.workers.dev/
+
+已验证：
+  /                      → JSON，34 个泰国农业站
+  /tmd                   → 同上（页面实际使用）
+  /tmd?raw=1             → 原始 XML（调试）
+  /?u=<encoded url>      → 白名单透传（Open-Meteo / GlobMaps 等）
+
+Worker 变量（密钥不进浏览器）：
+  TMD_UID  = api
+  TMD_UKEY = api12345
+
+覆盖的榴莲产区站：
+  尖竹汶 PHLIU  AGROMET. (12.51, 102.17)
+  罗勇   HUAI PONG AGROMET. (12.74, 101.14)
+  春蓬   SAWI AGROMET. (10.33, 99.10)
+  洛坤   NAKHONSI THAMMARAT AGROMET. (8.36, 100.00)
+  宋卡   KHO HONG AGROMET. (7.00, 100.50)
+  也拉   YALA AGROMET. (6.52, 101.28)
+
+更新 Worker 代码：npx wrangler deploy -c deploy/wrangler.toml
+
+已写进 weather.html 作为默认值（DEFAULT_PROXY），用户无需填写。
