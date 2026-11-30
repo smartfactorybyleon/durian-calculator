@@ -52,7 +52,7 @@ def load_points():
     return pts
 
 
-def fetch(pid, lat, lng, start, end, retries=4):
+def fetch(pid, lat, lng, start, end, retries=6):
     q = urllib.parse.urlencode({
         'latitude': lat, 'longitude': lng,
         'start_date': start, 'end_date': end,
@@ -78,7 +78,7 @@ def fetch(pid, lat, lng, start, end, retries=4):
             return pid, b64, len(times)
         except Exception as e:          # 429 / 超时 退避重试
             last = e
-            time.sleep(3 * (attempt + 1))
+            time.sleep(8 * (attempt + 1))   # 429/超时：线性退避，最长约 50s
     raise RuntimeError(f'{pid}: {last}')
 
 
@@ -91,7 +91,7 @@ def main():
     out = {}
     fails = []
     done = 0
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:   # 并发压低，避免 429
         futs = {ex.submit(fetch, pid, la, ln, start, end): pid for pid, (la, ln, _) in pts.items()}
         for f in futs:
             try:

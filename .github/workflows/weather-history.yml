@@ -10,6 +10,11 @@ on:
 permissions:
   contents: write
 
+# 两个天气任务都会提交 data/，共用一把锁避免互相冲突
+concurrency:
+  group: durian-data-commit
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,5 +31,5 @@ jobs:
           else
             git add data/weather_history.json
             git commit -m "chore(weather): rebuild history $(date -u +%Y-%m-%d)"
-            git push
+            git push || (git pull --rebase && git push)
           fi
