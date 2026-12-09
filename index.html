@@ -481,14 +481,14 @@ function renderGrades() {
   grades.forEach((g, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><input class="t-input name" value="${esc(g.name)}" onchange="grades[${i}].name=this.value"></td>
-      <td><input class="t-input qty" type="number" value="${g.qty}" min="0" onchange="grades[${i}].qty=+this.value;calc()"></td>
-      <td><input class="t-input wt" type="number" value="${g.wt}" min="0" step="0.5" onchange="grades[${i}].wt=+this.value;calc()"></td>
-      <td><input class="t-input price" type="number" value="${g.price}" min="0" onchange="grades[${i}].price=+this.value;calc()"></td>
+      <td><input class="t-input name" value="${esc(g.name)}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" onchange="grades[${i}].name=this.value"></td>
+      <td><input class="t-input qty" type="number" value="${g.qty}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" onchange="grades[${i}].qty=+this.value;calc()"></td>
+      <td><input class="t-input wt" type="number" value="${g.wt}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.5" onchange="grades[${i}].wt=+this.value;calc()"></td>
+      <td><input class="t-input price" type="number" value="${g.price}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" onchange="grades[${i}].price=+this.value;calc()"></td>
       <td class="grade-weight" style="text-align:center;font-weight:600">0</td>
       <td class="cost-display grade-cost">¥0</td>
       <td class="grade-fruit-price" style="text-align:center;font-weight:600;font-size:13px;color:var(--accent)">¥0</td>
-      <td class="col-extra"><input class="t-input actual-wt" type="number" value="${g.actualWt || 0}" min="0" step="0.5" onchange="grades[${i}].actualWt=+this.value;calc()"></td>
+      <td class="col-extra"><input class="t-input actual-wt" type="number" value="${g.actualWt || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.5" onchange="grades[${i}].actualWt=+this.value;calc()"></td>
       <td class="grade-actual-fruit-price col-extra" style="text-align:center;font-weight:600;font-size:13px;color:var(--primary)">¥0</td>
     `;
     tbody.appendChild(tr);
@@ -518,8 +518,8 @@ function renderFees(type) {
         : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
-        <td><input class="t-input" style="width:80px" type="number" value="${unitPrice}" min="0" step="0.1" ${showUnitPrice ? `onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"` : 'readonly'} ${showUnitPrice ? '' : 'data-wz-ro="1"'} style="${showUnitPrice ? '' : 'background:#D8DBD6'}"></td>
-        <td><input class="t-input fee" type="number" value="${f.amount || 0}" min="0" step="0.1" ${calcType === 'manual' ? `onchange="${type}Fees[${i}].amount=+this.value;calc()"` : 'readonly style="background:#D8DBD6" data-wz-ro="1"'}></td>
+        <td><input class="t-input" style="width:80px" type="number" value="${unitPrice}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"></td>
+        <td><input class="t-input fee" type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
         <td class="th-fee-cny" style="text-align:center;color:var(--text-light)">¥0</td>
         <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})"></button></td>
       `;
@@ -534,7 +534,7 @@ function renderFees(type) {
         : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
-        <td><input class="t-input fee" type="number" value="${f.amount || 0}" min="0" step="0.1" ${isAutoVat ? 'readonly style="background:#D8DBD6" data-wz-ro="1"' : `onchange="${type}Fees[${i}].amount=+this.value;calc()"`}></td>
+        <td><input class="t-input fee" type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
         <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})"></button></td>
       `;
     }

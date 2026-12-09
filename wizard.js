@@ -65,6 +65,11 @@
     '.wz-ok{padding:9px 12px;border:none;border-radius:2px;background:#0F4C81;color:#fff;font-size:14px;font-weight:700;cursor:pointer}',
     '.wz-skip{width:100%;margin-top:8px;padding:9px;border:1px dashed #D8DBD6;border-radius:2px;background:#fff;color:#757575;font-size:13px;cursor:pointer}',
     '.wz-pop button:focus-visible,.wz-pop input:focus-visible{outline:2px solid #0F4C81;outline-offset:2px}',
+    /* 表格输入框永不接收指针事件：点击落到 td，由委托打开填写窗。
+       纯 CSS 保证，不依赖 JS 执行时机（重渲染也不会漏）。 */
+    '#gradeBody input,#thFeeBody input,#cnFeeBody input{pointer-events:none !important}',
+    '#gradeBody td,#thFeeBody td,#cnFeeBody td{cursor:pointer}',
+    '#exchangeRate{pointer-events:auto}',
     '.wz-focus{outline:3px solid #B3261E !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:2147482999}',
     /* ===== 手机端：弹窗尽量小，避免被键盘顶掉 ===== */
     '@media(max-width:600px){',
@@ -453,8 +458,48 @@
     });
   }
 
+  /* 事件委托：无论表格何时重渲染，点击都能弹窗（不依赖定时绑定） */
+  function bindDelegation() {
+    var SEL = '#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate';
+
+    function targetInput(node) {
+      if (!node || node.nodeType !== 1) return null;
+      if (node.matches && node.matches(SEL)) return node;
+      var td = node.closest ? node.closest('td') : null;
+      if (td) { var i = td.querySelector('input'); if (i) return i; }
+      return null;
+    }
+
+    function handle(ev) {
+      /* 弹窗内部不拦截 */
+      if (pop && pop.contains(ev.target)) return;
+      var inp = targetInput(ev.target);
+      if (!inp) return;
+      if (inp.offsetParent === null) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { inp.blur(); } catch (_) {}
+      if (cur && cur.input === inp) return;
+      if (cur) history.push(cur.input);
+      if (pendingFirst === inp) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
+      show(inp);
+    }
+
+    /* 捕获阶段拦截，早于页面自身处理 */
+    document.addEventListener('click', handle, true);
+
+    /* 万一仍聚焦，立即失焦 */
+    document.addEventListener('focusin', function (ev) {
+      if (pop && pop.contains(ev.target)) return;
+      var inp = targetInput(ev.target);
+      if (!inp) return;
+      try { inp.blur(); } catch (_) {}
+    }, true);
+  }
+
   function boot() {
     injectStyle();
+    bindDelegation();
     bindClicks();
     /* 只做绑定巡检，不再周期性重新 place()（会造成弹窗抖动）。
        位置仅在：弹窗显示时、窗口尺寸变化时、键盘弹起时更新。 */
