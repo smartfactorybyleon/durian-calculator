@@ -426,7 +426,6 @@
           inp.__wzBound = true;
           inp.addEventListener('click', openWizard);
           inp.addEventListener('mousedown', function (e) { e.preventDefault(); }, { passive: false });
-          inp.addEventListener('touchstart', function (e) { e.preventDefault(); openWizard(); }, { passive: false });
           inp.addEventListener('focus', function () { try { inp.blur(); } catch (_) {} openWizard(); });
         }
         return;
