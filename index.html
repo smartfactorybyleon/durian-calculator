@@ -33,12 +33,18 @@ body{font-variant-numeric:tabular-nums;font-family:'Noto Sans SC','PingFang SC',
 }
 
 /* Grid */
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:900px){.grid-2{grid-template-columns:1fr}}
+.grid-2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid-2{grid-template-columns:1fr;gap:12px}}
 
 /* Table */
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #D8DBD6;font-size:14px;white-space:nowrap}
+/* 表格自适应：左右两栏内容都填满，避免右侧大片留白显得不对称 */
+table{table-layout:auto}
+#thFeeTable,#cnFeeTable,#gradeTable{width:100%}
+#thFeeTable .t-input.fee,#cnFeeTable .t-input.fee{width:100%;min-width:56px;max-width:92px;box-sizing:border-box}
+#thFeeTable td,#cnFeeTable td{padding:9px 8px}
+#thFeeTable th,#cnFeeTable th{padding:9px 8px;font-size:13px}
 #gradeTable,#thFeeTable,#cnFeeTable{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 th{background:var(--primary-lighter);color:var(--primary);font-weight:700;position:sticky;top:0;z-index:1}
 th.sub{background:#F4F8FB;font-weight:600;font-size:12px}

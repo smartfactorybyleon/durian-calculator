@@ -55,7 +55,39 @@
     '.wz-ok{padding:9px 12px;border:none;border-radius:2px;background:#0F4C81;color:#fff;font-size:14px;font-weight:700;cursor:pointer}',
     '.wz-skip{width:100%;margin-top:8px;padding:9px;border:1px dashed #D8DBD6;border-radius:2px;background:#fff;color:#757575;font-size:13px;cursor:pointer}',
     '.wz-pop button:focus-visible,.wz-pop input:focus-visible{outline:2px solid #0F4C81;outline-offset:2px}',
-    '.wz-focus{outline:3px solid #B3261E !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:2147482999}'
+    '.wz-focus{outline:3px solid #B3261E !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:2147482999}',
+    /* ===== 手机端：弹窗尽量小，避免被键盘顶掉 ===== */
+    '@media(max-width:600px){',
+    '  .wz-pop{width:auto !important;left:8px !important;right:8px !important;',
+    '    padding:8px 9px !important;border-radius:8px !important;font-size:12px !important;',
+    '    box-shadow:0 6px 22px rgba(0,0,0,.26) !important}',
+    '  .wz-hd{gap:4px !important;margin-bottom:3px !important}',
+    '  .wz-back,.wz-x{width:22px !important;height:22px !important;font-size:12px !important}',
+    '  .wz-t{font-size:12px !important;line-height:1.25 !important;padding-top:0 !important}',
+    '  .wz-sub{font-size:10px !important;margin-bottom:5px !important;padding-left:0 !important;',
+    '    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+    '  .wz-opts{gap:4px !important;margin-bottom:5px !important}',
+    '  .wz-opt{min-width:0 !important;padding:7px 2px !important;font-size:14px !important;',
+    '    border-width:1px !important;border-radius:5px !important}',
+    '  .wz-row{gap:4px !important}',
+    '  .wz-in{padding:6px !important;font-size:15px !important;border-width:1px !important;',
+    '    border-radius:5px !important;width:100% !important}',
+    '  .wz-ok{padding:7px 10px !important;font-size:12px !important;border-radius:5px !important;',
+    '    min-width:52px !important}',
+    '  .wz-skip{margin-top:5px !important;padding:6px !important;font-size:11px !important;',
+    '    border-radius:5px !important}',
+    '  .wz-arrow{width:10px !important;height:10px !important}',
+    '  .wz-arrow.left{left:-5px !important;top:14px !important}',
+    '  .wz-arrow.right{right:-5px !important;top:14px !important}',
+    '}',
+    /* 手机横屏更窄的弹窗 */
+    '@media(max-width:600px) and (max-height:480px){',
+    '  .wz-pop{padding:6px 8px !important}',
+    '  .wz-sub{display:none !important}',
+    '  .wz-opt{padding:5px 2px !important;font-size:13px !important}',
+    '  .wz-in{padding:5px !important;font-size:14px !important}',
+    '  .wz-skip{margin-top:4px !important;padding:5px !important;font-size:10px !important}',
+    '}'
   ].join('\n');
 
   var pop, cur = null, history = [], pendingFirst = null;
@@ -178,8 +210,10 @@
   function place(inp) {
     var r = inp.getBoundingClientRect();
     var vp = viewport();
-    var pw = Math.min(300, vp.w - 16);
-    var ph = pop.offsetHeight || 230;
+    /* 手机：弹窗贴着可视区两侧（CSS 已设 left/right:8px），这里同步宽度 */
+    var isPhone = vp.w <= 600;
+    var pw = isPhone ? (vp.w - 16) : Math.min(300, vp.w - 16);
+    var ph = pop.offsetHeight || (isPhone ? 150 : 230);
     var gap = 14;
     var arrow = pop.querySelector('.wz-arrow');
 
@@ -201,6 +235,23 @@
       top = vp.top + vp.h - ph - 8;
       if (top < r.bottom + 4) top = Math.max(vp.top + 4, r.top - ph - gap);
       arrowClass = 'up';
+    }
+    if (isPhone) {
+      /* 手机：横向铺满（CSS 控制），纵向放在可视区底部，优先不遮挡输入框 */
+      var availH = vp.h - 16;
+      var finalH = Math.min(pop.offsetHeight || 150, availH);
+      var topPhone = vp.top + vp.h - finalH - 10;
+      /* 如果会盖住输入框，就放到输入框上方 */
+      if (topPhone < r.bottom + 6 && r.top - finalH - 10 > vp.top + 4) {
+        topPhone = r.top - finalH - 10;
+      }
+      pop.style.left = '';
+      pop.style.top = Math.max(vp.top + 4, topPhone) + 'px';
+      /* 手机端箭头贴右，避免压字 */
+      var ar = pop.querySelector('.wz-arrow');
+      if (ar) { ar.style.display = 'none'; }
+      pop.style.setProperty('--wz-h', finalH + 'px');
+      return;
     }
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
