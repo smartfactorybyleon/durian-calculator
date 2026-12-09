@@ -165,21 +165,25 @@
   }
 
   // ---- 收集可填格子（按页面阅读顺序） ----
+  /* 收集所有可填写字段。
+     注意：全部输入框都是 readonly（手机上不弹系统键盘），
+     所以这里不能再按 readOnly 过滤，否则一个都收集不到。 */
   function collect() {
     var list = [];
     var rate = document.getElementById('exchangeRate');
-    if (rate) list.push(rate);
+    if (rate && rate.offsetParent !== null) list.push(rate);
+
     Array.prototype.forEach.call(document.querySelectorAll('#gradeBody tr'), function (tr) {
-      // 只收集可编辑的：qty / wt / price / actual-wt / name
       ['qty', 'wt', 'price', 'actual-wt'].forEach(function (c) {
         var i = tr.querySelector('input.' + c);
-        // 折叠的其他列（如“实际净重”）不可见，不参与巡游
-        if (i && !i.readOnly && i.offsetParent !== null) list.push(i);
+        // 折叠列（如“实际净重”）不可见，不参与巡游
+        if (i && i.offsetParent !== null) list.push(i);
       });
     });
+
     Array.prototype.forEach.call(document.querySelectorAll('#thFeeBody tr, #cnFeeBody tr'), function (tr) {
       Array.prototype.forEach.call(tr.querySelectorAll('input'), function (i) {
-        if (!i.readOnly) list.push(i);
+        if (i.offsetParent !== null) list.push(i);
       });
     });
     return list;
@@ -381,15 +385,30 @@
   // ---- 点击任意格子也可直接弹出（含返回历史） ----
   function bindClicks() {
     Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate'), function (inp) {
+      /* 所有输入框统一只读：手机上不弹系统键盘，一律用下方弹窗填写 */
+      if (!inp.readOnly) {
+        inp.readOnly = true;
+        inp.setAttribute('readonly', '');
+        inp.setAttribute('inputmode', 'none');   // 双保险：不唤起键盘
+      }
+      inp.style.cursor = 'pointer';
       if (inp.__wzBound) return;
       inp.__wzBound = true;
-      inp.style.cursor = 'pointer';
-      inp.addEventListener('focus', function (e) {
+
+      function openWizard() {
         if (inp.offsetParent === null) return;      // 已折叠的列不弹窗
         if (cur && cur.input === inp) return;
         if (cur) history.push(cur.input);
         if (pendingFirst === inp) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
         show(inp);
+        try { inp.blur(); } catch (e) {}            // 立即失焦，避免键盘闪现
+      }
+
+      inp.addEventListener('click', openWizard);
+      /* 保留 focus 兜底（键盘导航/部分机型） */
+      inp.addEventListener('focus', function (e) {
+        try { inp.blur(); } catch (_) {}
+        openWizard();
       });
     });
   }
