@@ -34,8 +34,8 @@
 
   var CSS = [
     /* 遮罩：压暗背景表格，突出弹窗 */
-    '.wz-mask{position:fixed;inset:0;z-index:2147482990;background:rgba(10,20,36,.58);',
-    '  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);',
+    '.wz-mask{position:fixed;inset:0;z-index:2147482990;background:rgba(10,20,36,.34);',
+    '  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);',
     '  opacity:0;transition:opacity .18s ease;pointer-events:none}',
     '.wz-mask.on{opacity:1;pointer-events:auto}',
     /* 弹窗：白底 + 明显阴影 + 细边框，与遮罩形成层次 */
@@ -74,7 +74,7 @@
     /* ===== 手机端：弹窗尽量小，避免被键盘顶掉 ===== */
     '@media(max-width:600px){',
     /* 手机：遮罩更深，弹窗白底更纯净，层次拉开 */
-    '  .wz-mask{background:rgba(8,16,30,.72) !important;-webkit-backdrop-filter:blur(5px) !important;backdrop-filter:blur(5px) !important}',
+    '  .wz-mask{background:rgba(8,16,30,.46) !important;-webkit-backdrop-filter:blur(2px) !important;backdrop-filter:blur(2px) !important}',
     '  .wz-pop{width:auto !important;left:8px !important;right:8px !important;',
     '    padding:9px 10px !important;border-radius:12px !important;font-size:12px !important;',
     '    border:1px solid rgba(15,76,129,.24) !important;',
