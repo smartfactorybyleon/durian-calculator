@@ -268,20 +268,16 @@
       arrowClass = 'up';
     }
     if (isPhone) {
-      /* 手机：横向铺满（CSS 控制），纵向放在可视区底部，优先不遮挡输入框 */
+      /* 手机：固定贴在可视区底部，始终不动。
+         不跟随输入框上下翻转，避免每次点击弹窗跳来跳去。 */
       var availH = vp.h - 16;
       var finalH = Math.min(pop.offsetHeight || 150, availH);
-      var topPhone = vp.top + vp.h - finalH - 10;
-      /* 如果会盖住输入框，就放到输入框上方 */
-      if (topPhone < r.bottom + 6 && r.top - finalH - 10 > vp.top + 4) {
-        topPhone = r.top - finalH - 10;
-      }
       pop.style.left = '';
-      pop.style.top = Math.max(vp.top + 4, topPhone) + 'px';
-      /* 手机端箭头贴右，避免压字 */
+      pop.style.right = '';
+      pop.style.top = (vp.top + vp.h - finalH - 10) + 'px';
+      pop.style.setProperty('--wz-h', finalH + 'px');
       var ar = pop.querySelector('.wz-arrow');
       if (ar) { ar.style.display = 'none'; }
-      pop.style.setProperty('--wz-h', finalH + 'px');
       return;
     }
     pop.style.left = left + 'px';
@@ -296,13 +292,23 @@
     arrow.style.right = 'auto';
   }
 
-  // 键盘弹起/旋转时重新定位
-  ['resize', 'scroll'].forEach(function (ev) {
-    window.addEventListener(ev, function () { if (cur) place(cur.input); }, { passive: true });
-  });
+  // 键盘弹起/旋转/滚动时重新定位
+  function isPhoneNow() {
+    var vp = viewport();
+    return vp.w <= 600;
+  }
+  /* 手机端弹窗固定贴底，滚动时不必重排（重排会造成抖动） */
+  function placeIfNeeded(force) {
+    if (!cur) return;
+    if (!force && isPhoneNow()) return;
+    place(cur.input);
+  }
+  window.addEventListener('resize', function () { placeIfNeeded(true); }, { passive: true });
+  window.addEventListener('scroll', function () { placeIfNeeded(false); }, { passive: true });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', function () { if (cur) place(cur.input); });
-    window.visualViewport.addEventListener('scroll', function () { if (cur) place(cur.input); });
+    /* 键盘弹起/收起必然改变可视区高度，需重排 */
+    window.visualViewport.addEventListener('resize', function () { placeIfNeeded(true); });
+    window.visualViewport.addEventListener('scroll', function () { placeIfNeeded(false); });
   }
 
   function show(input) {
@@ -385,21 +391,13 @@
   // ---- 点击任意格子也可直接弹出（含返回历史） ----
   function bindClicks() {
     Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate'), function (inp) {
-      /* 彻底禁止弹出系统键盘：
-         readonly + tabindex=-1 + inputmode=none + pointer-events:none
-         Android 上仅靠 readonly 仍可能被点出键盘，所以要禁用指针事件，
-         改由外层元素承接点击。 */
-      if (!inp.readOnly) inp.readOnly = true;
-      inp.setAttribute('readonly', '');
-      inp.setAttribute('tabindex', '-1');
-      inp.setAttribute('inputmode', 'none');
-      inp.setAttribute('autocomplete', 'off');
-      inp.style.cursor = 'pointer';
-
       var isRate = (inp.id === 'exchangeRate');
+      /* 只接管「原本就是只读」的自动计算框，避免点它们弹出键盘。
+         可编辑字段（级别名/件数/单件净重/收果价）保持原有行为，不干预。 */
+      var isAutoRO = inp.hasAttribute('data-wz-ro');
 
       function openWizard() {
-        if (inp.offsetParent === null) return;      // 已折叠的列不弹窗
+        if (inp.offsetParent === null) return;
         if (cur && cur.input === inp) return;
         if (cur) history.push(cur.input);
         if (pendingFirst === inp) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
@@ -407,48 +405,53 @@
         show(inp);
       }
 
+      /* ---------- 情况 A：可编辑字段 → 完全不动，正常弹键盘直填 ---------- */
+      if (!isRate && !isAutoRO) {
+        if (inp.__wzPass) return;
+        inp.__wzPass = true;
+        /* 顺带支持：点可编辑框也给向导兜底（不阻止焦点） */
+        return;
+      }
+
+      /* ---------- 情况 B：只读自动框 → 阻止键盘，点它开向导 ---------- */
+      inp.setAttribute('tabindex', '-1');
+      inp.setAttribute('inputmode', 'none');
+      inp.setAttribute('autocomplete', 'off');
+      inp.style.cursor = 'pointer';
+
       if (isRate) {
-        /* 汇率框：本身可点（父层含「取实时汇率」按钮，不能挂父层） */
         inp.style.pointerEvents = 'auto';
         if (!inp.__wzBound) {
           inp.__wzBound = true;
           inp.addEventListener('click', openWizard);
           inp.addEventListener('mousedown', function (e) { e.preventDefault(); }, { passive: false });
         }
-        inp.addEventListener('focus', function () { try { inp.blur(); } catch (_) {} openWizard(); });
         return;
       }
 
-      /* 表格输入框：禁用指针事件，由所在单元格 td 承接点击 */
       inp.style.pointerEvents = 'none';
       var host = inp.closest('td') || inp.parentNode;
-      if (!host) return;
-      if (!host.__wzHost) {
-        host.__wzHost = true;
-        host.style.cursor = 'pointer';
-        host.addEventListener('click', function () {
-          var target = host.querySelector('input');
-          if (target) {
-            if (target.offsetParent === null) return;
-            if (cur && cur.input === target) return;
-            if (cur) history.push(cur.input);
-            if (pendingFirst === target) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
-            show(target);
-          }
-        });
-      }
-      /* 兜底：万一仍有 focus，立即失焦 */
-      if (!inp.__wzFocusClick) {
-        inp.__wzFocusClick = true;
-        inp.addEventListener('focus', function () { try { inp.blur(); } catch (_) {} openWizard(); });
-      }
+      if (!host || host.__wzHost) return;
+      host.__wzHost = true;
+      host.style.cursor = 'pointer';
+      host.addEventListener('click', function () {
+        var target = host.querySelector('input[data-wz-ro], input.fee, input');
+        if (!target) return;
+        if (target.offsetParent === null) return;
+        if (cur && cur.input === target) return;
+        if (cur) history.push(cur.input);
+        if (pendingFirst === target) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
+        show(target);
+      });
     });
   }
 
   function boot() {
     injectStyle();
     bindClicks();
-    setInterval(function () { bindClicks(); if (cur) place(cur.input); }, 1200);
+    /* 只做绑定巡检，不再周期性重新 place()（会造成弹窗抖动）。
+       位置仅在：弹窗显示时、窗口尺寸变化时、键盘弹起时更新。 */
+    setInterval(function () { bindClicks(); }, 1200);
     // 打开时只高亮第一个可填格子并给出指引，不遮挡表格
     setTimeout(function () {
       var list = collect();
