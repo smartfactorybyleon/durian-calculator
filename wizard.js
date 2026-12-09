@@ -237,8 +237,12 @@
 
   /* 扫描所有可填格子：空的标红，填了的恢复正常 */
   function syncEmptyMarks() {
+    /* 等级表（AB/C/D）平时不改，不标红；只标费用和汇率 */
     var list = document.querySelectorAll(
-      '#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate');
+      '#thFeeBody input, #cnFeeBody input, #exchangeRate');
+    /* 顺手清掉可能残留在等级表上的红框 */
+    var gradeInp = document.querySelectorAll('#gradeBody input.wz-empty');
+    for (var gi = 0; gi < gradeInp.length; gi++) gradeInp[gi].classList.remove('wz-empty');
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
       if (el.hasAttribute('data-auto')) { el.classList.remove('wz-empty'); continue; }
