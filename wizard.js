@@ -34,14 +34,15 @@
 
   var CSS = [
     /* 遮罩：压暗背景表格，突出弹窗 */
-    '.wz-mask{position:fixed;inset:0;z-index:2147482990;background:rgba(15,25,40,.42);',
-    '  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);',
+    '.wz-mask{position:fixed;inset:0;z-index:2147482990;background:rgba(10,20,36,.58);',
+    '  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);',
     '  opacity:0;transition:opacity .18s ease;pointer-events:none}',
     '.wz-mask.on{opacity:1;pointer-events:auto}',
     /* 弹窗：白底 + 明显阴影 + 细边框，与遮罩形成层次 */
     '.wz-pop{position:fixed;left:10px;top:10px;z-index:2147483000;background:#fff;',
-    '  border-radius:10px;border:1px solid rgba(15,76,129,.12);',
-    '  box-shadow:0 18px 46px rgba(8,20,35,.34),0 2px 8px rgba(8,20,35,.16);',
+    '  border-radius:12px;border:1px solid rgba(15,76,129,.22);',
+    '  box-shadow:0 24px 60px rgba(4,12,24,.52),0 4px 14px rgba(4,12,24,.26),',
+    '             0 0 0 3px rgba(255,255,255,.65);',
     '  width:300px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:14px;font-size:14px;display:none}',
     '.wz-pop.on{display:block}',
     '.wz-arrow{position:absolute;width:16px;height:16px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.08);transform:rotate(45deg);pointer-events:none;z-index:1}',
@@ -68,11 +69,12 @@
     /* ===== 手机端：弹窗尽量小，避免被键盘顶掉 ===== */
     '@media(max-width:600px){',
     /* 手机：遮罩更深，弹窗白底更纯净，层次拉开 */
-    '  .wz-mask{background:rgba(12,20,34,.58) !important}',
+    '  .wz-mask{background:rgba(8,16,30,.72) !important;-webkit-backdrop-filter:blur(5px) !important;backdrop-filter:blur(5px) !important}',
     '  .wz-pop{width:auto !important;left:8px !important;right:8px !important;',
     '    padding:9px 10px !important;border-radius:12px !important;font-size:12px !important;',
-    '    border:1px solid rgba(15,76,129,.16) !important;',
-    '    box-shadow:0 16px 40px rgba(6,16,30,.46),0 2px 6px rgba(6,16,30,.20) !important}',
+    '    border:1px solid rgba(15,76,129,.24) !important;',
+    '    box-shadow:0 20px 50px rgba(4,12,24,.60),0 3px 10px rgba(4,12,24,.30),',
+    '               0 0 0 3px rgba(255,255,255,.72) !important}',
     '  .wz-hd{gap:4px !important;margin-bottom:3px !important}',
     '  .wz-back,.wz-x{width:22px !important;height:22px !important;font-size:12px !important}',
     '  .wz-t{font-size:12px !important;line-height:1.25 !important;padding-top:0 !important}',
