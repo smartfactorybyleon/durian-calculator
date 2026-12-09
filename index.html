@@ -1271,5 +1271,200 @@ renderFees('cn');
 })();
 </script>
 <script src="./wizard.js?v=41"></script>
+
+<!-- 计算完成庆祝：撒花 + 烟花 -->
+<script>
+(function () {
+  if (window.__celebOn) return;
+  window.__celebOn = true;
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  } catch (e) {}
+
+  var COOLDOWN = 25000;      // 25 秒内不重复
+  var SETTLE = 2200;         // 停手 2.2 秒算「填完」
+  var last = 0, timer = 0, running = false;
+
+  function num(id) {
+    var el = document.getElementById(id);
+    if (!el) return 0;
+    var s = String(el.textContent || '').replace(/[^\d.\-]/g, '');
+    var v = parseFloat(s);
+    return isFinite(v) ? v : 0;
+  }
+  function ready() {
+    return num('sumTotalCost') > 0 && num('sumWeight') > 0 && num('sumQty') > 0;
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var now = Date.now();
+      if (running) return;
+      if (!ready()) return;
+      if (now - last < COOLDOWN) return;
+      last = now;
+      celebrate();
+    }, SETTLE);
+  }
+
+  document.addEventListener('input', schedule, true);
+  document.addEventListener('change', schedule, true);
+
+  /* 测试入口：?celebtest=1 自动填一行数据并触发 */
+  try {
+    if (/[?&]celebtest=1/.test(location.search)) {
+      setTimeout(function () {
+        var tr = document.querySelector('#gradeBody tr');
+        if (!tr) return;
+        var setV = function (sel, v) {
+          var i = tr.querySelector(sel);
+          if (!i) return;
+          i.removeAttribute('readonly');
+          i.value = String(v);
+          i.dispatchEvent(new Event('input', { bubbles: true }));
+          i.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        setV('.qty', 10);
+        setV('.wt', 10);
+        setV('.price', 100);
+        schedule();
+      }, 900);
+    }
+  } catch (e) {}
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && /^(BUTTON|SELECT)$/.test(t.tagName)) schedule();
+  }, true);
+
+  var COLORS = ['#FFC857', '#F2545B', '#37C978', '#3AA0FF', '#B76CF0', '#FF8A3D', '#21D4C4'];
+
+  function celebrate() {
+    running = true;
+    var cv = document.createElement('canvas');
+    cv.id = 'celebCanvas';
+    cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;' +
+      'pointer-events:none;z-index:9998';
+    document.body.appendChild(cv);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = 0, H = 0;
+    function resize() {
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      var ctx = cv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    var ctx = cv.getContext('2d');
+
+    var parts = [];      // 彩带
+    var sparks = [];     // 烟花火星
+    var t0 = performance.now();
+    var stopAt = 4600;
+
+    function confettiBurst(x, y, dir) {
+      for (var i = 0; i < 90; i++) {
+        var a = dir * (Math.PI / 4) + (Math.random() - 0.5) * 1.5;
+        var sp = 380 + Math.random() * 520;
+        parts.push({
+          x: x, y: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - 220,
+          w: 5 + Math.random() * 6,
+          h: 8 + Math.random() * 10,
+          rot: Math.random() * 6.28,
+          vrot: (Math.random() - 0.5) * 14,
+          col: COLORS[(Math.random() * COLORS.length) | 0],
+          life: 1
+        });
+      }
+    }
+
+    function firework(x, y) {
+      var col = COLORS[(Math.random() * COLORS.length) | 0];
+      var n = 46 + ((Math.random() * 26) | 0);
+      for (var i = 0; i < n; i++) {
+        var a = (i / n) * Math.PI * 2 + Math.random() * 0.12;
+        var sp = 150 + Math.random() * 290;
+        sparks.push({
+          x: x, y: y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          col: col,
+          life: 1,
+          r: 1.4 + Math.random() * 1.8
+        });
+      }
+    }
+
+    // 两侧礼炮
+    confettiBurst(0, H * 0.98, -Math.PI / 3);
+    setTimeout(function () { if (running) confettiBurst(W, H * 0.98, -Math.PI + Math.PI / 3); }, 180);
+    // 三朵烟花
+    setTimeout(function () { if (running) firework(W * (0.22 + Math.random() * 0.16), H * (0.20 + Math.random() * 0.12)); }, 520);
+    setTimeout(function () { if (running) firework(W * (0.62 + Math.random() * 0.16), H * (0.16 + Math.random() * 0.14)); }, 1080);
+    setTimeout(function () { if (running) firework(W * (0.40 + Math.random() * 0.22), H * (0.26 + Math.random() * 0.12)); }, 1660);
+
+    var prev = performance.now();
+    function loop(now) {
+      if (!running) return;
+      var dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      var el = now - t0;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 烟花
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var s = sparks[i];
+        s.vy += 420 * dt;
+        s.vx *= 0.985; s.vy *= 0.985;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        s.life -= dt * 0.62;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, s.life) * 0.95;
+        ctx.fillStyle = s.col;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * (0.5 + s.life * 0.9), 0, 6.283);
+        ctx.fill();
+      }
+
+      // 彩带
+      ctx.globalCompositeOperation = 'source-over';
+      for (var j = parts.length - 1; j >= 0; j--) {
+        var p = parts[j];
+        p.vy += 760 * dt;
+        p.vx *= 0.99;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        p.rot += p.vrot * dt;
+        if (p.y > H + 40) { parts.splice(j, 1); continue; }
+        if (el > 3000) {
+          p.life -= dt * 1.2;
+          if (p.life <= 0) { parts.splice(j, 1); continue; }
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.col;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+
+      if (el > stopAt) { finish(); return; }
+      requestAnimationFrame(loop);
+    }
+
+    function finish() {
+      running = false;
+      window.removeEventListener('resize', resize);
+      if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
+    }
+
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
 </body>
 </html>
