@@ -70,8 +70,11 @@
     '#gradeBody input,#thFeeBody input,#cnFeeBody input{pointer-events:none !important}',
     '#gradeBody td,#thFeeBody td,#cnFeeBody td{cursor:pointer}',
     '#exchangeRate{pointer-events:auto}',
-    /* 高亮框层级必须低于吸顶导航(500)，否则输入框滚到导航下面时描边会盖住导航 */
-    '.wz-focus{outline:3px solid #B3261E !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:4}',
+    /* 正在填写的格子：蓝色描边（层级低于吸顶导航） */
+    '.wz-focus{outline:2.5px solid #0F4C81 !important;outline-offset:1px;background:#E8F1F8 !important;position:relative;z-index:4}',
+    /* 该填但还没填的格子：红色描边提示 */
+    '.wz-empty{outline:2.5px solid rgba(179,38,30,.75) !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:3}',
+    '.wz-empty.wz-focus{outline-color:#0F4C81 !important}',
     /* ===== 手机端：弹窗尽量小，避免被键盘顶掉 ===== */
     '@media(max-width:600px){',
     /* 手机：遮罩更深，弹窗白底更纯净，层次拉开 */
@@ -231,6 +234,22 @@
     pop.querySelector('.wz-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmValue(); });
     pop.querySelector('.wz-in').addEventListener('focus', function () { setTimeout(function(){ if (cur) place(cur.input); }, 350); });
   }
+
+  /* 扫描所有可填格子：空的标红，填了的恢复正常 */
+  function syncEmptyMarks() {
+    var list = document.querySelectorAll(
+      '#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.hasAttribute('data-auto')) { el.classList.remove('wz-empty'); continue; }
+      var raw = String(el.value == null ? '' : el.value).trim();
+      var n = Number(raw);
+      var empty = (raw === '') || !isFinite(n) || n === 0;
+      if (empty) el.classList.add('wz-empty');
+      else el.classList.remove('wz-empty');
+    }
+  }
+  window.__syncEmptyMarks = syncEmptyMarks;
 
   function markFocus(input) {
     /* 先清掉所有残留高亮，保证屏幕上最多只有一个红框 */
@@ -515,6 +534,12 @@
     injectStyle();
     bindDelegation();
     bindClicks();
+
+    /* 空值提示：输入变化 / 表格重渲染后自动刷新 */
+    syncEmptyMarks();
+    document.addEventListener('input', syncEmptyMarks, true);
+    document.addEventListener('change', syncEmptyMarks, true);
+    setInterval(syncEmptyMarks, 900);
     /* 只做绑定巡检，不再周期性重新 place()（会造成弹窗抖动）。
        位置仅在：弹窗显示时、窗口尺寸变化时、键盘弹起时更新。 */
     setInterval(function () { bindClicks(); }, 1200);
