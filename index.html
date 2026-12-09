@@ -137,15 +137,68 @@ tr.total-row td{border-bottom:none}
 #gradeTable.show-extra{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 /* 顶部条 */
-#topBar{position:sticky;top:0;z-index:500;background:#F7F7F4;padding:8px 0 10px;margin-bottom:10px;border-bottom:1px solid #D8DBD6}
-#langBar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}
-.lang-btn{padding:6px 12px;border:1px solid var(--border);background:#fff;color:var(--primary);border-radius:2px;font-size:12px;font-weight:700;cursor:pointer}
-.lang-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* ===== 顶栏：单行，导航可横滑，语言下拉，吸顶 ===== */
+#topBar{
+  position:sticky;top:0;z-index:500;
+  display:flex;align-items:center;gap:8px;
+  height:44px;padding:0 0 0 2px;margin-bottom:10px;
+  background:rgba(247,247,244,.96);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:1px solid #D8DBD6;
+}
+/* 导航：横向滚动，不换行 */
+#navScroll{
+  flex:1 1 auto;min-width:0;
+  display:flex;align-items:center;gap:5px;
+  overflow-x:auto;overflow-y:hidden;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:0 2px;
+}
+#navScroll::-webkit-scrollbar{display:none}
+.nav-a{
+  flex:0 0 auto;white-space:nowrap;
+  padding:6px 12px;border-radius:15px;
+  background:#fff;color:var(--primary);text-decoration:none;
+  font-size:12px;font-weight:700;
+  border:1px solid var(--border);
+  transition:.16s ease;
+}
+.nav-a:hover{border-color:var(--primary)}
+.nav-a.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* 语言下拉：贴右，留 4px 距离 */
+#langWrap{position:relative;flex:0 0 auto;margin-right:4px}
+#langToggle{
+  display:flex;align-items:center;gap:4px;
+  height:28px;padding:0 9px;
+  border:1px solid var(--border);border-radius:15px;
+  background:#fff;color:var(--primary);
+  font-size:12px;font-weight:700;font-family:inherit;
+  cursor:pointer;white-space:nowrap;
+}
+#langToggle svg{opacity:.6}
+#langMenu{
+  position:absolute;right:0;top:calc(100% + 5px);
+  min-width:96px;padding:4px;
+  background:#fff;border:1px solid var(--border);border-radius:8px;
+  box-shadow:0 8px 24px rgba(8,20,35,.18);
+  z-index:600;
+}
+#langMenu[hidden]{display:none}
+#langMenu button{
+  display:block;width:100%;text-align:left;
+  padding:7px 10px;border:none;border-radius:5px;
+  background:transparent;color:var(--text);
+  font-size:12.5px;font-family:inherit;cursor:pointer;
+}
+#langMenu button:hover{background:#F4F8FB}
+#langMenu button.on{background:rgba(15,76,129,.1);color:var(--primary);font-weight:700}
 @media(max-width:900px){
   #topBar{padding:6px 0 8px}
   #topBar a{padding:6px 10px!important;font-size:11px!important}
-  .lang-btn{padding:5px 10px;font-size:11px}
-}
+  }
 
 /* 汇率模块（输入+来源 合为一体） */
 .fx-module{padding:0}
@@ -219,23 +272,33 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
 </head>
 <body>
 
-  <!-- 顶部：语言栏 + 栏目导航（滚动后吸顶） -->
+  <!-- 顶部：导航（可横滑）+ 语言下拉，单行吸顶 -->
   <div id="topBar">
-    <div id="langBar">
-      <button data-lang="zh" class="lang-btn on">中文</button>
-      <button data-lang="th" class="lang-btn">ไทย</button>
-      <button data-lang="en" class="lang-btn">EN</button>
-      <button data-lang="vi" class="lang-btn">VI</button>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a href="./" data-nav="cost" style="padding:8px 16px;border-radius:2px;background:var(--primary);color:#fff;text-decoration:none;font-size:13px;font-weight:700">成本核算器</a>
-      <a href="./market.html" data-nav="market" style="padding:8px 16px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">出口行情</a>
-      <a href="./domestic.html" data-nav="domestic" style="padding:8px 16px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:13px;font-weight:700;border:1px solid var(--border)">国内行情</a>
-      <a href="./longan.html" data-nav="longan" style="padding:8px 16px;border-radius:2px;background:#fff;color:#0F4C81;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #D8DBD6">龙眼行情</a>
-<a href="./route.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">陆运路线</a>
-<a href="./brand.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">品牌行情</a>
-<a href="./markets.html" style="padding:8px 14px;border-radius:2px;background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border:1px solid var(--border)">批发市场</a>
-<a href="./weather.html" style="padding:8px 14px;border:1px solid var(--border);background:#fff;color:var(--primary);text-decoration:none;font-size:12px;font-weight:700;border-radius:2px">产地天气</a>
+    <nav id="navScroll">
+      <a href="./" data-nav="cost" class="nav-a on">成本核算器</a>
+      <a href="./market.html" data-nav="market" class="nav-a">出口行情</a>
+      <a href="./domestic.html" data-nav="domestic" class="nav-a">国内行情</a>
+      <a href="./longan.html" data-nav="longan" class="nav-a">龙眼行情</a>
+      <a href="./route.html" data-nav="route" class="nav-a">陆运路线</a>
+      <a href="./brand.html" data-nav="brand" class="nav-a">品牌行情</a>
+      <a href="./markets.html" data-nav="markets" class="nav-a">批发市场</a>
+      <a href="./weather.html" data-nav="weather" class="nav-a">产地天气</a>
+    </nav>
+
+    <div id="langWrap">
+      <button id="langToggle" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span id="langLabel">中文</span>
+        <svg width="9" height="6" viewBox="0 0 10 6" aria-hidden="true">
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div id="langMenu" role="listbox" hidden>
+        <button data-lang="zh" role="option">中文</button>
+        <button data-lang="th" role="option">ไทย</button>
+        <button data-lang="en" role="option">EN</button>
+        <button data-lang="vi" role="option">VI</button>
+      </div>
     </div>
   </div>
 
@@ -837,7 +900,13 @@ renderFees('cn');
     });
     document.title = t.appTitle.replace(/^\s*/, '');
     document.documentElement.lang = lang;
-    document.querySelectorAll('#langBar .lang-btn').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+    /* 同步语言下拉：高亮当前项 + 更新按钮文字 */
+    var LBL = { zh:'中文', th:'ไทย', en:'EN', vi:'VI' };
+    document.querySelectorAll('#langMenu button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.lang === lang);
+    });
+    var lb = document.getElementById('langLabel');
+    if (lb) lb.textContent = LBL[lang] || '中文';
   }
 
   // 行内名称：费用名（只读文本）+ 级别名（可编辑，未改过的跟随语言）
@@ -883,9 +952,44 @@ renderFees('cn');
     try { window.dispatchEvent(new Event('langchange')); } catch (e) {}
   }
 
-  document.querySelectorAll('#langBar .lang-btn').forEach(function (b) {
-    b.addEventListener('click', function () { apply(b.dataset.lang); });
-  });
+  /* 语言下拉菜单：点击展开/收起 */
+  (function bindLangMenu(){
+    var wrap = document.getElementById('langWrap');
+    var toggle = document.getElementById('langToggle');
+    var menu = document.getElementById('langMenu');
+    if (!wrap || !toggle || !menu) return;
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = menu.hidden;
+      menu.hidden = !willOpen;
+      toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+
+    menu.querySelectorAll('button[data-lang]').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        apply(b.dataset.lang);
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    /* 点外面收起 */
+    document.addEventListener('click', function () {
+      if (!menu.hidden) {
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+    /* Esc 收起 */
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !menu.hidden) {
+        menu.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
   var saved = 'zh';
   try { saved = localStorage.getItem(LANG_KEY) || 'zh'; } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { apply(saved); });
