@@ -385,31 +385,63 @@
   // ---- 点击任意格子也可直接弹出（含返回历史） ----
   function bindClicks() {
     Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate'), function (inp) {
-      /* 所有输入框统一只读：手机上不弹系统键盘，一律用下方弹窗填写 */
-      if (!inp.readOnly) {
-        inp.readOnly = true;
-        inp.setAttribute('readonly', '');
-        inp.setAttribute('inputmode', 'none');   // 双保险：不唤起键盘
-      }
+      /* 彻底禁止弹出系统键盘：
+         readonly + tabindex=-1 + inputmode=none + pointer-events:none
+         Android 上仅靠 readonly 仍可能被点出键盘，所以要禁用指针事件，
+         改由外层元素承接点击。 */
+      if (!inp.readOnly) inp.readOnly = true;
+      inp.setAttribute('readonly', '');
+      inp.setAttribute('tabindex', '-1');
+      inp.setAttribute('inputmode', 'none');
+      inp.setAttribute('autocomplete', 'off');
       inp.style.cursor = 'pointer';
-      if (inp.__wzBound) return;
-      inp.__wzBound = true;
+
+      var isRate = (inp.id === 'exchangeRate');
 
       function openWizard() {
         if (inp.offsetParent === null) return;      // 已折叠的列不弹窗
         if (cur && cur.input === inp) return;
         if (cur) history.push(cur.input);
         if (pendingFirst === inp) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
+        try { inp.blur(); } catch (_) {}
         show(inp);
-        try { inp.blur(); } catch (e) {}            // 立即失焦，避免键盘闪现
       }
 
-      inp.addEventListener('click', openWizard);
-      /* 保留 focus 兜底（键盘导航/部分机型） */
-      inp.addEventListener('focus', function (e) {
-        try { inp.blur(); } catch (_) {}
-        openWizard();
-      });
+      if (isRate) {
+        /* 汇率框：本身可点（父层含「取实时汇率」按钮，不能挂父层） */
+        inp.style.pointerEvents = 'auto';
+        if (!inp.__wzBound) {
+          inp.__wzBound = true;
+          inp.addEventListener('click', openWizard);
+          inp.addEventListener('mousedown', function (e) { e.preventDefault(); }, { passive: false });
+        }
+        inp.addEventListener('focus', function () { try { inp.blur(); } catch (_) {} openWizard(); });
+        return;
+      }
+
+      /* 表格输入框：禁用指针事件，由所在单元格 td 承接点击 */
+      inp.style.pointerEvents = 'none';
+      var host = inp.closest('td') || inp.parentNode;
+      if (!host) return;
+      if (!host.__wzHost) {
+        host.__wzHost = true;
+        host.style.cursor = 'pointer';
+        host.addEventListener('click', function () {
+          var target = host.querySelector('input');
+          if (target) {
+            if (target.offsetParent === null) return;
+            if (cur && cur.input === target) return;
+            if (cur) history.push(cur.input);
+            if (pendingFirst === target) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
+            show(target);
+          }
+        });
+      }
+      /* 兜底：万一仍有 focus，立即失焦 */
+      if (!inp.__wzFocusClick) {
+        inp.__wzFocusClick = true;
+        inp.addEventListener('focus', function () { try { inp.blur(); } catch (_) {} openWizard(); });
+      }
     });
   }
 
