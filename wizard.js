@@ -70,7 +70,8 @@
     '#gradeBody input,#thFeeBody input,#cnFeeBody input{pointer-events:none !important}',
     '#gradeBody td,#thFeeBody td,#cnFeeBody td{cursor:pointer}',
     '#exchangeRate{pointer-events:auto}',
-    '.wz-focus{outline:3px solid #B3261E !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:2147482999}',
+    /* 高亮框层级必须低于吸顶导航(500)，否则输入框滚到导航下面时描边会盖住导航 */
+    '.wz-focus{outline:3px solid #B3261E !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:4}',
     /* ===== 手机端：弹窗尽量小，避免被键盘顶掉 ===== */
     '@media(max-width:600px){',
     /* 手机：遮罩更深，弹窗白底更纯净，层次拉开 */
@@ -232,7 +233,9 @@
   }
 
   function markFocus(input) {
-    if (cur && cur.input) cur.input.classList.remove('wz-focus');
+    /* 先清掉所有残留高亮，保证屏幕上最多只有一个红框 */
+    var olds = document.querySelectorAll('.wz-focus');
+    for (var oi = 0; oi < olds.length; oi++) olds[oi].classList.remove('wz-focus');
     if (input) {
       input.classList.add('wz-focus');
       try { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { input.scrollIntoView(); }
@@ -523,6 +526,13 @@
       first.classList.add('wz-focus');
       try { first.scrollIntoView({ block: 'center' }); } catch (e) {}
       pendingFirst = first;
+      /* 提示性高亮，几秒后自动取消，避免一直挂着红框 */
+      setTimeout(function () {
+        if (pendingFirst === first && !(cur && cur.input === first)) {
+          first.classList.remove('wz-focus');
+          pendingFirst = null;
+        }
+      }, 3500);
     }, 600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
