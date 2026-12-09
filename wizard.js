@@ -33,7 +33,16 @@
   };
 
   var CSS = [
-    '.wz-pop{position:fixed;left:10px;top:10px;z-index:2147483000;background:#fff;border-radius:2px;box-shadow:0 10px 34px rgba(0,0,0,.30);width:300px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:12px;font-size:14px;display:none}',
+    /* 遮罩：压暗背景表格，突出弹窗 */
+    '.wz-mask{position:fixed;inset:0;z-index:2147482990;background:rgba(15,25,40,.42);',
+    '  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);',
+    '  opacity:0;transition:opacity .18s ease;pointer-events:none}',
+    '.wz-mask.on{opacity:1;pointer-events:auto}',
+    /* 弹窗：白底 + 明显阴影 + 细边框，与遮罩形成层次 */
+    '.wz-pop{position:fixed;left:10px;top:10px;z-index:2147483000;background:#fff;',
+    '  border-radius:10px;border:1px solid rgba(15,76,129,.12);',
+    '  box-shadow:0 18px 46px rgba(8,20,35,.34),0 2px 8px rgba(8,20,35,.16);',
+    '  width:300px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:14px;font-size:14px;display:none}',
     '.wz-pop.on{display:block}',
     '.wz-arrow{position:absolute;width:16px;height:16px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.08);transform:rotate(45deg);pointer-events:none;z-index:1}',
     '.wz-arrow.left{left:-7px;top:22px}',
@@ -58,9 +67,12 @@
     '.wz-focus{outline:3px solid #B3261E !important;outline-offset:1px;background:#FBEDEC !important;position:relative;z-index:2147482999}',
     /* ===== 手机端：弹窗尽量小，避免被键盘顶掉 ===== */
     '@media(max-width:600px){',
+    /* 手机：遮罩更深，弹窗白底更纯净，层次拉开 */
+    '  .wz-mask{background:rgba(12,20,34,.58) !important}',
     '  .wz-pop{width:auto !important;left:8px !important;right:8px !important;',
-    '    padding:8px 9px !important;border-radius:8px !important;font-size:12px !important;',
-    '    box-shadow:0 6px 22px rgba(0,0,0,.26) !important}',
+    '    padding:9px 10px !important;border-radius:12px !important;font-size:12px !important;',
+    '    border:1px solid rgba(15,76,129,.16) !important;',
+    '    box-shadow:0 16px 40px rgba(6,16,30,.46),0 2px 6px rgba(6,16,30,.20) !important}',
     '  .wz-hd{gap:4px !important;margin-bottom:3px !important}',
     '  .wz-back,.wz-x{width:22px !important;height:22px !important;font-size:12px !important}',
     '  .wz-t{font-size:12px !important;line-height:1.25 !important;padding-top:0 !important}',
@@ -90,7 +102,7 @@
     '}'
   ].join('\n');
 
-  var pop, cur = null, history = [], pendingFirst = null;
+  var pop, mask = null, cur = null, history = [], pendingFirst = null;
 
   function lang() { return window.WIZ_LANG || 'zh'; }
   function txt(o) { return o && (o[lang()] || o.zh); }
@@ -174,6 +186,19 @@
   // ---- DOM ----
   function ensureDom() {
     if (pop) return;
+    /* 遮罩层：压暗背景，突出弹窗 */
+    mask = document.createElement('div');
+    mask.className = 'wz-mask';
+    /* 点遮罩关闭：若输入框有内容，先自动确认，避免用户输入丢失 */
+    mask.addEventListener('click', function(){
+      var inp2 = pop && pop.querySelector('.wz-in');
+      var hasVal = inp2 && String(inp2.value || '').trim() !== '';
+      var okBtn = pop && pop.querySelector('.wz-ok');
+      if (hasVal && okBtn) { okBtn.click(); }
+      else { closeAll(); }
+    });
+    document.body.appendChild(mask);
+
     pop = document.createElement('div');
     pop.className = 'wz-pop';
     pop.innerHTML = [
@@ -302,6 +327,7 @@
     pop.querySelector('.wz-skip').textContent = u.skip;
     markFocus(input);
     pop.classList.add('on');
+    if (mask) mask.classList.add('on');
     // 先显示再定位，确保拿到真实宽度
     place(input);
     requestAnimationFrame(function () { place(input); });
@@ -324,6 +350,7 @@
   function closeAll() {
     if (cur && cur.input) cur.input.classList.remove('wz-focus');
     if (pop) pop.classList.remove('on');
+    if (mask) mask.classList.remove('on');
     cur = null;
     history = [];
     pendingFirst = null;
@@ -343,7 +370,7 @@
     if (!found) {
       // 走到末尾：收起弹窗，取消高亮
       if (cur && cur.input) cur.input.classList.remove('wz-focus');
-      pop.classList.remove('on'); cur = null;
+      pop.classList.remove('on'); if (mask) mask.classList.remove('on'); cur = null;
       return;
     }
     show(found);
@@ -395,7 +422,7 @@
 
   window.wizard = {
     open: function (i) { var l = collect(); if (l.length) show(l[i || 0]); },
-    close: function () { if (cur && cur.input) cur.input.classList.remove('wz-focus'); pop && pop.classList.remove('on'); cur = null; },
+    close: function () { if (cur && cur.input) cur.input.classList.remove('wz-focus'); pop && pop.classList.remove('on'); if (mask) mask.classList.remove('on'); cur = null; },
     collect: collect
   };
 })();
