@@ -218,7 +218,7 @@
       { name:'DU税费',        calcType:'manual',    value:5000, required:true  },
       { name:'检测费用',      calcType:'manual',    value:7000, required:true  },
       { name:'果标',          calcType:'manual',    value:0,    required:false },
-      { name:'泰国段运费',    calcType:'manual',    value:0,    required:false }
+      { name:'泰国段运费',    calcType:'same',      value:200000, required:false }
     ],
     cnFees: [
       { name:'清关费',        calcType:'manual', value:0, required:true  },
@@ -268,7 +268,7 @@
     (o.thFees || []).forEach(function(f){
       out.thFees.push({
         name: String(f.name || ''),
-        calcType: (f.calcType === 'weight' || f.calcType === 'qty' || f.calcType === 'shrinkage') ? f.calcType : 'manual',
+        calcType: /^(weight|qty|shrinkage|same)$/.test(f.calcType || '') ? f.calcType : 'manual',
         value: num(f.value, 0),
         required: !!f.required
       });
@@ -280,6 +280,13 @@
         value: num(f.value, 0),
         required: !!f.required
       });
+    });
+    /* 迁移：老配置里「泰国段运费」为手动且 0 的，升级为一次性总额 20 万 */
+    out.thFees.forEach(function(f){
+      if (f.name === '泰国段运费' && f.calcType !== 'same' && !f.value){
+        f.calcType = 'same';
+        f.value = 200000;
+      }
     });
     if (!out.grades.length) out.grades = b.grades;
     if (!out.thFees.length) out.thFees = b.thFees;
@@ -368,7 +375,7 @@
 
       var t = el('div', 'fld'); t.setAttribute('data-l', '计算方式');
       var sel = el('select');
-      [['manual','手动填金额'],['weight','按总净重 × 单价'],['qty','按件数 × 单价'],['shrinkage','失水（自动）']]
+      [['manual','手动填金额'],['weight','按总净重 × 单价'],['qty','按件数 × 单价'],['same','金额 = 单价（一次性总额）'],['shrinkage','失水（自动）']]
         .forEach(function(o){
           var op = el('option'); op.value = o[0]; op.textContent = o[1];
           if (f.calcType === o[0]) op.selected = true;
@@ -379,7 +386,10 @@
       t.appendChild(sel); row.appendChild(t);
 
       var v = el('div', 'fld');
-      v.setAttribute('data-l', f.calcType === 'manual' || f.calcType === 'shrinkage' ? '金额' : '单价');
+      v.setAttribute('data-l',
+        f.calcType === 'manual' ? '金额' :
+        f.calcType === 'shrinkage' ? '金额（自动）' :
+        f.calcType === 'same' ? '总额（金额自动相同）' : '单价');
       var vi = el('input'); vi.type = 'number'; vi.min = '0'; vi.step = '0.01';
       vi.value = f.value;
       vi.disabled = (f.calcType === 'shrinkage');

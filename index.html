@@ -460,7 +460,7 @@ const DEFAULT_TH_FEES = [
   { name:'DU税费', amount:5000 },
   { name:'检测费用', amount:7000 },
   { name:'果标', amount:0 },
-  { name:'泰国段运费', amount:0 }
+  { name:'泰国段运费', unitPrice:200000, calcType:'same' }
 ];
 
 const DEFAULT_CN_FEES = [
@@ -494,6 +494,9 @@ let cnFees = JSON.parse(JSON.stringify(DEFAULT_CN_FEES));
         if (f.calcType === 'weight' || f.calcType === 'qty'){
           o.unitPrice = +f.value || 0;
           o.calcType = f.calcType;
+        } else if (f.calcType === 'same'){
+          o.unitPrice = +f.value || 0;
+          o.calcType = 'same';
         } else if (f.calcType === 'shrinkage'){
           o.amount = 0;
           o.calcType = 'shrinkage';
@@ -501,6 +504,16 @@ let cnFees = JSON.parse(JSON.stringify(DEFAULT_CN_FEES));
           o.amount = +f.value || 0;
         }
         return o;
+      });
+      /* 迁移：老配置里「泰国段运费」还是手动且为 0 的，
+         升级成「金额 = 单价」默认 20 万 */
+      thFees.forEach(function(o){
+        if (o.name === '泰国段运费' && o.calcType !== 'same' &&
+            !o.unitPrice && !o.amount){
+          o.calcType = 'same';
+          o.unitPrice = 200000;
+          delete o.amount;
+        }
       });
     }
     if (Array.isArray(c.cnFees) && c.cnFees.length){
@@ -607,6 +620,9 @@ function calc() {
       f.amount = totalWeight * (f.unitPrice || 0);
     } else if (f.calcType === 'qty') {
       f.amount = sumQty * (f.unitPrice || 0);
+    } else if (f.calcType === 'same') {
+      // 一次性总额：金额 = 单价（只填单价，金额自动相同）
+      f.amount = f.unitPrice || 0;
     } else if (f.calcType === 'shrinkage') {
       // 失水 = 收果价总额฿ ÷ (1-0.05) × 0.05
       f.amount = fruitPriceTotalTHB / (1 - 0.05) * 0.05;
