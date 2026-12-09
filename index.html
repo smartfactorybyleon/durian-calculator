@@ -508,9 +508,15 @@ let cnFees = JSON.parse(JSON.stringify(DEFAULT_CN_FEES));
         return { name: String(f.name || ''), amount: +f.value || 0, __req: !!f.required };
       });
     }
-    if (c.exchangeRate && isFinite(c.exchangeRate.value)){
-      window.__defaultRate = +c.exchangeRate.value;
-      window.__rateRequired = !!c.exchangeRate.required;
+    if (c.exchangeRate){
+      var ex = c.exchangeRate;
+      window.__rateRequired = (ex.required !== false);
+      if (ex.mode === 'fixed' && isFinite(ex.value)){
+        window.__defaultRate = +ex.value;   // 固定值：覆盖输入框
+        window.__fxFixed = true;            // 且不再被自动抓取覆盖
+      } else {
+        window.__fxSource = /^(boc|bot|ecb)$/.test(ex.source || '') ? ex.source : 'boc';
+      }
     }
   } catch (e) {}
 })();
@@ -1199,10 +1205,12 @@ renderFees('cn');
     if (!isNaN(d)) return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
     return v;
   }
-  var selectedSrc = 'boc';   // 默认选用中国银行
+  var selectedSrc = window.__fxSource || 'boc';   // 默认中国银行，可被参数配置覆盖
   var firstFill = true;      // 首次填充时把汇率自动写进输入框
   function fill(rr, res){
     var tr = document.querySelector('#fxTable tr[data-row="' + rr.id + '"]'); if (!tr) return;
+    /* 参数配置里选了「固定值」时，不自动改写汇率框 */
+    var lockInput = !!window.__fxFixed;
     var nameTd = tr.querySelectorAll('td')[1];
     var timeEl = nameTd ? nameTd.querySelector('.fx-time') : null;
     var box = tr.querySelector('.fx-box');
@@ -1253,6 +1261,8 @@ renderFees('cn');
   window.addEventListener('langchange', function(){ refreshAll(); });
   // 首屏：取到中行价后自动写入汇率框（两位小数）
   function autoFillRate(attempt) {
+    /* 参数配置选了「固定值」时，不自动改写汇率框 */
+    if (window.__fxFixed) return;
     attempt = attempt || 0;
     var key = selectedSrc;
     fromFxJson(key === 'boc' ? 'boc' : key).then(function (v) {
@@ -1263,6 +1273,14 @@ renderFees('cn');
     });
   }
   refreshAll();
+  /* 让单选框状态跟随配置的默认来源 */
+  setTimeout(function () {
+    try {
+      var tr = document.querySelector('#fxTable tr[data-row="' + selectedSrc + '"]');
+      var box = tr && tr.querySelector('.fx-box');
+      if (box) box.checked = true;
+    } catch (e) {}
+  }, 400);
   setTimeout(function () { autoFillRate(0); }, 300);
   // 格式化初始值（保证两位小数）
   setTimeout(function () {

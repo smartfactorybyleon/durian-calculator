@@ -120,15 +120,30 @@
 <section>
   <div class="sec-head">
     <h2>汇率</h2>
-    <span class="tip">打开核算器时填这个值</span>
+    <span class="tip">自动抓取时默认用中国银行，用户也可在页面上换来源</span>
   </div>
   <div class="card">
-    <div class="row fees">
-      <div class="fld" data-l="名称"><input type="text" value="汇率 THB → CNY" disabled></div>
-      <div class="fld" data-l="说明"><input type="text" value="泰铢兑人民币" disabled></div>
-      <div class="fld" data-l="默认值"><input type="number" id="fxValue" step="0.01" min="0.01" value="5.00"></div>
+    <div class="row" style="grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fld" data-l="取值方式">
+        <select id="fxMode">
+          <option value="auto">自动抓取实时汇率（推荐）</option>
+          <option value="fixed">固定值（不联网）</option>
+        </select>
+      </div>
+      <div class="fld" data-l="默认来源">
+        <select id="fxSource">
+          <option value="boc">🇨🇳 中国银行（第一行）</option>
+          <option value="bot">🇹🇭 泰国银行价</option>
+          <option value="ecb">🇪🇺 ECB 参考</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" id="fxFixedRow" style="grid-template-columns:1fr 1fr;gap:10px">
+      <div class="fld" data-l="固定值"><input type="number" id="fxValue" step="0.01" min="0.01" value="5.00"></div>
       <div class="fld req" data-l="必填"><input type="checkbox" id="fxReq" checked><span>必填</span></div>
-      <div></div>
+    </div>
+    <div class="row" id="fxReqRow" style="grid-template-columns:1fr;gap:10px">
+      <div class="fld req" data-l="必填"><input type="checkbox" id="fxReq2" checked><span>必填</span></div>
     </div>
   </div>
 </section>
@@ -187,7 +202,7 @@
   /* ---- 内置默认（与核算器保持一致） ---- */
   var BUILTIN = {
     version: 1,
-    exchangeRate: { value: 5.00, required: true },
+    exchangeRate: { mode: 'auto', source: 'boc', value: 5.00, required: true },
     grades: [
       { name:'AB', qty:0, wt:0, price:0, required:true },
       { name:'C',  qty:0, wt:0, price:0, required:true },
@@ -234,8 +249,13 @@
     var b = clone(BUILTIN);
     var out = {
       version: 1,
-      exchangeRate: { value: num(o.exchangeRate && o.exchangeRate.value, 5.0),
-                      required: !!(o.exchangeRate && o.exchangeRate.required) },
+      exchangeRate: {
+        mode: (o.exchangeRate && o.exchangeRate.mode === 'fixed') ? 'fixed' : 'auto',
+        source: (o.exchangeRate && /^(boc|bot|ecb)$/.test(o.exchangeRate.source || ''))
+                  ? o.exchangeRate.source : 'boc',
+        value: num(o.exchangeRate && o.exchangeRate.value, 5.0),
+        required: (o.exchangeRate && o.exchangeRate.required !== false)
+      },
       grades: [], thFees: [], cnFees: []
     };
     (o.grades || []).forEach(function(g){
@@ -281,11 +301,24 @@
 
   /* ---------------- 渲染 ---------------- */
   function render(){
-    document.getElementById('fxValue').value = cfg.exchangeRate.value;
-    document.getElementById('fxReq').checked = cfg.exchangeRate.required;
+    renderFx();
     renderGrades();
     renderFees('th', cfg.thFees, document.getElementById('thCard'));
     renderFees('cn', cfg.cnFees, document.getElementById('cnCard'));
+  }
+
+  function renderFx(){
+    var fx = cfg.exchangeRate;
+    document.getElementById('fxMode').value = fx.mode;
+    document.getElementById('fxSource').value = fx.source;
+    document.getElementById('fxValue').value = fx.value;
+    document.getElementById('fxReq').checked = fx.required;
+    document.getElementById('fxReq2').checked = fx.required;
+    var isFixed = fx.mode === 'fixed';
+    document.getElementById('fxFixedRow').style.display = isFixed ? '' : 'none';
+    document.getElementById('fxReqRow').style.display = isFixed ? 'none' : '';
+    document.getElementById('fxSource').disabled = isFixed;
+    document.getElementById('fxSource').style.opacity = isFixed ? '.5' : '1';
   }
 
   function renderGrades(){
@@ -376,8 +409,20 @@
     toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 1800);
   }
 
+  document.getElementById('fxMode').onchange = function(){
+    cfg.exchangeRate.mode = this.value;
+    renderFx();
+  };
+  document.getElementById('fxSource').onchange = function(){ cfg.exchangeRate.source = this.value; };
   document.getElementById('fxValue').oninput = function(){ cfg.exchangeRate.value = num(this.value, 5.0); };
-  document.getElementById('fxReq').onchange = function(){ cfg.exchangeRate.required = this.checked; };
+  document.getElementById('fxReq').onchange = function(){
+    cfg.exchangeRate.required = this.checked;
+    document.getElementById('fxReq2').checked = this.checked;
+  };
+  document.getElementById('fxReq2').onchange = function(){
+    cfg.exchangeRate.required = this.checked;
+    document.getElementById('fxReq').checked = this.checked;
+  };
 
   document.getElementById('addGrade').onclick = function(){
     cfg.grades.push({ name:'新等级', qty:0, wt:0, price:0, required:false });
@@ -394,6 +439,8 @@
 
   document.getElementById('btnSave').onclick = function(){
     try {
+      cfg.exchangeRate.mode = document.getElementById('fxMode').value;
+      cfg.exchangeRate.source = document.getElementById('fxSource').value;
       cfg.exchangeRate.value = num(document.getElementById('fxValue').value, 5.0);
       localStorage.setItem(KEY, JSON.stringify(cfg));
       toast('已保存，打开核算器就会用这些默认值');
