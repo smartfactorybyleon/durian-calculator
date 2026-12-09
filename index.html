@@ -474,6 +474,47 @@ let grades = JSON.parse(JSON.stringify(DEFAULT_GRADES));
 let thFees = JSON.parse(JSON.stringify(DEFAULT_TH_FEES));
 let cnFees = JSON.parse(JSON.stringify(DEFAULT_CN_FEES));
 
+/* 读取「参数配置」页（config.html）保存的默认值 */
+(function applySavedConfig(){
+  try {
+    var raw = localStorage.getItem('durian.config.v1');
+    if (!raw) return;
+    var c = JSON.parse(raw);
+    if (!c || c.version !== 1) return;
+
+    if (Array.isArray(c.grades) && c.grades.length){
+      grades = c.grades.map(function(g){
+        return { name: String(g.name || ''), qty: +g.qty || 0, wt: +g.wt || 0,
+                 price: +g.price || 0, actualWt: 0, __req: !!g.required };
+      });
+    }
+    if (Array.isArray(c.thFees) && c.thFees.length){
+      thFees = c.thFees.map(function(f){
+        var o = { name: String(f.name || ''), __req: !!f.required };
+        if (f.calcType === 'weight' || f.calcType === 'qty'){
+          o.unitPrice = +f.value || 0;
+          o.calcType = f.calcType;
+        } else if (f.calcType === 'shrinkage'){
+          o.amount = 0;
+          o.calcType = 'shrinkage';
+        } else {
+          o.amount = +f.value || 0;
+        }
+        return o;
+      });
+    }
+    if (Array.isArray(c.cnFees) && c.cnFees.length){
+      cnFees = c.cnFees.map(function(f){
+        return { name: String(f.name || ''), amount: +f.value || 0, __req: !!f.required };
+      });
+    }
+    if (c.exchangeRate && isFinite(c.exchangeRate.value)){
+      window.__defaultRate = +c.exchangeRate.value;
+      window.__rateRequired = !!c.exchangeRate.required;
+    }
+  } catch (e) {}
+})();
+
 // ============ Render Functions ============
 function renderGrades() {
   const tbody = document.getElementById('gradeBody');
@@ -482,9 +523,9 @@ function renderGrades() {
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><input class="t-input name" value="${esc(g.name)}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" onchange="grades[${i}].name=this.value"></td>
-      <td><input class="t-input qty" type="number" value="${g.qty}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" onchange="grades[${i}].qty=+this.value;calc()"></td>
-      <td><input class="t-input wt" type="number" value="${g.wt}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.5" onchange="grades[${i}].wt=+this.value;calc()"></td>
-      <td><input class="t-input price" type="number" value="${g.price}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" onchange="grades[${i}].price=+this.value;calc()"></td>
+      <td><input class="t-input qty" ${g.__req ? 'data-req="1"' : ''} type="number" value="${g.qty}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" onchange="grades[${i}].qty=+this.value;calc()"></td>
+      <td><input class="t-input wt" ${g.__req ? 'data-req="1"' : ''} type="number" value="${g.wt}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.5" onchange="grades[${i}].wt=+this.value;calc()"></td>
+      <td><input class="t-input price" ${g.__req ? 'data-req="1"' : ''} type="number" value="${g.price}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" onchange="grades[${i}].price=+this.value;calc()"></td>
       <td class="grade-weight" style="text-align:center;font-weight:600">0</td>
       <td class="cost-display grade-cost">¥0</td>
       <td class="grade-fruit-price" style="text-align:center;font-weight:600;font-size:13px;color:var(--accent)">¥0</td>
@@ -518,8 +559,8 @@ function renderFees(type) {
         : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
-        <td><input class="t-input" style="width:80px" type="number" value="${unitPrice}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"></td>
-        <td><input class="t-input fee" type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
+        <td><input class="t-input" ${f.__req ? 'data-req="1"' : ''} style="width:80px" type="number" value="${unitPrice}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"></td>
+        <td><input class="t-input fee" ${f.__req ? 'data-req="1"' : ''} type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
         <td class="th-fee-cny" style="text-align:center;color:var(--text-light)">¥0</td>
         <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})"></button></td>
       `;
@@ -1235,6 +1276,11 @@ renderFees('cn');
 <div id="siteFooter" style="max-width:100%;margin:18px auto 6px;padding:14px 16px;border-top:1px solid #D8DBD6;font-size:11px;color:#9A9A96;line-height:1.6;text-align:center">
   <div><span data-i18n="visitLabel">本页已打开</span> <span id="visitCount">—</span> <span data-i18n="visitUnit">次</span></div>
   <div style="margin-top:4px" data-i18n="privacyNote">仅统计访问次数，不收集你填写的任何数据；所有计算都在你的手机上完成。</div>
+  <div style="margin-top:8px">
+    <a href="./config.html" style="color:#0F4C81;font-weight:700;text-decoration:none;
+       border:1px solid #D8DBD6;border-radius:6px;padding:5px 12px;display:inline-block;
+       background:#fff">⚙ 参数配置（默认值 / 必填）</a>
+  </div>
 </div>
 
 <script>
@@ -1270,7 +1316,22 @@ renderFees('cn');
   paint();
 })();
 </script>
-<script src="./wizard.js?v=41"></script>
+<script>
+/* 应用配置里的汇率默认值 */
+(function(){
+  try {
+    if (window.__defaultRate){
+      var ex = document.getElementById('exchangeRate');
+      if (ex){
+        ex.value = window.__defaultRate;
+        if (window.__rateRequired) ex.setAttribute('data-req', '1');
+        if (typeof calc === 'function') calc();
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+<script src="./wizard.js?v=42"></script>
 
 <!-- 计算完成庆祝：撒花 + 烟花 -->
 <script>

@@ -26,10 +26,10 @@
     cnAmount: { title: { zh:'中国费用金额', th:'จำนวนเงิน (จีน)', en:'China fee', vi:'Chi phí TQ' }, unit:'¥', opts:['100', '500', '1000'] }
   };
   var UI = {
-    zh: { custom:'自定义', skip:'跳过', back:'返回上一步', ok:'确定', tip:'点「下一个」可跳过，只填你要的' },
-    th: { custom:'กำหนดเอง', skip:'ข้าม', back:'ย้อนกลับ', ok:'ตกลง', tip:'กดข้ามเพื่อเว้นช่องนี้' },
-    en: { custom:'Custom', skip:'Skip', back:'Back', ok:'OK', tip:'Skip any field you do not need' },
-    vi: { custom:'Tự nhập', skip:'Bỏ qua', back:'Quay lại', ok:'OK', tip:'Bỏ qua ô bạn không cần điền' }
+    zh: { custom:'自定义', skip:'跳过', required:'此项必填，不能跳过', back:'返回上一步', ok:'确定', tip:'点「下一个」可跳过，只填你要的' },
+    th: { custom:'กำหนดเอง', skip:'ข้าม', required:'จำเป็น', back:'ย้อนกลับ', ok:'ตกลง', tip:'กดข้ามเพื่อเว้นช่องนี้' },
+    en: { custom:'Custom', skip:'Skip', required:'Required', back:'Back', ok:'OK', tip:'Skip any field you do not need' },
+    vi: { custom:'Tự nhập', skip:'Bỏ qua', required:'Bắt buộc', back:'Quay lại', ok:'OK', tip:'Bỏ qua ô bạn không cần điền' }
   };
 
   var CSS = [
@@ -343,7 +343,17 @@
     sin.setAttribute('inputmode', p.text ? 'text' : 'decimal');
     sin.blur && sin.blur();      // 不主动弹键盘，用户点输入框再弹
     pop.querySelector('.wz-ok').textContent = u.ok;
-    pop.querySelector('.wz-skip').textContent = u.skip;
+    /* 必填项：不允许跳过 */
+    var req = input.getAttribute('data-req') === '1';
+    var skipBtn = pop.querySelector('.wz-skip');
+    skipBtn.textContent = req ? (u.required || '此项必填') : u.skip;
+    skipBtn.disabled = req;
+    skipBtn.style.opacity = req ? '.5' : '1';
+    skipBtn.style.cursor = req ? 'not-allowed' : 'pointer';
+    skipBtn.style.borderStyle = req ? 'solid' : 'dashed';
+    /* 标题加红色星号 */
+    var tEl = pop.querySelector('.wz-t');
+    if (tEl && req && tEl.textContent.indexOf('*') < 0) tEl.textContent += ' *';
     markFocus(input);
     pop.classList.add('on');
     if (mask) mask.classList.add('on');
