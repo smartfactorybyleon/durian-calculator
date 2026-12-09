@@ -188,6 +188,8 @@
 
     Array.prototype.forEach.call(document.querySelectorAll('#thFeeBody tr, #cnFeeBody tr'), function (tr) {
       Array.prototype.forEach.call(tr.querySelectorAll('input'), function (i) {
+        /* 自动计算出来的列（金额等）不参与填写，避免重复录入 */
+        if (i.hasAttribute('data-auto')) return;
         if (i.offsetParent !== null) list.push(i);
       });
     });

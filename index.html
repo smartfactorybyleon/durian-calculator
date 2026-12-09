@@ -578,8 +578,8 @@ function renderFees(type) {
         : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
-        <td><input class="t-input" ${f.__req ? 'data-req="1"' : ''} style="width:80px" type="number" value="${unitPrice}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"></td>
-        <td><input class="t-input fee" ${f.__req ? 'data-req="1"' : ''} type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
+        <td><input class="t-input" ${(calcType === 'weight' || calcType === 'qty' || calcType === 'same') ? (f.__req ? 'data-req="1"' : '') : ''} ${(calcType === 'weight' || calcType === 'qty' || calcType === 'same') ? '' : 'data-auto="1"'} style="width:80px" type="number" value="${unitPrice}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].unitPrice=+this.value;calc()"></td>
+        <td><input class="t-input fee" ${calcType === 'manual' ? (f.__req ? 'data-req="1"' : '') : 'data-auto="1"'} type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
         <td class="th-fee-cny" style="text-align:center;color:var(--text-light)">¥0</td>
         <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})"></button></td>
       `;
@@ -594,7 +594,7 @@ function renderFees(type) {
         : `<span class="fee-name">${esc(f.name)}</span>`;
       tr.innerHTML = `
         <td>${nameCell}</td>
-        <td><input class="t-input fee" type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
+        <td><input class="t-input fee" ${isAutoVat ? 'data-auto="1"' : ''} type="number" value="${f.amount || 0}" readonly inputmode="none" tabindex="-1" autocomplete="off" data-wz-ro="1" min="0" step="0.1" onchange="${type}Fees[${i}].amount=+this.value;calc()"></td>
         <td class="no-print" style="text-align:center"><button class="btn btn-danger btn-sm" onclick="removeFee('${type}',${i})"></button></td>
       `;
     }
@@ -1365,7 +1365,7 @@ renderFees('cn');
   } catch (e) {}
 })();
 </script>
-<script src="./wizard.js?v=42"></script>
+<script src="./wizard.js?v=43"></script>
 
 <!-- 计算完成庆祝：撒花 + 烟花 -->
 <script>
