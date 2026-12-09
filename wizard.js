@@ -334,6 +334,8 @@
     });
     var sin = pop.querySelector('.wz-in');
     sin.value = (input.value && input.value !== '0') ? input.value : '';
+    /* 文本字段（级别名）用普通键盘，数字字段用数字键盘 */
+    sin.setAttribute('inputmode', p.text ? 'text' : 'decimal');
     sin.blur && sin.blur();      // 不主动弹键盘，用户点输入框再弹
     pop.querySelector('.wz-ok').textContent = u.ok;
     pop.querySelector('.wz-skip').textContent = u.skip;
@@ -390,14 +392,13 @@
 
   // ---- 点击任意格子也可直接弹出（含返回历史） ----
   function bindClicks() {
+    /* 统一策略：表格里所有输入框都不弹系统键盘，
+       点击任意格子 → 在屏幕下方弹出填写窗口。 */
     Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate'), function (inp) {
       var isRate = (inp.id === 'exchangeRate');
-      /* 只接管「原本就是只读」的自动计算框，避免点它们弹出键盘。
-         可编辑字段（级别名/件数/单件净重/收果价）保持原有行为，不干预。 */
-      var isAutoRO = inp.hasAttribute('data-wz-ro');
 
       function openWizard() {
-        if (inp.offsetParent === null) return;
+        if (inp.offsetParent === null) return;      // 折叠列不弹
         if (cur && cur.input === inp) return;
         if (cur) history.push(cur.input);
         if (pendingFirst === inp) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
@@ -405,44 +406,50 @@
         show(inp);
       }
 
-      /* ---------- 情况 A：可编辑字段 → 完全不动，正常弹键盘直填 ---------- */
-      if (!isRate && !isAutoRO) {
-        if (inp.__wzPass) return;
-        inp.__wzPass = true;
-        /* 顺带支持：点可编辑框也给向导兜底（不阻止焦点） */
-        return;
-      }
-
-      /* ---------- 情况 B：只读自动框 → 阻止键盘，点它开向导 ---------- */
+      /* 阻止键盘：只读 + 不参与焦点 + 不接收指针事件 */
+      if (!inp.readOnly) inp.readOnly = true;
+      inp.setAttribute('readonly', '');
       inp.setAttribute('tabindex', '-1');
       inp.setAttribute('inputmode', 'none');
       inp.setAttribute('autocomplete', 'off');
       inp.style.cursor = 'pointer';
 
       if (isRate) {
+        /* 汇率框：父层含「取实时汇率」按钮，不能挂父层，自身可点 */
         inp.style.pointerEvents = 'auto';
         if (!inp.__wzBound) {
           inp.__wzBound = true;
           inp.addEventListener('click', openWizard);
           inp.addEventListener('mousedown', function (e) { e.preventDefault(); }, { passive: false });
+          inp.addEventListener('touchstart', function (e) { e.preventDefault(); openWizard(); }, { passive: false });
+          inp.addEventListener('focus', function () { try { inp.blur(); } catch (_) {} openWizard(); });
         }
         return;
       }
 
+      /* 表格输入框：自身不接收事件，由 td 承接点击 */
       inp.style.pointerEvents = 'none';
       var host = inp.closest('td') || inp.parentNode;
-      if (!host || host.__wzHost) return;
-      host.__wzHost = true;
-      host.style.cursor = 'pointer';
-      host.addEventListener('click', function () {
-        var target = host.querySelector('input[data-wz-ro], input.fee, input');
-        if (!target) return;
-        if (target.offsetParent === null) return;
-        if (cur && cur.input === target) return;
-        if (cur) history.push(cur.input);
-        if (pendingFirst === target) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
-        show(target);
-      });
+      if (!host) return;
+
+      if (!host.__wzHost) {
+        host.__wzHost = true;
+        host.style.cursor = 'pointer';
+        host.addEventListener('click', function () {
+          var target = host.querySelector('input');
+          if (!target || target.offsetParent === null) return;
+          if (cur && cur.input === target) return;
+          if (cur) history.push(cur.input);
+          if (pendingFirst === target) { pendingFirst.classList.remove('wz-focus'); pendingFirst = null; }
+          show(target);
+        });
+      }
+
+      /* 兜底：若仍获得焦点，立即失焦并开窗 */
+      if (!inp.__wzFocus) {
+        inp.__wzFocus = true;
+        inp.addEventListener('focus', function () { try { inp.blur(); } catch (_) {} openWizard(); });
+      }
     });
   }
 
