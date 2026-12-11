@@ -185,6 +185,13 @@ tr.total-row td{border-bottom:none}
 .sell-card.collapsed{display:none}
 .sell-card table{width:100%}
 .sell-card .t-input{width:100%}
+.sell-flow{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:11px;color:#0F4C81;font-weight:700;margin-bottom:6px}
+.sell-flow .sell-arrow{color:#9A9A96;font-weight:400}
+.sell-card .t-input.spec{width:100%;min-width:64px}
+.sell-batch{margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)}
+.sell-batch-hd{font-size:12px;font-weight:700;color:var(--primary);margin-bottom:5px}
+#sellBatchTable .t-input{width:100%}
+.sell-mini{margin-top:6px;padding:3px 8px;border:1px dashed var(--border);border-radius:6px;background:#fff;color:var(--primary);font-size:11px;cursor:pointer}
 .sell-note{margin-top:6px;font-size:11px;color:#757575;line-height:1.5}
 
 /* 语言下拉：贴右，留 4px 距离 */
@@ -322,7 +329,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
       <a href="./weather.html" data-nav="weather" class="nav-a">产地天气</a>
     </nav>
 
-    <button id="sellNavBtn" type="button" class="nav-a nav-btn" aria-expanded="false">🎯 <span data-i18n="sellNav">反推</span></button>
+    <button id="sellNavBtn" type="button" class="nav-a nav-btn" aria-expanded="false">🎯 <span data-i18n="sellNav">反推 · 回填</span></button>
 
     <div id="langWrap">
       <button id="langToggle" type="button" aria-haspopup="listbox" aria-expanded="false">
@@ -407,12 +414,22 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
           </tr>
         </tfoot>
       </table>
-      <!-- 中国售价 → 反推进货价（点顶栏「🎯 反推」展开，默认收起） -->
+      <!-- 中国售价 → 反推进货价（点顶栏「🎯 反推 · 回填」展开，默认收起） -->
       <div id="sellCard" class="sell-card collapsed no-print">
+        <div class="sell-flow">
+          <span data-i18n="sellStep1">① 中国市场规格 / 净重</span>
+          <span class="sell-arrow">→</span>
+          <span data-i18n="sellStep2">② 售价</span>
+          <span class="sell-arrow">→</span>
+          <span data-i18n="sellStep3">③ 可出进货价</span>
+        </div>
+
         <table id="sellTable">
           <thead>
             <tr>
               <th data-i18n="grade" class="col-grade">级别</th>
+              <th data-i18n="sellSpec">市场规格<br>(如 金枕16)</th>
+              <th data-i18n="sellNetWt">箱净重<br>(KG)</th>
               <th data-i18n="sellPrice">售价<br>(¥/KG)</th>
               <th data-i18n="sellBox">整箱价<br>(¥)</th>
               <th data-i18n="backPrice">可出进货价<br>(฿/KG)</th>
@@ -421,6 +438,23 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
           </thead>
           <tbody id="sellBody"></tbody>
         </table>
+
+        <div class="sell-batch">
+          <div class="sell-batch-hd"><span data-i18n="sellBatch">⚡ 按市场规格批量回填</span></div>
+          <table id="sellBatchTable">
+            <thead>
+              <tr>
+                <th data-i18n="sellSpec">市场规格</th>
+                <th data-i18n="sellNetWt">箱净重<br>(KG)</th>
+                <th data-i18n="sellBox">整箱价<br>(¥)</th>
+                <th data-i18n="sellBatchGo">写入<br>级别</th>
+              </tr>
+            </thead>
+            <tbody id="sellBatchBody"></tbody>
+          </table>
+          <div id="sellBatchOut" class="sell-note"></div>
+          <button type="button" id="sellBatchAdd" class="sell-mini" data-i18n="sellAdd">＋ 加一行</button>
+        </div>
         <div id="sellNote" class="sell-note"></div>
       </div>
       <div style="margin-top:12px;text-align:center" class="no-print">
@@ -616,32 +650,32 @@ function renderGrades() {
 // 售价状态存在每个级别对象 g.sell 上；反推一律调用页面原有 calc()，
 // 由原有公式算净果价，这里只做「试值 → 比大小」的二分，不改任何计算逻辑
 var SELL_TXT = {
-  zh: { noRate:'请先在下面把汇率填上', needW:'先在果价表填件数和单件净重，费用才能摊到每公斤', note:'每公斤固定费用 ¥{f}；填进货价后，失水、增值税会按新收果价重算' },
-  th: { noRate:'กรุณากรอกอัตราแลกเปลี่ยนด้านล่าง', needW:'กรอกจำนวนและน้ำหนักต่อกล่องก่อน ค่าใช้จ่ายจึงจะ分摊ต่อกก.ได้', note:'ค่าใช้จ่ายคงที่ ¥{f}/KG' },
-  en: { noRate:'Enter the exchange rate below first', needW:'Fill qty and net weight per box so fees can be spread per kg', note:'Fixed fees ¥{f} per kg' },
-  vi: { noRate:'Nhập tỷ giá bên dưới trước', needW:'Nhập số kiện và TL/kiện để phân bổ chi phí theo kg', note:'Chi phí cố định ¥{f}/KG' }
+  zh: { noRate:'请先在下面把汇率填上', needW:'先在果价表填件数和单件净重，费用才能摊到每公斤', note:'每公斤固定费用 ¥{f}；填进货价后，失水、增值税会按新收果价重算', batchDone:'已回填 {n} 行：按 整箱价 ÷ 箱净重 算售价，再反推写进对应级别' },
+  th: { noRate:'กรุณากรอกอัตราแลกเปลี่ยนด้านล่าง', needW:'กรอกจำนวนและน้ำหนักต่อกล่องก่อน ค่าใช้จ่ายจึงจะ分摊ต่อกก.ได้', note:'ค่าใช้จ่ายคงที่ ¥{f}/KG', batchDone:'เติมแล้ว {n} แถว' },
+  en: { noRate:'Enter the exchange rate below first', needW:'Fill qty and net weight per box so fees can be spread per kg', note:'Fixed fees ¥{f} per kg', batchDone:'Filled {n} row(s): price = box price ÷ net weight, then back-calculated' },
+  vi: { noRate:'Nhập tỷ giá bên dưới trước', needW:'Nhập số kiện và TL/kiện để phân bổ chi phí theo kg', note:'Chi phí cố định ¥{f}/KG', batchDone:'Đã điền {n} dòng' }
 };
 function sellTxt() { var t = SELL_TXT[window.WIZ_LANG] || SELL_TXT.zh; return t; }
 function sellOf(g) {
-  if (!g.sell) g.sell = { price: 0, fee: 0, rate: 0 };
+  if (!g.sell) g.sell = { spec: '', netWt: 0, price: 0, box: 0, fee: 0, rate: 0 };
   return g.sell;
 }
 
-function renderSell() {
-  var tb = document.getElementById('sellBody');
-  if (!tb) return;
-  tb.innerHTML = '';
-  grades.forEach(function (g, i) {
-    var tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td class="sell-name" style="text-align:center">${esc(g.name)}</td>
-      <td><input class="t-input sell" type="number" value="${sellOf(g).price || 0}" min="0" step="0.1" onchange="setSellPrice(${i}, this.value)"></td>
-      <td><input class="t-input sell-box" type="number" value="${sellOf(g).box || 0}" min="0" step="1" onchange="setSellBox(${i}, this.value)"></td>
-      <td class="sell-back" style="text-align:center;font-weight:700;font-size:13px;color:var(--primary)">—</td>
-      <td class="sell-back-box" style="text-align:center;font-weight:700;font-size:13px;color:var(--primary)">—</td>
-    `;
-    tb.appendChild(tr);
-  });
+function setSellSpec(i, v) {
+  var g = grades[i];
+  if (!g) return;
+  var st = sellOf(g);
+  st.spec = String(v || '').trim();
+  var kg = parseSpecKg(st.spec);
+  if (kg > 0 && !st.netWt) { st.netWt = kg; var el = document.querySelectorAll('#sellBody input.sell-wt')[i]; if (el) el.value = kg; }
+  calcSell();
+}
+
+function setSellNetWt(i, v) {
+  var g = grades[i];
+  if (!g) return;
+  sellOf(g).netWt = +v || 0;
+  calcSell();
 }
 
 function setSellPrice(i, v) {
@@ -657,6 +691,127 @@ function setSellBox(i, v) {
   calcSell();
 }
 
+function renderSell() {
+  var tb = document.getElementById('sellBody');
+  if (tb) {
+    tb.innerHTML = '';
+    grades.forEach(function (g, i) {
+      var st = sellOf(g);
+      var tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="sell-name" style="text-align:center" data-auto="1">${esc(g.name)}</td>
+        <td><input class="t-input spec" type="text" value="${esc(st.spec || '')}" placeholder="金枕16" oninput="setSellSpec(${i}, this.value)"></td>
+        <td><input class="t-input sell-wt" type="number" value="${st.netWt || 0}" min="0" step="0.1" oninput="setSellNetWt(${i}, this.value)"></td>
+        <td><input class="t-input sell" type="number" value="${st.price || 0}" min="0" step="0.1" oninput="setSellPrice(${i}, this.value)"></td>
+        <td><input class="t-input sell-box" type="number" value="${st.box || 0}" min="0" step="1" oninput="setSellBox(${i}, this.value)"></td>
+        <td class="sell-back" style="text-align:center;font-weight:700;font-size:13px;color:var(--primary)">—</td>
+        <td class="sell-back-box" style="text-align:center;font-weight:700;font-size:13px;color:var(--primary)">—</td>
+      `;
+      tb.appendChild(tr);
+    });
+  }
+  renderBatch();
+}
+
+// 从规格文字里认出箱净重：金枕16 → 16 斤 = 8KG（市场口径 1 斤 = 0.5KG）
+function parseSpecKg(spec) {
+  var m = String(spec || '').match(/(\d+(?:\.\d+)?)/);
+  if (!m) return 0;
+  var n = parseFloat(m[1]);
+  if (!(n > 0)) return 0;
+  return n > 40 ? n : n / 2;              // 数字很小的是“斤”，大数字直接按 KG
+}
+
+// ------- 中国市场规格：按规格批量反推并写入级别 -------
+// 规格行：{ spec:'金枕16', kg:8, box:430, grade:'AB' }（kg 留空时按规格推算）
+function getBatches() {
+  if (!window.__sellBatches) window.__sellBatches = [
+    { spec: '', kg: 0, box: 0, grade: 'AB' }
+  ];
+  return window.__sellBatches;
+}
+
+function renderBatch() {
+  var tb = document.getElementById('sellBatchBody');
+  if (!tb) return;
+  tb.innerHTML = '';
+  var rows = getBatches();
+  rows.forEach(function (b, i) {
+    var tr = document.createElement('tr');
+    var opts = grades.map(function (g) {
+      var nm = esc(g.name);
+      return '<option value="' + nm + '"' + (g.name === b.grade ? ' selected' : '') + '>' + nm + '</option>';
+    }).join('');
+    tr.innerHTML = `
+      <td><input class="t-input spec" type="text" value="${esc(b.spec || '')}" placeholder="金枕16" data-b="spec" data-i="${i}"></td>
+      <td><input class="t-input sell-bkg" type="number" value="${b.kg || 0}" min="0" step="0.1" data-b="kg" data-i="${i}"></td>
+      <td><input class="t-input sell-bbox" type="number" value="${b.box || 0}" min="0" step="1" data-b="box" data-i="${i}"></td>
+      <td><select class="t-input sell-bgrade" data-b="grade" data-i="${i}">${opts}</select></td>
+    `;
+    tb.appendChild(tr);
+  });
+  bindBatchInputs();
+}
+
+// 规格/净重/整箱价/级别 改完即时生效
+function bindBatchInputs() {
+  Array.prototype.forEach.call(document.querySelectorAll('#sellBatchBody [data-b]'), function (el) {
+    if (el.__b) return;
+    el.__b = true;
+    var handler = function () {
+      var b = getBatches()[+el.getAttribute('data-i')];
+      if (!b) return;
+      var k = el.getAttribute('data-b');
+      if (k === 'spec') {
+        b.spec = el.value.trim();
+        // 规格认出的箱净重自动填进净重格（用户手填过的就不覆盖）
+        var kg = parseSpecKg(b.spec);
+        if (kg > 0 && !b.__kgManual) {
+          b.kg = kg;
+          var kgEl = document.querySelector('#sellBatchBody input[data-b="kg"][data-i="' + el.getAttribute('data-i') + '"]');
+          if (kgEl) kgEl.value = kg;
+        }
+      } else if (k === 'kg') { b.kg = +el.value || 0; b.__kgManual = true; }
+      else if (k === 'box') { b.box = +el.value || 0; }
+      else if (k === 'grade') { b.grade = el.value; }
+      applyBatch();
+    };
+    el.addEventListener('change', handler);
+    el.addEventListener('input', handler);
+  });
+}
+
+function addBatch() {
+  var rows = getBatches();
+  var last = rows[rows.length - 1] || {};
+  rows.push({ spec: '', kg: 0, box: 0, grade: last.grade || (grades[0] && grades[0].name) || 'AB' });
+  renderBatch();
+}
+
+// 按规格批量：售价 = 整箱价 ÷ 箱净重，再交给逐级别反推（复用同一套逻辑），
+// 结果写回该级别的「市场规格 / 箱净重 / 售价 / 整箱价」，再由 calcSell 反推并回填收果价
+function applyBatch() {
+  var out = document.getElementById('sellBatchOut');
+  var rows = getBatches();
+  var used = 0;
+  rows.forEach(function (b) {
+    if (!(b.kg > 0) || !(b.box > 0)) return;
+    var g = grades.filter(function (x) { return x.name === b.grade; })[0];
+    if (!g) return;
+    var st = sellOf(g);
+    st.spec = b.spec;
+    st.netWt = b.kg;
+    st.price = +(b.box / b.kg).toFixed(4);
+    st.box = +b.box;
+    used++;
+  });
+  calcSell();
+  if (out) {
+    var T = sellTxt();
+    out.textContent = used ? T.batchDone.replace('{n}', used) : T.needW;
+  }
+}
+
 // 用当前汇率和费用表，逐级别反推，然后刷新反推表
 function calcSell() {
   // 反推在跑时，calc() 顺带调过来的重画直接忽略（结束后会统一再画一次）
@@ -667,22 +822,30 @@ function calcSell() {
   var rows = document.querySelectorAll('#sellBody tr');
   var faces = grades.map(function (g) {
     var st = sellOf(g);
-    return { price: st.price, box: st.box };
+    return { spec: st.spec, netWt: st.netWt, price: st.price, box: st.box };
   });
   var backs = [], boxes = [];
   var i;
   for (i = 0; i < grades.length; i++) {
+    // 只填了整箱价和箱净重时，先换成每公斤售价
+    if (!(faces[i].price > 0) && faces[i].box > 0 && faces[i].netWt > 0) faces[i].price = +(faces[i].box / faces[i].netWt).toFixed(4);
     // 售价先落到级别数据上，反推（内部用页面 calc）只会改写收果价，不改售价
     sellOf(grades[i]).price = faces[i].price;
     sellOf(grades[i]).box = faces[i].box;
+    sellOf(grades[i]).spec = faces[i].spec;
+    sellOf(grades[i]).netWt = faces[i].netWt;
     backs.push(backOf(grades[i], rate));
-    boxes.push(faces[i].box > 0 && faces[i].price > 0 && backs[i] !== null ? (faces[i].box / faces[i].price) * backs[i] : null);
+    // 整箱进货价 = 箱净重 × 每公斤进货价；箱净重没填就用 整箱价 ÷ 每公斤售价 推
+    var kgBox = faces[i].netWt > 0 ? faces[i].netWt : (faces[i].box > 0 && faces[i].price > 0 ? faces[i].box / faces[i].price : 0);
+    boxes.push(kgBox > 0 && backs[i] !== null ? kgBox * backs[i] : null);
   }
   calcSell.busy = true;
   grades.forEach(function (g, k) {
     var st = sellOf(g);
     st.price = faces[k].price;
     st.box = faces[k].box;
+    st.spec = faces[k].spec;
+    st.netWt = faces[k].netWt;
     st.back = backs[k];
     st.backBox = boxes[k];
     st.fee = calcFixedPerKg(rate);
@@ -705,6 +868,10 @@ function drawSellRows(rows, rate, W) {
     var st = sellOf(g);
     st.rate = rate;
     if (!tr) return;
+    var sp = tr.querySelector('input.spec');
+    if (sp && document.activeElement !== sp) sp.value = st.spec || '';
+    var nw = tr.querySelector('input.sell-wt');
+    if (nw && document.activeElement !== nw) nw.value = st.netWt || 0;
     var inp = tr.querySelector('input.sell');
     if (inp && document.activeElement !== inp) inp.value = st.price || 0;
     var bxp = tr.querySelector('input.sell-box');
@@ -1064,6 +1231,12 @@ function exportCSV() {
 function fmt(n, d=2) { return Number(n).toLocaleString('zh-CN', {minimumFractionDigits:d, maximumFractionDigits:d}); }
 function esc(s) { return s.replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
+// 批量区按钮（加一行）
+(function () {
+  var b = document.getElementById('sellBatchAdd');
+  if (b && b.addEventListener) b.addEventListener('click', function () { addBatch(); });
+})();
+
 // 顶栏「反推」→ 展开/收起中国售价反推表
 function toggleSellCard(force) {
   var card = document.getElementById('sellCard');
@@ -1075,7 +1248,7 @@ function toggleSellCard(force) {
 }
 (function () {
   var btn = document.getElementById('sellNavBtn');
-  if (btn) btn.addEventListener('click', function () { toggleSellCard(); });
+  if (btn && btn.addEventListener) btn.addEventListener('click', function () { toggleSellCard(); });
 })();
 
 // ============ Init ============
@@ -1106,7 +1279,9 @@ renderFees('cn');
       navCost:'成本核算器', navMarket:'出口行情', navDomestic:'国内行情', navLongan:'龙眼行情',
       gAB:'AB', gC:'C', gD:'D', gNew:'新级别', fNew:'新项目',
       breakdown:'泰国 ¥{a} + 中国 ¥{b} = ¥{c}',
-      sellNav:'反推', sellTitle:'中国售价 → 反推进货价',
+      sellNav:'反推 · 回填', sellTitle:'中国售价 → 反推进货价',
+      sellSpec:'市场规格<br>(如 金枕16)', sellNetWt:'箱净重<br>(KG)', sellBatch:'⚡ 按市场规格批量回填', sellBatchGo:'写入<br>级别', sellAdd:'＋ 加一行',
+      sellStep1:'① 市场规格/净重', sellStep2:'② 售价', sellStep3:'③ 可出进货价',
       sellPrice:'售价<br>(¥/KG)', sellBox:'或整箱价<br>(¥/箱)', backPrice:'可出进货价<br>(฿/KG)', backBox:'整箱进货价<br>(฿/箱)'
     },
     th: {
@@ -1127,6 +1302,8 @@ renderFees('cn');
       gAB:'AB', gC:'C', gD:'D', gNew:'เกรดใหม่', fNew:'รายการใหม่',
       breakdown:'ไทย ¥{a} + จีน ¥{b} = ¥{c}',
       sellNav:'ถอยราคา', sellTitle:'ราคาขายจีน → ถอยราคารับผลไม้',
+      sellSpec:'ขนาดตลาด', sellNetWt:'นน.สุทธิ/กล่อง<br>(KG)', sellBatch:'เติมตามขนาดตลาด', sellBatchGo:'เกรด', sellAdd:'+ แถว',
+      sellStep1:'① ขนาด/นน.', sellStep2:'② ราคาขาย', sellStep3:'③ ราคารับได้',
       sellPrice:'ราคาขาย<br>(¥/KG)', sellBox:'หรือราคา/กล่อง<br>(¥)', backPrice:'รับได้สูงสุด<br>(฿/KG)', backBox:'ราคารับ/กล่อง<br>(฿)'
     },
     en: {
@@ -1147,6 +1324,8 @@ renderFees('cn');
       gAB:'AB', gC:'C', gD:'D', gNew:'New grade', fNew:'New item',
       breakdown:'TH ¥{a} + CN ¥{b} = ¥{c}',
       sellNav:'Rev.', sellTitle:'China selling price → max purchase price',
+      sellSpec:'Market spec<br>(e.g. Monthong16)', sellNetWt:'Box net wt<br>(KG)', sellBatch:'⚡ Fill by market spec', sellBatchGo:'Grade', sellAdd:'+ Row',
+      sellStep1:'① Spec / net wt', sellStep2:'② Sell price', sellStep3:'③ Max buy price',
       sellPrice:'Sell price<br>(¥/KG)', sellBox:'or per box<br>(¥)', backPrice:'Max buy price<br>(฿/KG)', backBox:'Buy price/box<br>(฿)'
     },
     vi: {
@@ -1167,6 +1346,8 @@ renderFees('cn');
       gAB:'AB', gC:'C', gD:'D', gNew:'Loại mới', fNew:'Hạng mục mới',
       breakdown:'Thái ¥{a} + Trung ¥{b} = ¥{c}',
       sellNav:'Suy giá', sellTitle:'Giá bán TQ → giá thu mua tối đa',
+      sellSpec:'Quy cách<br>(vd. 金枕16)', sellNetWt:'TL ròng/kiện<br>(KG)', sellBatch:'Điền theo quy cách', sellBatchGo:'Loại', sellAdd:'+ Dòng',
+      sellStep1:'① Quy cách/TL', sellStep2:'② Giá bán', sellStep3:'③ Giá mua tối đa',
       sellPrice:'Giá bán<br>(¥/KG)', sellBox:'hoặc /kiện<br>(¥)', backPrice:'Giá mua tối đa<br>(฿/KG)', backBox:'Giá mua/kiện<br>(฿)'
     }
   };

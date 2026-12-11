@@ -25,7 +25,12 @@
     thAmount: { title: { zh:'泰国费用金额', th:'จำนวนเงิน (ไทย)', en:'Thailand fee', vi:'Chi phí TL' }, unit:'฿', opts:['1000', '3000', '5000'] },
     cnAmount: { title: { zh:'中国费用金额', th:'จำนวนเงิน (จีน)', en:'China fee', vi:'Chi phí TQ' }, unit:'¥', opts:['100', '500', '1000'] },
     sell:     { title: { zh:'中国售价', th:'ราคาขายจีน', en:'China selling price', vi:'Giá bán tại TQ' }, unit:'¥/KG', opts:['25', '35', '45'] },
-    sellBox:  { title: { zh:'整箱售价', th:'ราคา/กล่อง (จีน)', en:'China price per box', vi:'Giá bán/kiện' }, unit:'¥/箱', opts:['300', '400', '500'] }
+    sellBox:  { title: { zh:'整箱售价', th:'ราคา/กล่อง (จีน)', en:'China price per box', vi:'Giá bán/kiện' }, unit:'¥/箱', opts:['300', '400', '500'] },
+    sellSpec: { title: { zh:'市场规格', th:'ขนาดตลาด', en:'Market spec', vi:'Quy cách' }, unit:'如 金枕16', opts:['金枕16', '金枕17', '金枕18'], text: true },
+    sellWt:   { title: { zh:'箱净重', th:'นน.สุทธิ/กล่อง', en:'Box net weight', vi:'TL ròng/kiện' }, unit:'KG', opts:['7.5', '8', '9'] },
+    bSpec:    { title: { zh:'市场规格', th:'ขนาดตลาด', en:'Market spec', vi:'Quy cách' }, unit:'如 金枕16', opts:['金枕16', '金枕17', '金枕18'], text: true },
+    bKg:      { title: { zh:'箱净重', th:'นน.สุทธิ/กล่อง', en:'Box net weight', vi:'TL ròng/kiện' }, unit:'KG', opts:['7.5', '8', '9'] },
+    bBox:     { title: { zh:'整箱价', th:'ราคา/กล่อง', en:'Price per box', vi:'Giá/kiện' }, unit:'¥', opts:['380', '430', '520'] }
   };
   var UI = {
     zh: { custom:'自定义', skip:'跳过', required:'此项必填，不能跳过', back:'返回上一步', ok:'确定', tip:'点「下一个」可跳过，只填你要的' },
@@ -69,8 +74,8 @@
     '.wz-pop button:focus-visible,.wz-pop input:focus-visible{outline:2px solid #0F4C81;outline-offset:2px}',
     /* 表格输入框永不接收指针事件：点击落到 td，由委托打开填写窗。
        纯 CSS 保证，不依赖 JS 执行时机（重渲染也不会漏）。 */
-    '#gradeBody input,#thFeeBody input,#cnFeeBody input,#sellBody input{pointer-events:none !important}',
-    '#gradeBody td,#thFeeBody td,#cnFeeBody td,#sellBody td{cursor:pointer}',
+    '#gradeBody input,#thFeeBody input,#cnFeeBody input,#sellBody input,#sellBatchBody input{pointer-events:none !important}',
+    '#gradeBody td,#thFeeBody td,#cnFeeBody td,#sellBody td,#sellBatchBody td{cursor:pointer}',
     '#exchangeRate{pointer-events:auto}',
     /* 正在填写的格子：蓝色描边（层级低于吸顶导航） */
     '.wz-focus{outline:2.5px solid #0F4C81 !important;outline-offset:1px;background:#E8F1F8 !important;position:relative;z-index:4}',
@@ -131,6 +136,15 @@
     if (inp.id === 'exchangeRate') return 'rate';
     if (inp.classList.contains('sell-box')) return 'sellBox';
     if (inp.classList.contains('sell')) return 'sell';
+    if (inp.classList.contains('sell-wt')) return 'sellWt';
+    // 先判批量区：批量区规格框也带 .spec
+    if (inp.hasAttribute('data-b')) {
+      if (inp.classList.contains('spec')) return 'bSpec';
+      if (inp.classList.contains('sell-bkg')) return 'bKg';
+      if (inp.classList.contains('sell-bbox')) return 'bBox';
+      return 'bBox';
+    }
+    if (inp.classList.contains('spec')) return 'sellSpec';
     if (inp.classList.contains('name')) return 'name';
     if (inp.classList.contains('qty')) return 'qty';
     if (inp.classList.contains('wt')) return 'wt';
@@ -206,9 +220,17 @@
         if (i.offsetParent !== null) list.push(i);
       });
     });
+    // 反推表：市场规格 → 箱净重 → 售价 → 整箱价
+    // 按规格批量区：规格 → 箱净重 → 整箱价（级别下拉不参与）
+    Array.prototype.forEach.call(document.querySelectorAll('#sellBatchBody tr'), function (tr) {
+      ['input.spec', 'input.sell-bkg', 'input.sell-bbox'].forEach(function (sel) {
+        var i = tr.querySelector(sel);
+        if (i && i.offsetParent !== null) list.push(i);
+      });
+    });
     // 反推表：售价 → 整箱价，每级两格
     Array.prototype.forEach.call(document.querySelectorAll('#sellBody tr'), function (tr) {
-      ['input.sell', 'input.sell-box'].forEach(function (sel) {
+      ['input.spec', 'input.sell-wt', 'input.sell', 'input.sell-box'].forEach(function (sel) {
         var i = tr.querySelector(sel);
         // 本页填写窗不靠系统键盘，输入框被设成只读也照常收集（由弹窗写回）
         if (i && i.offsetParent !== null) list.push(i);
@@ -454,7 +476,7 @@
   function bindClicks() {
     /* 统一策略：表格里所有输入框都不弹系统键盘，
        点击任意格子 → 在屏幕下方弹出填写窗口。 */
-    Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #sellBody input, #exchangeRate'), function (inp) {
+    Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #sellBody input, #sellBatchBody input, #exchangeRate'), function (inp) {
       var isRate = (inp.id === 'exchangeRate');
 
       function openWizard() {
@@ -514,7 +536,7 @@
 
   /* 事件委托：无论表格何时重渲染，点击都能弹窗（不依赖定时绑定） */
   function bindDelegation() {
-    var SEL = '#gradeBody input, #thFeeBody input, #cnFeeBody input, #sellBody input, #exchangeRate';
+    var SEL = '#gradeBody input, #thFeeBody input, #cnFeeBody input, #sellBody input, #sellBatchBody input, #exchangeRate';
 
     function targetInput(node) {
       if (!node || node.nodeType !== 1) return null;
