@@ -176,6 +176,17 @@ tr.total-row td{border-bottom:none}
 .nav-a:hover{border-color:var(--primary)}
 .nav-a.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 
+/* 顶栏按钮：与导航胶囊同款 */
+#topBar .nav-btn{font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+#topBar .nav-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* 反推表：默认收起，点顶栏「反推」展开 */
+.sell-card{margin-top:10px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px}
+.sell-card.collapsed{display:none}
+.sell-card table{width:100%}
+.sell-card .t-input{width:100%}
+.sell-note{margin-top:6px;font-size:11px;color:#757575;line-height:1.5}
+
 /* 语言下拉：贴右，留 4px 距离 */
 #langWrap{position:relative;flex:0 0 auto;margin-right:4px}
 #langToggle{
@@ -203,6 +214,24 @@ tr.total-row td{border-bottom:none}
 }
 #langMenu button:hover{background:#F4F8FB}
 #langMenu button.on{background:rgba(15,76,129,.1);color:var(--primary);font-weight:700}
+@media(max-width:900px){
+  /* 顶栏压到一行：小胶囊、小语言按钮 */
+  #topBar{gap:5px;height:40px;padding:0}
+  #navScroll{gap:4px;padding:0 6px}
+  #topBar .nav-a{flex:0 0 auto;padding:5px 8px!important;font-size:10.5px!important;line-height:1.2;border-radius:12px}
+  #langToggle{height:24px;padding:0 6px;font-size:10.5px;gap:2px;border-radius:12px}
+  #langToggle svg{width:7px;height:5px}
+  #langWrap{margin-right:6px}
+  #navScroll{padding-right:2px}
+  .sell-card{padding:6px;margin-top:8px}
+  .sell-card .t-input{width:100% !important;padding:3px 1px;font-size:10px !important;border-width:1px}
+  .sell-card table{table-layout:auto}
+  .sell-card th,.sell-card td{padding:3px 2px;font-size:10px}
+  .sell-note{margin-top:4px;font-size:10px}
+}
+@media(max-width:400px){
+  #topBar .nav-a{padding:5px 7px!important;font-size:10px!important}
+}
 @media(max-width:900px){
   #topBar{padding:6px 0 8px}
   #topBar a{padding:6px 10px!important;font-size:11px!important}
@@ -293,6 +322,8 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
       <a href="./weather.html" data-nav="weather" class="nav-a">产地天气</a>
     </nav>
 
+    <button id="sellNavBtn" type="button" class="nav-a nav-btn" aria-expanded="false">🎯 <span data-i18n="sellNav">反推</span></button>
+
     <div id="langWrap">
       <button id="langToggle" type="button" aria-haspopup="listbox" aria-expanded="false">
         <span id="langLabel">中文</span>
@@ -376,17 +407,21 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
           </tr>
         </tfoot>
       </table>
-      <!-- 中国售价 → 反推进货价 -->
-      <div class="sell-back" style="margin-top:14px;border:1px solid #D8DBD6;border-radius:var(--radius);padding:12px">
-        <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:2px">🎯 <span data-i18n="sellTitle">中国售价 → 反推进货价</span></div>
-        <div id="sellHint" style="font-size:11px;color:#9A9A96;margin-bottom:8px">填中国售价，自动算出最高收果价并写进上面的果价表；整箱价可选，用来换算箱净重</div>
+      <!-- 中国售价 → 反推进货价（点顶栏「🎯 反推」展开，默认收起） -->
+      <div id="sellCard" class="sell-card collapsed no-print">
         <table id="sellTable">
           <thead>
-            <tr><th data-i18n="grade" class="col-grade">级别</th><th data-i18n="sellPrice">售价<br>(¥/KG)</th><th data-i18n="sellBox">或整箱价<br>(¥/箱)</th><th data-i18n="backPrice">可出进货价<br>(฿/KG)</th><th data-i18n="backBox">整箱进货价<br>(฿/箱)</th></tr>
+            <tr>
+              <th data-i18n="grade" class="col-grade">级别</th>
+              <th data-i18n="sellPrice">售价<br>(¥/KG)</th>
+              <th data-i18n="sellBox">整箱价<br>(¥)</th>
+              <th data-i18n="backPrice">可出进货价<br>(฿/KG)</th>
+              <th data-i18n="backBox">整箱进货<br>(฿)</th>
+            </tr>
           </thead>
           <tbody id="sellBody"></tbody>
         </table>
-        <div id="sellNote" style="margin-top:8px;font-size:11px;color:#757575;line-height:1.6"></div>
+        <div id="sellNote" class="sell-note"></div>
       </div>
       <div style="margin-top:12px;text-align:center" class="no-print">
         <button class="btn btn-primary btn-sm" onclick="addGrade()">＋ 添加级别 / เพิ่มเกรด</button>
@@ -592,17 +627,9 @@ function sellOf(g) {
   return g.sell;
 }
 
-var SELL_HINT = {
-  zh:'填中国售价，自动算出最高收果价并写进上面的果价表；整箱价可选，用来换算箱净重',
-  th:'กรอกราคาขายจีน ระบบจะคำนวณราคารับสูงสุดให้',
-  en:'Enter the China selling price; the highest purchase price is filled in above',
-  vi:'Nhập giá bán tại TQ, giá mua tối đa sẽ được điền vào bảng trên'
-};
 function renderSell() {
   var tb = document.getElementById('sellBody');
   if (!tb) return;
-  var h = document.getElementById('sellHint');
-  if (h) h.textContent = SELL_HINT[window.WIZ_LANG] || SELL_HINT.zh;
   tb.innerHTML = '';
   grades.forEach(function (g, i) {
     var tr = document.createElement('tr');
@@ -1037,6 +1064,20 @@ function exportCSV() {
 function fmt(n, d=2) { return Number(n).toLocaleString('zh-CN', {minimumFractionDigits:d, maximumFractionDigits:d}); }
 function esc(s) { return s.replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
+// 顶栏「反推」→ 展开/收起中国售价反推表
+function toggleSellCard(force) {
+  var card = document.getElementById('sellCard');
+  var btn = document.getElementById('sellNavBtn');
+  if (!card) return;
+  var open = (typeof force === 'boolean') ? force : card.classList.contains('collapsed');
+  card.classList.toggle('collapsed', !open);
+  if (btn) { btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+}
+(function () {
+  var btn = document.getElementById('sellNavBtn');
+  if (btn) btn.addEventListener('click', function () { toggleSellCard(); });
+})();
+
 // ============ Init ============
 renderGrades();
 renderFees('th');
@@ -1065,7 +1106,7 @@ renderFees('cn');
       navCost:'成本核算器', navMarket:'出口行情', navDomestic:'国内行情', navLongan:'龙眼行情',
       gAB:'AB', gC:'C', gD:'D', gNew:'新级别', fNew:'新项目',
       breakdown:'泰国 ¥{a} + 中国 ¥{b} = ¥{c}',
-      sellTitle:'中国售价 → 反推进货价',
+      sellNav:'反推', sellTitle:'中国售价 → 反推进货价',
       sellPrice:'售价<br>(¥/KG)', sellBox:'或整箱价<br>(¥/箱)', backPrice:'可出进货价<br>(฿/KG)', backBox:'整箱进货价<br>(฿/箱)'
     },
     th: {
@@ -1085,7 +1126,7 @@ renderFees('cn');
       navCost:'คำนวณต้นทุน', navMarket:'ส่งออก', navDomestic:'ในจีน', navLongan:'ลำไย',
       gAB:'AB', gC:'C', gD:'D', gNew:'เกรดใหม่', fNew:'รายการใหม่',
       breakdown:'ไทย ¥{a} + จีน ¥{b} = ¥{c}',
-      sellTitle:'ราคาขายจีน → ถอยราคารับผลไม้',
+      sellNav:'ถอยราคา', sellTitle:'ราคาขายจีน → ถอยราคารับผลไม้',
       sellPrice:'ราคาขาย<br>(¥/KG)', sellBox:'หรือราคา/กล่อง<br>(¥)', backPrice:'รับได้สูงสุด<br>(฿/KG)', backBox:'ราคารับ/กล่อง<br>(฿)'
     },
     en: {
@@ -1105,7 +1146,7 @@ renderFees('cn');
       navCost:'Calculator', navMarket:'Export', navDomestic:'In China', navLongan:'Longan',
       gAB:'AB', gC:'C', gD:'D', gNew:'New grade', fNew:'New item',
       breakdown:'TH ¥{a} + CN ¥{b} = ¥{c}',
-      sellTitle:'China selling price → max purchase price',
+      sellNav:'Rev.', sellTitle:'China selling price → max purchase price',
       sellPrice:'Sell price<br>(¥/KG)', sellBox:'or per box<br>(¥)', backPrice:'Max buy price<br>(฿/KG)', backBox:'Buy price/box<br>(฿)'
     },
     vi: {
@@ -1125,7 +1166,7 @@ renderFees('cn');
       navCost:'Máy tính', navMarket:'Xuất khẩu', navDomestic:'Tại TQ', navLongan:'Nhãn',
       gAB:'AB', gC:'C', gD:'D', gNew:'Loại mới', fNew:'Hạng mục mới',
       breakdown:'Thái ¥{a} + Trung ¥{b} = ¥{c}',
-      sellTitle:'Giá bán TQ → giá thu mua tối đa',
+      sellNav:'Suy giá', sellTitle:'Giá bán TQ → giá thu mua tối đa',
       sellPrice:'Giá bán<br>(¥/KG)', sellBox:'hoặc /kiện<br>(¥)', backPrice:'Giá mua tối đa<br>(฿/KG)', backBox:'Giá mua/kiện<br>(฿)'
     }
   };
@@ -1231,6 +1272,9 @@ renderFees('cn');
     setStatic(lang);
     setRowTexts(lang);
     try { if (typeof renderSell === 'function') renderSell(); } catch (e) {}
+    var sb = document.getElementById('sellNavBtn');
+    var st = T[lang] || T.zh;
+    if (sb && typeof st.sellTitle === 'string') sb.title = st.sellTitle;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     try { window.dispatchEvent(new Event('langchange')); } catch (e) {}
   }
