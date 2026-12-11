@@ -376,6 +376,18 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,te
           </tr>
         </tfoot>
       </table>
+      <!-- 中国售价 → 反推进货价 -->
+      <div class="sell-back" style="margin-top:14px;border:1px solid #D8DBD6;border-radius:var(--radius);padding:12px">
+        <div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:2px">🎯 <span data-i18n="sellTitle">中国售价 → 反推进货价</span></div>
+        <div id="sellHint" style="font-size:11px;color:#9A9A96;margin-bottom:8px">填中国售价，自动算出最高收果价并写进上面的果价表；整箱价可选，用来换算箱净重</div>
+        <table id="sellTable">
+          <thead>
+            <tr><th data-i18n="grade" class="col-grade">级别</th><th data-i18n="sellPrice">售价<br>(¥/KG)</th><th data-i18n="sellBox">或整箱价<br>(¥/箱)</th><th data-i18n="backPrice">可出进货价<br>(฿/KG)</th><th data-i18n="backBox">整箱进货价<br>(฿/箱)</th></tr>
+          </thead>
+          <tbody id="sellBody"></tbody>
+        </table>
+        <div id="sellNote" style="margin-top:8px;font-size:11px;color:#757575;line-height:1.6"></div>
+      </div>
       <div style="margin-top:12px;text-align:center" class="no-print">
         <button class="btn btn-primary btn-sm" onclick="addGrade()">＋ 添加级别 / เพิ่มเกรด</button>
       </div>
@@ -561,7 +573,194 @@ function renderGrades() {
     `;
     tbody.appendChild(tr);
   });
+  renderSell();
   calc();
+}
+
+// ============ 中国售价 → 反推进货价（外挂功能，不复制公式）============
+// 售价状态存在每个级别对象 g.sell 上；反推一律调用页面原有 calc()，
+// 由原有公式算净果价，这里只做「试值 → 比大小」的二分，不改任何计算逻辑
+var SELL_TXT = {
+  zh: { noRate:'请先在下面把汇率填上', needW:'先在果价表填件数和单件净重，费用才能摊到每公斤', note:'每公斤固定费用 ¥{f}；填进货价后，失水、增值税会按新收果价重算' },
+  th: { noRate:'กรุณากรอกอัตราแลกเปลี่ยนด้านล่าง', needW:'กรอกจำนวนและน้ำหนักต่อกล่องก่อน ค่าใช้จ่ายจึงจะ分摊ต่อกก.ได้', note:'ค่าใช้จ่ายคงที่ ¥{f}/KG' },
+  en: { noRate:'Enter the exchange rate below first', needW:'Fill qty and net weight per box so fees can be spread per kg', note:'Fixed fees ¥{f} per kg' },
+  vi: { noRate:'Nhập tỷ giá bên dưới trước', needW:'Nhập số kiện và TL/kiện để phân bổ chi phí theo kg', note:'Chi phí cố định ¥{f}/KG' }
+};
+function sellTxt() { var t = SELL_TXT[window.WIZ_LANG] || SELL_TXT.zh; return t; }
+function sellOf(g) {
+  if (!g.sell) g.sell = { price: 0, fee: 0, rate: 0 };
+  return g.sell;
+}
+
+var SELL_HINT = {
+  zh:'填中国售价，自动算出最高收果价并写进上面的果价表；整箱价可选，用来换算箱净重',
+  th:'กรอกราคาขายจีน ระบบจะคำนวณราคารับสูงสุดให้',
+  en:'Enter the China selling price; the highest purchase price is filled in above',
+  vi:'Nhập giá bán tại TQ, giá mua tối đa sẽ được điền vào bảng trên'
+};
+function renderSell() {
+  var tb = document.getElementById('sellBody');
+  if (!tb) return;
+  var h = document.getElementById('sellHint');
+  if (h) h.textContent = SELL_HINT[window.WIZ_LANG] || SELL_HINT.zh;
+  tb.innerHTML = '';
+  grades.forEach(function (g, i) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="sell-name" style="text-align:center">${esc(g.name)}</td>
+      <td><input class="t-input sell" type="number" value="${sellOf(g).price || 0}" min="0" step="0.1" onchange="setSellPrice(${i}, this.value)"></td>
+      <td><input class="t-input sell-box" type="number" value="${sellOf(g).box || 0}" min="0" step="1" onchange="setSellBox(${i}, this.value)"></td>
+      <td class="sell-back" style="text-align:center;font-weight:700;font-size:13px;color:var(--primary)">—</td>
+      <td class="sell-back-box" style="text-align:center;font-weight:700;font-size:13px;color:var(--primary)">—</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function setSellPrice(i, v) {
+  if (!grades[i]) return;
+  sellOf(grades[i]).price = +v || 0;
+  calcSell();
+}
+
+function setSellBox(i, v) {
+  var g = grades[i];
+  if (!g) return;
+  sellOf(g).box = +v || 0;
+  calcSell();
+}
+
+// 用当前汇率和费用表，逐级别反推，然后刷新反推表
+function calcSell() {
+  // 反推在跑时，calc() 顺带调过来的重画直接忽略（结束后会统一再画一次）
+  if (calcSell.busy) return;
+  var rateEl = document.getElementById('exchangeRate');
+  var rate = rateEl ? (parseFloat(rateEl.value) || 0) : 0;
+  var W = grades.reduce(function (s, g) { return s + g.qty * g.wt; }, 0);
+  var rows = document.querySelectorAll('#sellBody tr');
+  var faces = grades.map(function (g) {
+    var st = sellOf(g);
+    return { price: st.price, box: st.box };
+  });
+  var backs = [], boxes = [];
+  var i;
+  for (i = 0; i < grades.length; i++) {
+    // 售价先落到级别数据上，反推（内部用页面 calc）只会改写收果价，不改售价
+    sellOf(grades[i]).price = faces[i].price;
+    sellOf(grades[i]).box = faces[i].box;
+    backs.push(backOf(grades[i], rate));
+    boxes.push(faces[i].box > 0 && faces[i].price > 0 && backs[i] !== null ? (faces[i].box / faces[i].price) * backs[i] : null);
+  }
+  calcSell.busy = true;
+  grades.forEach(function (g, k) {
+    var st = sellOf(g);
+    st.price = faces[k].price;
+    st.box = faces[k].box;
+    st.back = backs[k];
+    st.backBox = boxes[k];
+    st.fee = calcFixedPerKg(rate);
+    st.rate = rate;
+  });
+  drawSellRows(rows, rate, W);
+  // 反推值要显示在果价表的收果价框里，这里回填一次（不触发 change，计算已由 calc() 完成）
+  grades.forEach(function (g, k) {
+    var pin = grades[k] ? document.querySelectorAll('#gradeBody input.price')[k] : null;
+    if (pin && document.activeElement !== pin) pin.value = g.price;
+  });
+  calcSell.busy = false;
+}
+
+// 只负责把反推结果画到表上
+function drawSellRows(rows, rate, W) {
+
+  grades.forEach(function (g, i) {
+    var tr = rows[i];
+    var st = sellOf(g);
+    st.rate = rate;
+    if (!tr) return;
+    var inp = tr.querySelector('input.sell');
+    if (inp && document.activeElement !== inp) inp.value = st.price || 0;
+    var bxp = tr.querySelector('input.sell-box');
+    if (bxp && document.activeElement !== bxp) bxp.value = st.box || 0;
+    var nm = tr.querySelector('.sell-name');
+    if (nm) nm.textContent = g.name;
+    var out = tr.querySelector('.sell-back');
+    var out2 = tr.querySelector('.sell-back-box');
+    var apex = st.back;
+    if (!out) return;
+    if (apex === null) {
+      out.textContent = '—'; out.style.color = '#9A9A96';
+      if (out2) { out2.textContent = '—'; out2.style.color = '#9A9A96'; }
+      return;
+    }
+    out.textContent = (apex >= 0 ? '฿' + fmt(apex) : '-฿' + fmt(-apex));
+    out.style.color = apex >= 0 ? 'var(--primary)' : 'var(--danger)';
+    // 整箱：箱净重 = 整箱价 ÷ 每公斤售价；整箱进货价(฿) = 箱净重 × 每公斤进货价
+    if (out2) {
+      var b = st.backBox;
+      if (b === null || b === undefined || !(st.box > 0)) { out2.textContent = '—'; out2.style.color = '#9A9A96'; }
+      else {
+        out2.textContent = (b >= 0 ? '฿' + fmt(b, 1) : '-฿' + fmt(-b, 1));
+        out2.style.color = b >= 0 ? 'var(--primary)' : 'var(--danger)';
+      }
+    }
+  });
+
+  var note = document.getElementById('sellNote');
+  if (note) {
+    var fee = calcFixedPerKg(rate);
+    if (!(rate > 0)) note.textContent = sellTxt().noRate;
+    else if (!(W > 0)) note.textContent = sellTxt().needW;
+    else note.textContent = sellTxt().note.replace('{f}', fmt(fee));
+  }
+}
+
+// 每公斤固定费用（¥/KG）：只为页面上的提示文字服务，计算本身仍由页面 calc() 负责
+function calcFixedPerKg(rate) {
+  var W = grades.reduce(function (s, g) { return s + g.qty * g.wt; }, 0);
+  var sum = 0;
+  thFees.forEach(function (f) { sum += (f.amount || 0) / (rate || 1); });
+  cnFees.forEach(function (f) { sum += (f.amount || 0); });
+  return W > 0 ? sum / W : 0;
+}
+
+// 反推：把「进货价」当成该级别收果价，跑页面原有的 calc() 正向算，
+// 二分出「该级别净果价 = 中国售价」的进货价，再把结果写回该级别的收果价。
+// 反推后费表（失水、增值税）按新收果价重算，计算表和反推一致。
+function backOf(g, rate) {
+  return backOf.busy ? null : backOfImpl(g, rate);
+}
+
+function backOfImpl(g, rate) {
+  var st = sellOf(g);
+  var sell = st.price;
+  if (!(rate > 0) || !(sell > 0)) return null;
+  var idx = grades.indexOf(g);
+  if (idx < 0) return null;
+  if (!grades.some(function (x) { return x.qty > 0 && x.wt > 0; })) return null;
+  backOf.busy = true;
+  var lo = 0, hi = Math.max(1, sell * rate * 3 + 100);
+  for (var i = 0; i < 48; i++) {
+    var mid = (lo + hi) / 2;
+    grades[idx].price = mid;
+    calc();                                   // 页面自己的计算，重入的 calcSell 会被挡住
+    if (gradeNetPrice(g) < sell) lo = mid; else hi = mid;
+  }
+  // 写回收果价：计算表就按这个进货价算
+  grades[idx].price = +((lo + hi) / 2).toFixed(2);
+  calc();
+  backOf.busy = false;
+  return grades[idx].price;
+}
+
+// 读一次 calc() 刚写进页面的「净果价」（页面自己算的，反推不另写公式）
+function gradeNetPrice(g) {
+  var i = grades.indexOf(g);
+  var row = document.querySelectorAll('#gradeBody tr')[i];
+  if (!row) return 0;
+  var el = row.querySelector('.grade-fruit-price');
+  var v = parseFloat(String(el ? el.textContent : '').replace(/[^\d.\-]/g, ''));
+  return isNaN(v) ? 0 : v;
 }
 
 function renderFees(type) {
@@ -628,6 +827,9 @@ function calc() {
       f.amount = totalWeight * (f.unitPrice || 0);
     } else if (f.calcType === 'qty') {
       f.amount = sumQty * (f.unitPrice || 0);
+    } else if (f.calcType === 'same') {
+      // 一次性总额：金额 = 单价（只填单价，金额自动相同）
+      f.amount = f.unitPrice || 0;
     } else if (f.calcType === 'same') {
       // 一次性总额：金额 = 单价（只填单价，金额自动相同）
       f.amount = f.unitPrice || 0;
@@ -862,7 +1064,9 @@ renderFees('cn');
       addGrade:'＋ 添加级别', addFee:'＋ 添加',
       navCost:'成本核算器', navMarket:'出口行情', navDomestic:'国内行情', navLongan:'龙眼行情',
       gAB:'AB', gC:'C', gD:'D', gNew:'新级别', fNew:'新项目',
-      breakdown:'泰国 ¥{a} + 中国 ¥{b} = ¥{c}'
+      breakdown:'泰国 ¥{a} + 中国 ¥{b} = ¥{c}',
+      sellTitle:'中国售价 → 反推进货价',
+      sellPrice:'售价<br>(¥/KG)', sellBox:'或整箱价<br>(¥/箱)', backPrice:'可出进货价<br>(฿/KG)', backBox:'整箱进货价<br>(฿/箱)'
     },
     th: {
       appTitle:'เครื่องคำนวณต้นทุนทุเรียน', appSub:'Durian Cost Calculator',
@@ -880,7 +1084,9 @@ renderFees('cn');
       addGrade:'＋ เพิ่มเกรด', addFee:'＋ เพิ่ม',
       navCost:'คำนวณต้นทุน', navMarket:'ส่งออก', navDomestic:'ในจีน', navLongan:'ลำไย',
       gAB:'AB', gC:'C', gD:'D', gNew:'เกรดใหม่', fNew:'รายการใหม่',
-      breakdown:'ไทย ¥{a} + จีน ¥{b} = ¥{c}'
+      breakdown:'ไทย ¥{a} + จีน ¥{b} = ¥{c}',
+      sellTitle:'ราคาขายจีน → ถอยราคารับผลไม้',
+      sellPrice:'ราคาขาย<br>(¥/KG)', sellBox:'หรือราคา/กล่อง<br>(¥)', backPrice:'รับได้สูงสุด<br>(฿/KG)', backBox:'ราคารับ/กล่อง<br>(฿)'
     },
     en: {
       appTitle:'Durian Cost Calculator', appSub:'Durian Cost Calculator',
@@ -898,7 +1104,9 @@ renderFees('cn');
       addGrade:'＋ Add grade', addFee:'＋ Add',
       navCost:'Calculator', navMarket:'Export', navDomestic:'In China', navLongan:'Longan',
       gAB:'AB', gC:'C', gD:'D', gNew:'New grade', fNew:'New item',
-      breakdown:'TH ¥{a} + CN ¥{b} = ¥{c}'
+      breakdown:'TH ¥{a} + CN ¥{b} = ¥{c}',
+      sellTitle:'China selling price → max purchase price',
+      sellPrice:'Sell price<br>(¥/KG)', sellBox:'or per box<br>(¥)', backPrice:'Max buy price<br>(฿/KG)', backBox:'Buy price/box<br>(฿)'
     },
     vi: {
       appTitle:'Máy tính chi phí sầu riêng', appSub:'Durian Cost Calculator',
@@ -916,7 +1124,9 @@ renderFees('cn');
       addGrade:'＋ Thêm loại', addFee:'＋ Thêm',
       navCost:'Máy tính', navMarket:'Xuất khẩu', navDomestic:'Tại TQ', navLongan:'Nhãn',
       gAB:'AB', gC:'C', gD:'D', gNew:'Loại mới', fNew:'Hạng mục mới',
-      breakdown:'Thái ¥{a} + Trung ¥{b} = ¥{c}'
+      breakdown:'Thái ¥{a} + Trung ¥{b} = ¥{c}',
+      sellTitle:'Giá bán TQ → giá thu mua tối đa',
+      sellPrice:'Giá bán<br>(¥/KG)', sellBox:'hoặc /kiện<br>(¥)', backPrice:'Giá mua tối đa<br>(฿/KG)', backBox:'Giá mua/kiện<br>(฿)'
     }
   };
 
@@ -1002,6 +1212,7 @@ renderFees('cn');
     try {
       if (typeof grades !== 'undefined') grades.forEach(function (g) { g.name = translate(g.name, lang); });
     } catch (e) {}
+    try { if (typeof calcSell === 'function') calcSell(); } catch (e) {}
     document.querySelectorAll('#gradeBody input.name').forEach(function (inp, i) {
       var nm = (typeof grades !== 'undefined' && grades[i]) ? grades[i].name : inp.value;
       inp.value = translate(nm, lang);
@@ -1019,6 +1230,7 @@ renderFees('cn');
     window.WIZ_LANG = lang;
     setStatic(lang);
     setRowTexts(lang);
+    try { if (typeof renderSell === 'function') renderSell(); } catch (e) {}
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     try { window.dispatchEvent(new Event('langchange')); } catch (e) {}
   }

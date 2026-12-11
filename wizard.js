@@ -23,7 +23,9 @@
     name:     { title: { zh:'级别名称', th:'ชื่อเกรด', en:'Grade name', vi:'Tên loại' }, unit:'', opts:['AB', 'C', 'D'], text: true },
     thUnit:   { title: { zh:'费用单价', th:'ราคาต่อหน่วย', en:'Unit price', vi:'Đơn giá' }, unit:'฿', opts:['1', '2', '3'] },
     thAmount: { title: { zh:'泰国费用金额', th:'จำนวนเงิน (ไทย)', en:'Thailand fee', vi:'Chi phí TL' }, unit:'฿', opts:['1000', '3000', '5000'] },
-    cnAmount: { title: { zh:'中国费用金额', th:'จำนวนเงิน (จีน)', en:'China fee', vi:'Chi phí TQ' }, unit:'¥', opts:['100', '500', '1000'] }
+    cnAmount: { title: { zh:'中国费用金额', th:'จำนวนเงิน (จีน)', en:'China fee', vi:'Chi phí TQ' }, unit:'¥', opts:['100', '500', '1000'] },
+    sell:     { title: { zh:'中国售价', th:'ราคาขายจีน', en:'China selling price', vi:'Giá bán tại TQ' }, unit:'¥/KG', opts:['25', '35', '45'] },
+    sellBox:  { title: { zh:'整箱售价', th:'ราคา/กล่อง (จีน)', en:'China price per box', vi:'Giá bán/kiện' }, unit:'¥/箱', opts:['300', '400', '500'] }
   };
   var UI = {
     zh: { custom:'自定义', skip:'跳过', required:'此项必填，不能跳过', back:'返回上一步', ok:'确定', tip:'点「下一个」可跳过，只填你要的' },
@@ -67,8 +69,8 @@
     '.wz-pop button:focus-visible,.wz-pop input:focus-visible{outline:2px solid #0F4C81;outline-offset:2px}',
     /* 表格输入框永不接收指针事件：点击落到 td，由委托打开填写窗。
        纯 CSS 保证，不依赖 JS 执行时机（重渲染也不会漏）。 */
-    '#gradeBody input,#thFeeBody input,#cnFeeBody input{pointer-events:none !important}',
-    '#gradeBody td,#thFeeBody td,#cnFeeBody td{cursor:pointer}',
+    '#gradeBody input,#thFeeBody input,#cnFeeBody input,#sellBody input{pointer-events:none !important}',
+    '#gradeBody td,#thFeeBody td,#cnFeeBody td,#sellBody td{cursor:pointer}',
     '#exchangeRate{pointer-events:auto}',
     /* 正在填写的格子：蓝色描边（层级低于吸顶导航） */
     '.wz-focus{outline:2.5px solid #0F4C81 !important;outline-offset:1px;background:#E8F1F8 !important;position:relative;z-index:4}',
@@ -127,6 +129,8 @@
   // ---- 判定格子类型 ----
   function kindOf(inp) {
     if (inp.id === 'exchangeRate') return 'rate';
+    if (inp.classList.contains('sell-box')) return 'sellBox';
+    if (inp.classList.contains('sell')) return 'sell';
     if (inp.classList.contains('name')) return 'name';
     if (inp.classList.contains('qty')) return 'qty';
     if (inp.classList.contains('wt')) return 'wt';
@@ -144,10 +148,10 @@
   }
   // 项目名：级别名 / 费用项目名；并带上所属分组（果价 / 泰国段费用 / 中国段费用）
   var SECTION = {
-    zh: { grade:'果价', th:'泰国段费用', cn:'中国段费用' },
-    th: { grade:'ราคาผลไม้', th:'ค่าใช้จ่ายช่วงไทย', cn:'ค่าใช้จ่ายช่วงจีน' },
-    en: { grade:'Fruit price', th:'Thailand leg', cn:'China leg' },
-    vi: { grade:'Giá sầu riêng', th:'Chi phí chặng Thái', cn:'Chi phí chặng TQ' }
+    zh: { grade:'果价', th:'泰国段费用', cn:'中国段费用', sell:'中国售价反推' },
+    th: { grade:'ราคาผลไม้', th:'ค่าใช้จ่ายช่วงไทย', cn:'ค่าใช้จ่ายช่วงจีน', sell:'ถอยราคารับ' },
+    en: { grade:'Fruit price', th:'Thailand leg', cn:'China leg', sell:'Reverse from sale price' },
+    vi: { grade:'Giá sầu riêng', th:'Chi phí chặng Thái', cn:'Chi phí chặng TQ', sell:'Suy giá mua' }
   };
   function groupOf(inp) {
     if (inp.id === 'exchangeRate') return '';
@@ -157,6 +161,7 @@
     if (id === 'gradeBody') return 'grade';
     if (id === 'thFeeBody') return 'th';
     if (id === 'cnFeeBody') return 'cn';
+    if (id === 'sellBody') return 'sell';
     return '';
   }
   function rowLabel(inp) {
@@ -164,6 +169,10 @@
     if (!tr) return '';
     // 名称现在是只读文本（.fee-name），级别名仍是 input.name
     var feeEl = tr.querySelector('.fee-name');
+    if (!feeEl && tr.querySelector('input.sell, input.sell-box')) {
+      var sn = tr.querySelector('.sell-name');
+      return sn ? sn.textContent.trim() : '';
+    }
     var nm = tr.querySelector('input.name');
     var item = feeEl ? feeEl.textContent.trim() : (nm && nm.value ? nm.value.trim() : '');
     var g = groupOf(inp);
@@ -195,6 +204,14 @@
         /* 自动计算出来的列（金额等）不参与填写，避免重复录入 */
         if (i.hasAttribute('data-auto')) return;
         if (i.offsetParent !== null) list.push(i);
+      });
+    });
+    // 反推表：售价 → 整箱价，每级两格
+    Array.prototype.forEach.call(document.querySelectorAll('#sellBody tr'), function (tr) {
+      ['input.sell', 'input.sell-box'].forEach(function (sel) {
+        var i = tr.querySelector(sel);
+        // 本页填写窗不靠系统键盘，输入框被设成只读也照常收集（由弹窗写回）
+        if (i && i.offsetParent !== null) list.push(i);
       });
     });
     return list;
@@ -239,7 +256,7 @@
   function syncEmptyMarks() {
     /* 等级表（AB/C/D）平时不改，不标红；只标费用和汇率 */
     var list = document.querySelectorAll(
-      '#thFeeBody input, #cnFeeBody input, #exchangeRate');
+      '#thFeeBody input, #cnFeeBody input, #sellBody input.sell, #exchangeRate');
     /* 顺手清掉可能残留在等级表上的红框 */
     var gradeInp = document.querySelectorAll('#gradeBody input.wz-empty');
     for (var gi = 0; gi < gradeInp.length; gi++) gradeInp[gi].classList.remove('wz-empty');
@@ -437,7 +454,7 @@
   function bindClicks() {
     /* 统一策略：表格里所有输入框都不弹系统键盘，
        点击任意格子 → 在屏幕下方弹出填写窗口。 */
-    Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate'), function (inp) {
+    Array.prototype.forEach.call(document.querySelectorAll('#gradeBody input, #thFeeBody input, #cnFeeBody input, #sellBody input, #exchangeRate'), function (inp) {
       var isRate = (inp.id === 'exchangeRate');
 
       function openWizard() {
@@ -497,7 +514,7 @@
 
   /* 事件委托：无论表格何时重渲染，点击都能弹窗（不依赖定时绑定） */
   function bindDelegation() {
-    var SEL = '#gradeBody input, #thFeeBody input, #cnFeeBody input, #exchangeRate';
+    var SEL = '#gradeBody input, #thFeeBody input, #cnFeeBody input, #sellBody input, #exchangeRate';
 
     function targetInput(node) {
       if (!node || node.nodeType !== 1) return null;
